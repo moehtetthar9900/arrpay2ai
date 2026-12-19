@@ -1,0 +1,15 @@
+{
+  "name": "Arrpay2 Ai — Geolocation Workbench",
+  "short_name": "Arrpay2 Ai",
+  "description": "Local-first OSINT workbench for estimating where a video or photo was taken.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f4fd",
+  "theme_color": "#7b6cf6",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

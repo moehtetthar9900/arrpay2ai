@@ -1,0 +1,96 @@
+# Arrpay2 Ai
+
+**မြန်မာ အနှစ်ချုပ်:** ဗီဒီယို သို့မဟုတ် ဓာတ်ပုံတစ်ခုကို တင်လိုက်ရင် ဘယ်နေရာမှာ ရိုက်ထားလဲဆိုတာ ခန့်မှန်းဖို့ ကူညီတဲ့ single-file OSINT workbench ဖြစ်ပါတယ်။ ဖိုင်တွေက သင့်စက်ပေါ်မှာသာ ရှိပြီး frame ထုတ်ခြင်း၊ metadata/EXIF စစ်ခြင်း၊ AI vision ခွဲခြမ်းစိတ်ဖြာခြင်း၊ ဂြိုဟ်တုမြေပုံပေါ် စစ်ဆေးခြင်း၊ နေရောင်အရိပ် တွက်ချက်ခြင်း၊ တိုင်းတာခြင်း၊ report/PDF ထုတ်ခြင်း အားလုံး browser ထဲမှာပဲ လုပ်ဆောင်ပါတယ်။
+
+**Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
+
+---
+
+## What it is
+
+A local-first, single-file web app for estimating **where a video or photo was taken**.
+
+Upload a file → the app pulls frames, reads metadata/EXIF GPS, sends selected frames to a vision model you configure, then lets you verify candidates on a satellite map with sun/shadow, distance measurement, pins, per-frame plotting and printable reports.
+
+Everything runs in the browser. The only network traffic is: map tiles, a geocoding lookup, an elevation lookup, and the AI endpoint **you** configure (through the site's own Cloudflare Worker proxy when a provider blocks browser CORS).
+
+## Features
+
+| Area | What it does |
+|---|---|
+| Input | Drag & drop image or video (mp4/webm/mov…), 12 frames extracted by default, up to 48 with "More frames" |
+| Metadata | File facts + EXIF GPS parser + capture date guess from filename |
+| AI analysis | OpenAI-compatible `/chat/completions`, native Anthropic Messages API (`sk-ant-…`), or third-party relays — model auto-detection, retries, "Test connection", "Fetch models" dropdown |
+| CORS proxy | Same-origin `/api/proxy` (Cloudflare Worker in `site/_worker.js`) used automatically when a provider blocks browser requests — host + origin allowlists, nothing stored |
+| Per-frame | "Analyze frame by frame" table, per-frame candidates, consensus clustering, plot frames on the map with a clickable popup |
+| Compare | Multi-model comparison with consensus and "use this result" |
+| Follow-up Q&A | Ask the model about the frames, answers with optional coordinates |
+| History | Analyses saved in `localStorage`, restore / delete / export / import |
+| Map | Esri World Imagery / Topo / OSM tiles, place search (Nominatim), elevation (Open-Meteo), fit bounds, zoom, labels overlay, satellite snapshot to canvas |
+| Tools | Distance & bearing measure (haversine), coordinate parser (lat/lon, Google Maps links, DMS), sun elevation / azimuth / shadow direction & ratio, crop tool, frame overlay opacity |
+| Reports | Printable report (PDF via print), HTML report download, plain-text copy, JSON/CSV export, batch mode with combined batch report |
+| UX | English default + EN/မြန်မာ toggle, click-only "i" tooltips, glassmorphism lavender/periwinkle/peach design, PWA (installable, offline shell), custom 404, OG/Twitter meta |
+
+## Repo layout
+
+```
+index.html                     ← THE APP. Single self-contained file (~298 KB, ~4,600 lines).
+site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
+  index.html                   ← identical copy of the root index.html
+  _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + static asset fallback
+  sw.js                        ← service worker (offline app shell, GET only)
+  _headers                     ← security + cache headers
+  404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
+backup/
+  arrpay2ai-2026-12-19.html    ← point-in-time backup of the single-file app
+HANDOFF.md                     ← full technical handoff for whoever (human or AI) edits this next
+```
+
+## Run locally
+
+No build step, no dependencies.
+
+```bash
+# simplest — just open the file
+open index.html
+
+# or serve it (needed if you want the service worker / /api/proxy to behave like production)
+python3 -m http.server 8080
+# → http://127.0.0.1:8080/index.html
+```
+
+To test the Worker proxy locally:
+
+```bash
+npx wrangler@latest pages dev ./site --port 8788
+```
+
+## Deploy
+
+```bash
+# 1. keep the deploy copy in sync
+cp index.html site/index.html
+
+# 2. upload site/ to Cloudflare Pages (project: arrpay2ai, branch: main)
+CI=true CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account-id> \
+  npx --yes wrangler@latest pages deploy ./site \
+  --project-name=arrpay2ai --branch=main --commit-dirty=true \
+  --commit-message="<what changed>"
+```
+
+- `site/_worker.js` puts the Pages project in **advanced mode** (Worker handles requests, static files still served via `env.ASSETS.fetch`). Never delete it while the app still relies on `/api/proxy`.
+- The custom domain `www.moehtetthar.cv` is a CNAME to `arrpay2ai.pages.dev`; every deployment goes live on it immediately.
+- Tokens/keys are **never** stored in this repo. The Cloudflare API token and AI keys were shared in chat at some point — rotate them if they haven't been rotated yet.
+
+## Using the AI settings
+
+1. Open **API settings**.
+2. **BASE URL** — e.g. `https://api.openai.com/v1`, `https://api.anthropic.com/v1`, or a relay's `/v1` address (for this project: `https://api.xpiki.com/v1`).
+3. **API KEY** — paste your key (kept only in this browser's `localStorage`).
+4. **Fetch models** → pick a model from the dropdown (or type one).
+5. **Test connection** → expect `✓ Connected · <model> · <time> · routed via site proxy — OK` when the proxy was needed.
+6. Keep **"Use this site's proxy if the provider blocks browser requests (CORS)"** checked unless you don't want that fallback.
+
+## Credits
+
+Map tiles © Esri (World Imagery, World Topo Map, Reference labels) and © OpenStreetMap contributors · geocoding by Nominatim · elevation by Open-Meteo · AI by whatever endpoint you configure.
