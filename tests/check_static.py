@@ -96,6 +96,36 @@ def main():
     else:
         print("ok   no `t` shadowing")
 
+    # ---- 4. worker (/api/geo + /api/proxy) ----
+    worker = os.path.join(os.path.dirname(os.path.abspath(html_path)), "_worker.js")
+    if not os.path.exists(worker):
+        worker = os.path.join(ROOT, "site", "_worker.js")
+    if os.path.exists(worker):
+        wsrc = open(worker, encoding="utf-8").read()
+        with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as f:
+            f.write(wsrc)
+            wtmp = f.name
+        r = subprocess.run(["node", "--check", wtmp], capture_output=True, text=True)
+        os.unlink(wtmp)
+        if r.returncode != 0:
+            ok = False
+            print("FAIL worker js syntax:", r.stderr.strip()[:600])
+        else:
+            print("ok   worker js syntax")
+        need = ["/api/geo", "/api/proxy", 'type === "reverse"', 'type === "search"', 'type === "wiki"', 'type === "poi"',
+                "nominatim.openstreetmap.org", "wikipedia.org", "overpass", "Origin not allowed", "User-Agent"]
+        miss = [n for n in need if n not in wsrc]
+        if miss:
+            ok = False
+            print("FAIL worker missing:", miss)
+        else:
+            print("ok   worker geo endpoints + allowlist checks")
+        if "ALLOWED_HOSTS" in wsrc and "hostAllowed" in wsrc:
+            print("ok   worker proxy host allowlist present")
+        else:
+            ok = False
+            print("FAIL worker proxy allowlist missing")
+
     print("RESULT:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

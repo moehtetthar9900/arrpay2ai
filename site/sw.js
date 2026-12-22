@@ -1,5 +1,5 @@
 /* Arrpay2 Ai — offline app shell service worker */
-var CACHE = "arrpay2-shell-v1";
+var CACHE = "arrpay2-shell-v2";
 var SHELL = [
   "./",
   "./index.html",
@@ -34,6 +34,8 @@ self.addEventListener("fetch", function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+  // API routes (AI proxy, geo lookups) are live data — never cache them.
+  if (url.pathname.indexOf("/api/") === 0) return;
 
   // Navigations: network first (so updates arrive), fall back to cached shell when offline.
   if (req.mode === "navigate") {

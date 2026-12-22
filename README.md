@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-22 (round 23) · deployment `520584cc` · `index.html` = 315,872 bytes · 5,007 lines · 350 i18n keys per language
+**Latest snapshot:** 2026-12-22 (round 25) · deployment `bfa8d540` · `index.html` = 374,592 bytes · 5,827 lines · 399 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -39,23 +39,24 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~316 KB, ~5,000 lines).
+index.html                     ← THE APP. Single self-contained file (~375 KB, ~5,830 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
-  _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + static asset fallback
+  _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + /api/geo (reverse, search, wiki, poi) + static asset fallback
   sw.js                        ← service worker (offline app shell, GET only)
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (315,872 bytes, round 23)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (374,592 bytes, round 25, sha256 ceea5ccd…)
+  arrpay2ai-2026-12-22-r23.html ← round 23 backup (315,872 bytes, sha256 e2f726ff…)
   arrpay2ai-2026-12-22-r22.html ← round 22 backup (310,886 bytes)
   arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
   arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir
 PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 tests/
-  check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing
-  run_browser_tests.py         ← 10 headless-Chrome scenarios (67 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout
+  check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing + worker syntax & /api/geo contract
+  run_browser_tests.py         ← 13 headless-Chrome scenarios (105 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS
 ```
 
 ## Run locally

@@ -17,6 +17,12 @@ Covers (round 22):
   heal_relay_regression  healRelayBase on load + Test connection via proxy
   map_high_zoom_layout   round 23: tiles/pins stay view-relative at zoom 19 (no
                          layout-coordinate clamp -> blank map), drag + zoom ok
+  map_zoom_precision     round 24: 6-decimal + DMS readouts, Zoom badge, keyboard
+                         pan/zoom, double-click zoom, overzoom x2/x4 notice
+  field_check_pipeline   round 25: /api/geo lookups + satellite snapshots sent to
+                         the model, verdict card, refined coordinates applied;
+                         detail pass sends 4 x 2x enlarged sharpened crops
+  xmp_gps_metadata       round 25: GPS + date read from an XMP APP1 segment
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -475,6 +481,171 @@ function __stats(){
     await new Promise(function(r){ setTimeout(r, 2500); });
     var z3 = __stats();
     window.__check("after native-zoom probe tiles still bounded", z3.maxAbs < 4000 && z3.inView >= 4, z3.maxAbs + " / " + z3.inView);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["map_zoom_precision"] = (SEED_RELAY, r"""
+(async function(){
+  try{
+    await window.__uploadImage();
+    await window.__wait(function(){ return document.getElementById("verifyPanel").classList.contains("on") && document.querySelectorAll("#mapWorld img.tile").length > 0; }, 10000);
+    var cc = document.getElementById("centerCoord"), dms = document.getElementById("centerDms"), badge = document.getElementById("mapZoomLvl");
+    window.__check("centre readout has 6 decimals", /^\d+\.\d{6}, \d+\.\d{6}$/.test(cc.textContent.trim()), cc.textContent);
+    window.__check("DMS readout shown", /°.*′.*″[NS]/.test(dms.textContent) && /°.*′.*″[EW]/.test(dms.textContent), dms.textContent);
+    window.__check("zoom badge starts at Zoom 6", badge.textContent.trim() === "Zoom 6", badge.textContent);
+    var mv = document.getElementById("mapView");
+    mv.focus();
+    mv.dispatchEvent(new KeyboardEvent("keydown", { key:"+", bubbles:true, cancelable:true }));
+    window.__check("keyboard + zooms in", badge.textContent.trim() === "Zoom 7", badge.textContent);
+    var before = cc.textContent;
+    mv.dispatchEvent(new KeyboardEvent("keydown", { key:"ArrowRight", bubbles:true, cancelable:true }));
+    window.__check("keyboard ArrowRight pans", cc.textContent !== before, before + " -> " + cc.textContent);
+    var r = mv.getBoundingClientRect();
+    mv.dispatchEvent(new MouseEvent("dblclick", { bubbles:true, cancelable:true, clientX: r.left + r.width/2, clientY: r.top + r.height/2 }));
+    window.__check("double-click zooms in", badge.textContent.trim() === "Zoom 8", badge.textContent);
+    mv.dispatchEvent(new MouseEvent("dblclick", { bubbles:true, cancelable:true, shiftKey:true, clientX: r.left + r.width/2, clientY: r.top + r.height/2 }));
+    window.__check("shift double-click zooms out", badge.textContent.trim() === "Zoom 7", badge.textContent);
+
+    for(var i = 0; i < 12; i++) document.getElementById("zoomIn").click();
+    await window.__wait(function(){ return badge.textContent.indexOf("×2") >= 0; }, 9000);
+    window.__check("overzoom badge at zoom 19 shows x2", badge.textContent.trim() === "Zoom 19 · ×2", badge.textContent);
+    var credit = document.getElementById("mapCredit").textContent;
+    window.__check("credit notes upscaled tiles", credit.indexOf("upscaled ×2") >= 0, credit);
+    var tiles = Array.prototype.slice.call(document.querySelectorAll("#mapWorld img.tile"));
+    var sized = tiles.filter(function(t){ return t.style.width === "512px"; }).length;
+    window.__check("tiles rendered at 512px (2x)", sized > 0, sized + "/" + tiles.length);
+    document.getElementById("zoomIn").click();
+    await window.__wait(function(){ return badge.textContent.indexOf("×4") >= 0; }, 9000);
+    window.__check("zoom 20 caps at x4 (native+2)", badge.textContent.trim() === "Zoom 20 · ×4", badge.textContent);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["field_check_pipeline"] = (SEED_RELAY, r"""
+window.__geoLog = [];
+window.__fcReq = null;
+window.__mock = function(url, opts){
+  if(url.indexOf("/api/geo?") >= 0){
+    window.__geoLog.push(url);
+    var type = (url.match(/[?&]type=([a-z]+)/) || [])[1];
+    if(type === "reverse"){
+      return Promise.resolve(window.__json({ displayName: "Inwa, Mandalay, Mandalay Region, Myanmar", name: "", category: "place", type: "village", address: { village: "Inwa", town: "", city: "Mandalay", county: "", state: "Mandalay Region", country: "Myanmar", country_code: "mm" } }));
+    }
+    if(type === "wiki"){
+      return Promise.resolve(window.__json({ items: [{ title: "Inwa", lang: "en", distM: 1200, extract: "Inwa is an ancient city in Mandalay Region.", url: "https://en.wikipedia.org/wiki/Inwa" }] }));
+    }
+    if(type === "poi"){
+      return Promise.resolve(window.__json({ items: [{ name: "Shwe Kyaung", nameEn: "Bagaya Monastery", category: "tourism", distM: 800, lat: 22.034, lon: 96.472 }] }));
+    }
+    return Promise.resolve(window.__json({ items: [] }));
+  }
+  if(url.indexOf("/chat/completions") >= 0){
+    var body = {}; try{ body = JSON.parse(String(opts.body || "{}")); }catch(e){}
+    var sys = (body.messages && body.messages[0] && body.messages[0].content) || "";
+    if(String(sys).indexOf("FIELD CHECK") >= 0){
+      window.__fcReq = body;
+      var txt = "## Field check\nLooks like the same field pattern.\n\nFIELD_JSON: {\"consistent\":\"yes\",\"matchScore\":82,\"evidence\":[\"field rows match\",\"red roofs to the north\"],\"mismatches\":[\"no large tree visible\"],\"refined\":{\"lat\":22.0345,\"lon\":96.4725,\"label\":\"Inwa farm\"},\"confidence\":\"medium\",\"summary\":\"Consistent with the frames.\"}";
+      return Promise.resolve(window.__json({ choices: [{ message: { content: txt } }] }));
+    }
+    if(String(sys).indexOf("DETAIL_JSON") >= 0){
+      window.__dtReq = body;
+      var dt = "## Signs\n- one banner\n\nDETAIL_JSON: {\"readable\":true,\"signs\":[{\"text\":\"မင်္ဂလာ\",\"where\":\"banner top-left\",\"script\":\"Burmese\",\"confidence\":\"medium\"}],\"plates\":[{\"text\":\"7K-1234\",\"where\":\"truck\",\"confidence\":\"low\"}],\"landmarks\":[\"teak monastery wall\"],\"clothing\":[\"longyi\"],\"otherClues\":[\"flower baskets\"],\"note\":\"fine\"}";
+      return Promise.resolve(window.__json({ choices: [{ message: { content: dt } }] }));
+    }
+    return Promise.resolve(window.__json({ choices: [{ message: { content: "## Summary\nFlower field.\nCANDIDATES_JSON: [{\"lat\":22.034,\"lon\":96.472,\"label\":\"Inwa farm\",\"confidence\":\"medium\"}]" } }] }));
+  }
+  return Promise.resolve(window.__json({ error: { message: "unexpected " + url } }, 500));
+};
+(async function(){
+  try{
+    await window.__uploadImage();
+    await window.__wait(function(){ var p = document.getElementById("aiPanel"); return p && p.style.display !== "none" && document.querySelectorAll("#framesGrid .frame").length >= 1; }, 8000);
+    document.getElementById("btnAnalyze").click();
+    await window.__wait(function(){ return document.querySelectorAll("#candRow .chip").length === 1; }, 12000);
+    window.__check("candidate chip shows 6 decimals", document.querySelector("#candRow .chip").textContent.indexOf("22.034000, 96.472000") >= 0, document.querySelector("#candRow .chip").textContent);
+    document.getElementById("btnFieldCheck").click();
+    await window.__wait(function(){ return document.querySelectorAll("#fieldOut .fc-card").length === 1 && document.getElementById("btnFieldCheck").disabled === false; }, 20000);
+    var geo = window.__geoLog.join(" | ");
+    window.__check("reverse geocode requested", geo.indexOf("type=reverse") >= 0 && geo.indexOf("lat=22.034000") >= 0 && geo.indexOf("lon=96.472000") >= 0, geo);
+    window.__check("wiki + poi requested", geo.indexOf("type=wiki") >= 0 && geo.indexOf("type=poi") >= 0, geo);
+    var req = window.__fcReq || {};
+    var user = (req.messages && req.messages[1] && req.messages[1].content) || [];
+    var txt = (user[0] && user[0].text) || "";
+    var imgs = user.filter(function(x){ return x.type === "image_url"; });
+    window.__check("field request lists candidate", txt.indexOf("CANDIDATE 1: \"Inwa farm\" at 22.034000, 96.472000") >= 0, txt.slice(0, 160));
+    window.__check("field request has map database facts", txt.indexOf("Inwa, Mandalay, Mandalay Region, Myanmar") >= 0 && txt.indexOf("NEARBY WIKIPEDIA ARTICLES") >= 0 && txt.indexOf("Inwa is an ancient city") >= 0, txt.slice(0, 400));
+    window.__check("field request has nearby OSM features", txt.indexOf("NEARBY NAMED OPENSTREETMAP FEATURES") >= 0 && txt.indexOf("Shwe Kyaung") >= 0 && txt.indexOf("800 m") >= 0);
+    window.__check("field request has satellite context + detail", txt.indexOf("Satellite CONTEXT image") >= 0 && txt.indexOf("Satellite DETAIL image") >= 0 && txt.indexOf("m/px") >= 0);
+    window.__check("field request carries satellite images + frame", imgs.length >= 3, imgs.length);
+    window.__check("field system prompt asks for FIELD_JSON", String(req.messages[0].content).indexOf("FIELD_JSON") >= 0);
+    var card = document.querySelector("#fieldOut .fc-card");
+    window.__check("verdict card shown", card && card.querySelector(".fc-verdict").textContent.indexOf("Consistent") >= 0 && card.querySelector(".fc-verdict").textContent.indexOf("82/100") >= 0, card && card.querySelector(".fc-verdict").textContent);
+    var facts = card.textContent;
+    window.__check("card lists place, wiki, poi", facts.indexOf("Inwa, Mandalay, Mandalay Region, Myanmar") >= 0 && facts.indexOf("Inwa (1200 m)") >= 0 && facts.indexOf("Shwe Kyaung (800 m)") >= 0, facts.slice(0, 300));
+    window.__check("card lists evidence and mismatch", card.querySelectorAll(".fc-ev:not(.bad) li").length === 2 && card.querySelectorAll(".fc-ev.bad li").length === 1);
+    window.__check("card has no raw FIELD_JSON", card.textContent.indexOf("FIELD_JSON") < 0);
+    var apply = card.querySelector(".fc-apply");
+    window.__check("refined spot button shown", !!apply && apply.textContent.indexOf("22.034500, 96.472500") >= 0, apply && apply.textContent);
+    apply.click();
+    await window.__wait(function(){ return document.querySelectorAll("#candRow .chip").length === 2; }, 4000);
+    window.__check("refined candidate added", document.querySelectorAll("#candRow .chip").length === 2 && document.getElementById("candRow").textContent.indexOf("22.034500, 96.472500") >= 0, document.getElementById("candRow").textContent);
+    window.__check("map flew to refined spot", document.getElementById("centerCoord").textContent.indexOf("22.0345") >= 0, document.getElementById("centerCoord").textContent);
+    window.__check("field status done", document.getElementById("fieldStatus").textContent.indexOf("finished") >= 0, document.getElementById("fieldStatus").textContent);
+
+    // detail pass on the same frame
+    document.getElementById("btnDetailPass").click();
+    await window.__wait(function(){ return document.querySelectorAll("#detailOut .fc-card").length === 1 && document.getElementById("btnDetailPass").disabled === false; }, 15000);
+    var dreq = window.__dtReq || {};
+    var duser = (dreq.messages && dreq.messages[1] && dreq.messages[1].content) || [];
+    var dimgs = duser.filter(function(x){ return x.type === "image_url"; });
+    window.__check("detail request sends 4 crops", dimgs.length === 4, dimgs.length);
+    window.__check("detail request describes quadrants", String(duser[0].text).indexOf("2× enlarged, sharpened overlapping quadrants") >= 0);
+    var dcard = document.querySelector("#detailOut .fc-card");
+    window.__check("detail card shows sign text", dcard.querySelector(".dt-quote").textContent === "မင်္ဂလာ", dcard.querySelector(".dt-quote").textContent);
+    window.__check("detail card shows script + landmarks", dcard.textContent.indexOf("Burmese") >= 0 && dcard.textContent.indexOf("teak monastery wall") >= 0 && dcard.textContent.indexOf("flower baskets") >= 0);
+    window.__check("detail status done", document.getElementById("detailStatus").textContent.indexOf("finished") >= 0, document.getElementById("detailStatus").textContent);
+
+    document.getElementById("btnFieldClear").click();
+    window.__check("field clear hides panel", !document.getElementById("fieldWrap").classList.contains("on") && document.querySelectorAll("#fieldOut .fc-card").length === 0);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["xmp_gps_metadata"] = (SEED_RELAY, r"""
+(async function(){
+  try{
+    // Build a real JPEG (canvas) and splice an XMP APP1 segment right after SOI.
+    var c = document.createElement("canvas"); c.width = 64; c.height = 48;
+    var g = c.getContext("2d"); g.fillStyle = "#224466"; g.fillRect(0, 0, 64, 48);
+    var jpegBlob = await new Promise(function(res){ c.toBlob(res, "image/jpeg", 0.8); });
+    var jb = new Uint8Array(await jpegBlob.arrayBuffer());
+    var xmp = '<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:exif="http://ns.adobe.com/exif/1.0/" exif:GPSLatitude="22,2.04N" exif:GPSLongitude="96,28.32E" exif:DateTimeOriginal="2026:12:22 14:05:09"/></rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
+    var hdr = "http://ns.adobe.com/xap/1.0/\u0000";
+    var segLen = hdr.length + xmp.length + 2;
+    var seg = new Uint8Array(2 + segLen);
+    seg[0] = 0xFF; seg[1] = 0xE1; seg[2] = (segLen >> 8) & 255; seg[3] = segLen & 255;
+    for(var i = 0; i < hdr.length; i++) seg[4 + i] = hdr.charCodeAt(i);
+    for(var k = 0; k < xmp.length; k++) seg[4 + hdr.length + k] = xmp.charCodeAt(k) & 255;
+    var out = new Uint8Array(jb.length + seg.length);
+    out.set(jb.subarray(0, 2), 0);
+    out.set(seg, 2);
+    out.set(jb.subarray(2), 2 + seg.length);
+    var file = new File([out], "xmp-test.jpg", { type: "image/jpeg" });
+    var dt = new DataTransfer(); dt.items.add(file);
+    var inp = document.getElementById("fileInput");
+    Object.defineProperty(inp, "files", { value: dt.files, configurable: true });
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+    await window.__wait(function(){ return document.getElementById("metaList").textContent.indexOf("XMP") >= 0; }, 8000);
+    var meta = document.getElementById("metaList").textContent;
+    window.__check("XMP GPS parsed", meta.indexOf("22.034000, 96.471000") >= 0 || meta.indexOf("22.034000, 96.472000") >= 0, meta.slice(0, 400));
+    window.__check("GPS source marked XMP", meta.indexOf("(XMP)") >= 0, meta.slice(0, 400));
+    window.__check("XMP date parsed", meta.indexOf("2026-12-22 14:05:09") >= 0, meta.slice(0, 500));
+    await window.__wait(function(){ return document.getElementById("centerCoord").textContent.indexOf("22.034") >= 0; }, 4000);
+    window.__check("map jumped to XMP GPS", document.getElementById("centerCoord").textContent.indexOf("22.034") >= 0, document.getElementById("centerCoord").textContent);
   }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
   window.__finish();
 })();

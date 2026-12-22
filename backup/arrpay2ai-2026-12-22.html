@@ -234,6 +234,44 @@
   .qa-input textarea:focus{outline:none;border-color:#8f84ff;box-shadow:0 0 0 4px rgba(123,108,246,.14)}
   .qa-input .btn{flex:none}
 
+  /* field check (map + satellite + web) + detail reading */
+  #fieldWrap{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
+  #fieldWrap.on{display:block}
+  #detailWrap{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
+  #detailWrap.on{display:block}
+  .fc-status{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .fc-status:empty{display:none}
+  .fc-status.err{color:var(--red)}
+  .fc-card{border:1px solid rgba(110,100,190,.16);border-radius:14px;background:rgba(255,255,255,.82);padding:11px 13px;margin-bottom:10px}
+  .fc-card:last-child{margin-bottom:0}
+  .fc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .fc-head b{font-size:13px;color:var(--ink)}
+  .fc-head .fc-coord{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .fc-verdict{margin-left:auto;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 9px;font-family:var(--mono)}
+  .fc-verdict.yes{background:#e3f7ec;color:#1c7a4c}
+  .fc-verdict.no{background:#fde9ec;color:#b83a52}
+  .fc-verdict.uncertain{background:#fff4dc;color:#9a6a12}
+  .fc-facts{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+  .fc-fact{font-size:10.5px;background:rgba(123,108,246,.09);color:#4b40b8;border-radius:8px;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fc-fact.dim{background:rgba(110,100,190,.07);color:var(--muted)}
+  .fc-body{font-size:12.5px;line-height:1.6}
+  .fc-body h4{font-family:var(--serif);font-size:14px;margin:8px 0 3px;color:#5a4fd0}
+  .fc-body p{margin:0 0 4px}
+  .fc-body .li{margin:0 0 2px}
+  .fc-body strong{font-weight:700}
+  .fc-ev{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.55}
+  .fc-ev li{padding:2px 0 2px 16px;position:relative}
+  .fc-ev li::before{content:"✓";position:absolute;left:0;color:#1c7a4c;font-weight:700}
+  .fc-ev.bad li::before{content:"✕";color:#b83a52}
+  .fc-ev-lbl{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+  .fc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .fc-src{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5;word-break:break-word}
+  .dt-list{margin:4px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.6}
+  .dt-list li{padding:3px 0;border-bottom:1px solid rgba(110,100,190,.09)}
+  .dt-list li:last-child{border-bottom:none}
+  .dt-tag{font-size:10px;font-family:var(--mono);background:rgba(123,108,246,.1);color:#4b40b8;border-radius:6px;padding:1px 6px;margin-right:6px}
+  .dt-quote{font-family:var(--mono);font-size:12px;background:#f6f4ff;border-radius:6px;padding:1px 6px}
+
   /* history + model comparison */
   #comparePanel,#historyPanel{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
   #comparePanel.on,#historyPanel.on{display:block}
@@ -441,9 +479,20 @@
   .map-layers label{color:#fff;font-size:11px;display:flex;gap:4px;align-items:center;cursor:pointer}
   .map-credit{left:10px;bottom:8px;font-size:10px;color:rgba(255,255,255,.9);background:rgba(26,22,60,.55);padding:3px 8px;border-radius:7px;pointer-events:none}
   .map-coord{right:10px;bottom:8px;font-family:var(--mono);font-size:10.5px;color:#fff;background:rgba(26,22,60,.72);padding:3px 8px;border-radius:7px;pointer-events:none}
-  .map-info{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px}
+  .map-info{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px;align-items:center}
   .map-info b{font-family:var(--mono);color:var(--ink);font-weight:600}
   #mapMsg{color:#c9741a}
+  #mapView:focus{outline:none}
+  #mapView:focus-visible{box-shadow:inset 0 0 0 2px rgba(123,108,246,.65)}
+  #mapCross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:5;opacity:.9;background:
+    linear-gradient(rgba(255,255,255,.94),rgba(255,255,255,.94)) 12.5px 0/1px 9px no-repeat,
+    linear-gradient(rgba(255,255,255,.94),rgba(255,255,255,.94)) 12.5px 17px/1px 9px no-repeat,
+    linear-gradient(rgba(255,255,255,.94),rgba(255,255,255,.94)) 0 12.5px/9px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.94),rgba(255,255,255,.94)) 17px 12.5px/9px 1px no-repeat;
+    filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+  #mapView.measuring #mapCross{opacity:.4}
+  .map-zoomlvl{right:10px;bottom:32px;font-family:var(--mono);font-size:9.5px;color:#fff;background:rgba(26,22,60,.62);padding:2px 7px;border-radius:7px;pointer-events:none;white-space:nowrap}
+  .map-dms{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
   .sun-panel{margin-top:16px;border-top:1px dashed rgba(110,100,190,.2);padding-top:14px}
   .sun-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
   .sun-head h3{margin:0}
@@ -600,6 +649,8 @@
       <button class="btn small" id="btnCopyPrompt" type="button" data-i18n="copyPrompt">Copy prompt</button>
       <button class="btn primary" id="btnAnalyze" type="button" data-i18n="analyzeSel">Analyze selected frames</button>
       <button class="btn small" id="btnAnalyzeEach" type="button" data-i18n="analyzeEach">Analyze frame by frame</button>
+      <button class="btn small" id="btnFieldCheck" type="button" data-i18n="btnFieldCheck" data-tip="tipField">Field check</button>
+      <button class="btn small" id="btnDetailPass" type="button" data-i18n="btnDetailPass" data-tip="tipDetail">Read details</button>
       <button class="btn small" id="btnCompare" type="button" data-i18n="btnCompare">Compare models</button>
       <button class="btn small" id="btnHistory" type="button">History (0)</button>
       <button class="btn small" id="btnExport" type="button" data-i18n="exportJson">Export report</button>
@@ -658,6 +709,26 @@
         <button class="btn primary" id="btnQaSend" type="button" data-i18n="qaSend">Ask</button>
       </div>
     </div>
+    <div id="fieldWrap">
+      <div class="qa-head">
+        <span class="qa-title" data-i18n="fcTitle">Field check — satellite &amp; map-database cross-check</span>
+        <button class="info" type="button" data-tip="tipField" aria-label="Info">i<span class="tip"></span></button>
+        <div class="spacer"></div>
+        <button class="btn small" id="btnFieldClear" type="button" data-i18n="fcClear">Clear</button>
+      </div>
+      <div class="fc-status" id="fieldStatus"></div>
+      <div id="fieldOut"></div>
+    </div>
+    <div id="detailWrap">
+      <div class="qa-head">
+        <span class="qa-title" data-i18n="dtTitle">Detail reading — 2× enlarged crops</span>
+        <button class="info" type="button" data-tip="tipDetail" aria-label="Info">i<span class="tip"></span></button>
+        <div class="spacer"></div>
+        <button class="btn small" id="btnDetailClear" type="button" data-i18n="dtClear">Clear</button>
+      </div>
+      <div class="fc-status" id="detailStatus"></div>
+      <div id="detailOut"></div>
+    </div>
     <div id="comparePanel">
       <div class="cmp-head">
         <span class="qa-title" data-i18n="compareTitle">Model comparison</span>
@@ -703,9 +774,10 @@
     <div class="verify-grid">
       <div class="frame-view" id="verifyFrame"><div class="empty" data-i18n="pickFrame">Pick a frame</div></div>
       <div>
-        <div id="mapView">
+        <div id="mapView" tabindex="0" aria-label="Map — drag to pan, arrow keys pan, + / - zoom">
           <div id="mapWorld"></div>
           <img id="mapOverlay" alt="">
+          <div id="mapCross" aria-hidden="true"></div>
           <div id="mapMarker"><span class="pin"></span><span class="mlabel" id="markerLabel"></span></div>
           <div id="markerPop" class="marker-pop" style="display:none" role="dialog" aria-live="polite"></div>
           <div class="map-ui map-layers">
@@ -721,11 +793,13 @@
             <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
           </div>
           <div class="map-ui map-credit" id="mapCredit"></div>
+          <div class="map-ui map-zoomlvl" id="mapZoomLvl"></div>
           <div class="map-ui map-coord" id="mapCoord">—</div>
         </div>
         <div class="map-info">
           <span><span data-i18n="elev">Elevation:</span> <b id="elevOut">—</b></span>
           <span><span data-i18n="center">Center:</span> <b id="centerCoord">—</b></span>
+          <span class="map-dms" id="centerDms"></span>
           <button class="btn small" id="btnMeasure" type="button" data-i18n="measure">Measure</button>
           <button class="btn small" id="btnPin" type="button" data-i18n="pin">Save this spot</button>
           <button class="btn small" id="btnCopyCoord" type="button" data-i18n="copyCoord">Copy coords</button>
@@ -795,7 +869,7 @@
   var ANTHROPIC_BASE = "https://api.anthropic.com/v1";
   var ANTHROPIC_VER = "2023-06-01";
   var RELAY_BASE = "https://api.xpiki.com/v1";
-  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"" };
+  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false };
   var measure = { active:false, points:[], lineEl:null, dots:[] };
 
   var CHECK_KEYS = [
@@ -827,7 +901,7 @@
       overlay:"Overlay frame on map", sunTitle:"Sun & shadow", date:"Date", timeUtc:"Time (UTC)", now:"Now",
       sunElev:"Sun elevation", sunAz:"Azimuth", sunShadow:"Shadow direction", sunRatio:"Shadow length (× object height)",
       footer:"Arrpay2 Ai · files stay on your device — only map tiles and the AI endpoint you configure receive data (via this site's proxy when a provider blocks browser CORS) · everything else runs in your browser",
-      tipAI:"AI reads visual clues in the frames — signage, text, plates, buildings, terrain, shadow direction — and estimates a possible location. “Analyze frame by frame” checks each frame separately and builds a comparison table plus a consensus. Results are estimates only: verify against satellite imagery, maps and other evidence. The AI cannot search satellite imagery by itself. After an analysis you can ask follow-up questions, and after frame-by-frame analysis you can synthesize one final report.",
+      tipAI:"AI reads visual clues in the frames — signage, text, plates, buildings, terrain, shadow direction — and estimates a possible location. “Analyze frame by frame” checks each frame separately and builds a comparison table plus a consensus. Results are estimates only: verify against satellite imagery, maps and other evidence. “Field check” then pulls satellite imagery around each candidate plus reverse-geocoding, nearby Wikipedia articles and nearby OpenStreetMap features, and asks the model to cross-check them against the frames; “Read details” sends 2× enlarged sharpened crops to read small text, plates and signs. After an analysis you can ask follow-up questions, and after frame-by-frame analysis you can synthesize one final report.",
       tipSettings:"The key is stored only in your browser's localStorage and is sent only to the endpoint you choose. No key yet? Click “Copy prompt” and paste the prompt with the frames into ChatGPT / Claude / Gemini. Claude / Anthropic keys are supported natively (Messages API — keys starting with sk-ant- are routed automatically). Keys from third-party relays work with the relay's BASE URL (usually ends with /v1). If a provider blocks direct browser requests (CORS), the app retries through this site's own proxy (/api/proxy) — nothing is logged or stored there.",
       tipOverlay:"Blend the selected frame over the satellite image with the slider to compare shapes.",
       tipSun:"Computes sun elevation, azimuth and shadow direction for the map center at the chosen UTC time — compare with shadows in the frame to check the time and direction.",
@@ -866,7 +940,7 @@
       noFrameYet:"No frame yet",
       measureFirst:"First point set — click the second point", coordFormat:"Could not read coordinates — use \"lat, lon\", paste a Google Maps link, or 21.9667N 96.0833E style", coordPh:"lat, lon or map link", copyCoord:"Copy coords", coordCopied:"Coordinates copied.", openGmaps:"Google Maps", openOsm:"OpenStreetMap",
       coordInvalid:"Invalid coordinates", manualPlace:"Manual location", measurePrompt:"Click two points on the map to measure",
-      pinPrompt:"Name for this saved spot", searching:"Searching...", noPlace:"No place found", searchFail:"Search failed (network)", maxZoomNotice:"No sharper imagery at this spot — zoom capped",
+      pinPrompt:"Name for this saved spot", searching:"Searching...", noPlace:"No place found", searchFail:"Search failed (network)", overzoomNote:"Zoom {z} — tiles upscaled ×{s} from Zoom {t} (no sharper imagery here)",
       sunBelow:"Sun is below the horizon (no shadow)", fromText:"Coordinate from text",
       candLabel:"AI candidate locations —", pinsLabel:"Saved spots —", pinTag:"saved", noneTxt:"None", undetermined:"Undetermined",
       consensusLabel:"Consensus ({a} frames combined) —", consensusChip:"{a} frames", consensusTag:"consensus · {a} frames",
@@ -940,7 +1014,25 @@
       brTableFile:"File", brTableResult:"Result", brTableFrames:"Frames", brTableTop:"Top candidate", brTableCoords:"Coordinates", brTableConf:"Confidence",
       brModel:"Model", brTop:"Top candidate", brOther:"Other candidates", brAnalysis:"AI analysis excerpt",
       brPrint:"Print / Save as PDF", brDownload:"Download HTML", brHint:"Use Print / Save as PDF to keep this combined report", brFooter:"Combined batch report generated locally by Arrpay2 Ai — files never leave this browser. Results are estimates and must be verified.",
-      mpClose:"Close", mpZoom:"Zoom here", mpShowFrame:"Show frame", mpNoSummary:"No summary for this marker."
+      mpClose:"Close", mpZoom:"Zoom here", mpShowFrame:"Show frame", mpNoSummary:"No summary for this marker.",
+      btnFieldCheck:"Field check", btnDetailPass:"Read details",
+      tipField:"Runs a real cross-check for every candidate coordinate: satellite imagery around the point (context + detail, north-up with scale bar), reverse geocoding (village / township / city), nearby Wikipedia articles and nearby named OpenStreetMap features are collected, sent to the vision model together with your frames, and judged for consistency. Uses this site's /api/geo lookup (falls back to direct public APIs).",
+      tipDetail:"Splits the selected frame into 4 overlapping quadrants, enlarges each 2× with sharpening, and asks the model to read signs, text, script, licence plates, logos, clothing and landmarks that are unreadable at the original 576×1024 size.",
+      fcTitle:"Field check — satellite & map-database cross-check", fcClear:"Clear",
+      fcRunning:"Checking {a}/{b}: {c}…", fcDone:"Field check finished for {a} candidate(s)",
+      fcNeedCand:"No candidate coordinates yet — run an analysis first (the AI must return CANDIDATES_JSON).",
+      fcNeedFile:"Load a file first.", fcNeedKey:"Enter an API key in API settings first.",
+      fcErr:"Field check failed: {a}", fcUncertain:"Uncertain", fcConsistent:"Consistent", fcInconsistent:"Mismatch",
+      fcScore:"{a}/100", fcGeo:"Map database", fcWiki:"Wikipedia", fcPoi:"Nearby features", fcSat:"Satellite",
+      fcNoGeo:"no place name returned", fcNoWiki:"no Wikipedia article nearby", fcNoPoi:"no named OSM feature nearby",
+      fcEvidence:"Evidence for", fcMismatch:"Mismatches", fcUseRefined:"Use refined spot", fcRefined:"Refined coordinates",
+      fcSatCap:"Satellite context", fcSatDetail:"Satellite detail", fcRead:"Read the result",
+      dtTitle:"Detail reading — 2× enlarged crops", dtClear:"Clear",
+      dtRunning:"Reading small details of frame {a}…", dtNeedFrame:"Select a frame first.", dtErr:"Detail reading failed: {a}",
+      dtDone:"Detail reading finished", dtSigns:"Signs / text", dtPlates:"Plates / numbers", dtLandmarks:"Landmarks",
+      dtClothing:"Clothing / objects", dtOther:"Other clues", dtNothing:"No readable text or sign found in this frame.",
+      dtReadable:"Readable", dtNotReadable:"Nothing legible",
+      mGpsSrc:"GPS source", srcExif:"EXIF", srcXmp:"XMP", srcVideo:"video metadata", mNoGpsHint:"No GPS embedded — locate it with the map, then run Field check to test candidates against satellite imagery."
     },
     my: {
       brandDesc:"ဗီဒီယို / ဓာတ်ပုံမှ တည်နေရာကို ရှာဖွေဖော်ထုတ်ရန် ကိရိယာ — ဖရိမ်ထုတ်ခြင်း၊ metadata စစ်ဆေးခြင်း၊ အထောက်အထား မှတ်တမ်းတင်ခြင်းနှင့် AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း။",
@@ -965,7 +1057,7 @@
       overlay:"ဖရိမ်ကို မြေပုံပေါ် ထပ်ကြည့်ရန်", sunTitle:"နေနှင့် အရိပ်ဦးတည်ချက်", date:"ရက်စွဲ", timeUtc:"အချိန် (UTC)", now:"အခုအချိန်",
       sunElev:"နေထောင့်အမြင့် (Elevation)", sunAz:"ဦးတည်ချက် (Azimuth)", sunShadow:"အရိပ်ကျရာ ဦးတည်ချက်", sunRatio:"အရိပ်အရှည် (အရာဝတ္ထုအမြင့် × )",
       footer:"Arrpay2 Ai · ဖိုင်များသည် သင့်စက်ပေါ်တွင်သာ ရှိသည် — မြေပုံ tiles နှင့် သင်ရွေးထားသော AI endpoint သို့သာ အချက်အလက် ရောက်သည် (provider က browser CORS ကို ပိတ်ထားလျှင် ဤ site ၏ proxy မှတဆင့်) · ကျန်အားလုံး browser အတွင်း၌သာ လုပ်ဆောင်သည်",
-      tipAI:"AI သည် ဖရိမ်များထဲက ဆိုင်းဘုတ်၊ စာတန်း၊ ယာဉ်နံပါတ်၊ အဆောက်အအုံ၊ မြေမျက်နှာသွင်ပြင်၊ အရိပ်ဦးတည်ချက် စသည့် visual clue များကို ခွဲခြမ်းစိတ်ဖြာပြီး ဖြစ်နိုင်သော တည်နေရာကို ခန့်မှန်းပေးမည်။ “ဖရိမ်တစ်ခုချင်း စစ်မည်” ဖြင့် ဖရိမ်တိုင်းကို သီးခြားစစ်ပြီး နှိုင်းယှဉ်ဇယားနှင့် Consensus ကို ရနိုင်သည်။ ရလဒ်သည် ခန့်မှန်းချက်သာဖြစ်ပြီး ဂြိုဟ်တုပုံ၊ မြေပုံနှင့် နောက်ထပ် အထောက်အထားများဖြင့် ထပ်မံအတည်ပြုရန် လိုအပ်သည်။ AI သည် ဂြိုဟ်တုပုံ database ကို ကိုယ်တိုင် ရှာဖွေနိုင်ခြင်း မရှိပါ။ ခွဲခြမ်းစိတ်ဖြာပြီးနောက် ဆက်မေးမြန်းနိုင်ပြီး ဖရိမ်တစ်ခုချင်းစီ စစ်ပြီးပါက အပြီးသတ် အစီရင်ခံစာတစ်ခုတည်း ပေါင်းစည်းနိုင်သည်။",
+      tipAI:"AI သည် ဖရိမ်များထဲက ဆိုင်းဘုတ်၊ စာတန်း၊ ယာဉ်နံပါတ်၊ အဆောက်အအုံ၊ မြေမျက်နှာသွင်ပြင်၊ အရိပ်ဦးတည်ချက် စသည့် visual clue များကို ခွဲခြမ်းစိတ်ဖြာပြီး ဖြစ်နိုင်သော တည်နေရာကို ခန့်မှန်းပေးမည်။ “ဖရိမ်တစ်ခုချင်း စစ်မည်” ဖြင့် ဖရိမ်တိုင်းကို သီးခြားစစ်ပြီး နှိုင်းယှဉ်ဇယားနှင့် Consensus ကို ရနိုင်သည်။ ရလဒ်သည် ခန့်မှန်းချက်သာဖြစ်ပြီး ဂြိုဟ်တုပုံ၊ မြေပုံနှင့် နောက်ထပ် အထောက်အထားများဖြင့် ထပ်မံအတည်ပြုရန် လိုအပ်သည်။ “မြေပြင် အတည်ပြုစစ်ဆေးမှု” က candidate တစ်ခုချင်းစီအတွက် ဂြိုဟ်တုပုံ၊ နေရာအမည် (reverse geocode)၊ အနီးဝန်းကျင် Wikipedia ဆောင်းပါးများနှင့် OpenStreetMap နေရာအမျိုးအစားများကို ဆွဲယူပြီး ဖရိမ်များနှင့် တိုက်ရိုက် နှိုင်းယှဉ်စစ်ဆေးစေသည်။ “အသေးစိတ်ချဲ့ဖတ်မှု” က 2× ချဲ့ပြီး စူးရှအောင် ပြုပြင်ထားသော crop များဖြင့် စာတန်း၊ နံပါတ်နှင့် ဆိုင်းဘုတ် အသေးစိတ်ကို ဖတ်စေသည်။ ခွဲခြမ်းစိတ်ဖြာပြီးနောက် ဆက်မေးမြန်းနိုင်ပြီး ဖရိမ်တစ်ခုချင်းစီ စစ်ပြီးပါက အပြီးသတ် အစီရင်ခံစာတစ်ခုတည်း ပေါင်းစည်းနိုင်သည်။",
       tipSettings:"Key သည် သင့် browser ရဲ့ localStorage မှာသာ သိမ်းထားပြီး သင်ရွေးထားတဲ့ endpoint ကိုသာ ပို့ပါသည်။ Key မရှိသေးပါက “Prompt ကို ကူးယူမည်” ကိုနှိပ်ပြီး ဖရိမ်ပုံများနှင့်အတူ ChatGPT / Claude / Gemini တွင် တိုက်ရိုက်ထည့်စစ်နိုင်သည်။ Claude / Anthropic key များကို တိုက်ရိုက် ပံ့ပိုးထားသည် (Messages API — sk-ant- နဲ့စတဲ့ key ကို အလိုအလျောက် ရွှေ့ပေးသည်)။ တတိယပါတီ relay key များကို relay ရဲ့ BASE URL (များသောအားဖြင့် /v1 နဲ့ဆုံး) ထည့်ပြီး သုံးနိုင်သည်။ Provider က browser တိုက်ရိုက်ခေါ်ဆိုမှု (CORS) ကို ပိတ်ထားလျှင် ခေါ်ဆိုမှုများကို ဤ site ၏ proxy (/api/proxy) မှတဆင့် ထပ်ကြိုးစားမည် — ဘာမှ မသိမ်းဆည်းပါ။",
       tipOverlay:"ရွေးထားတဲ့ ဖရိမ်ကို ဂြိုဟ်တုပုံပေါ် slider နဲ့ ထပ်ပြပြီး ပုံသဏ္ဍာန် တူ/မတူ နှိုင်းယှဉ်ရန်။",
       tipSun:"မြေပုံဗဟို ကိုဩဒိနိတ်အတွက် ရွေးထားတဲ့ UTC အချိန်မှာ နေထောင့်အမြင့်၊ Azimuth နဲ့ အရိပ်ဦးတည်ချက်ကို တွက်ပေးသည် — ဖရိမ်ထဲက အရိပ်နဲ့ နှိုင်းယှဉ်ပြီး အချိန်/ဦးတည်ချက် စစ်ရန်။",
@@ -1004,7 +1096,7 @@
       noFrameYet:"ဖရိမ်မရှိသေးပါ",
       measureFirst:"ပထမအမှတ် ရွေးပြီး — ဒုတိယအမှတ်ကို နှိပ်ပါ", coordFormat:"ကိုဩဒိနိတ်ကို ဖတ်၍မရပါ — \"lat, lon\"၊ Google Maps link သို့မဟုတ် 21.9667N 96.0833E ပုံစံကို သုံးပါ", coordPh:"lat, lon သို့မဟုတ် map link", copyCoord:"ကိုဩဒိနိတ် ကူးမည်", coordCopied:"ကိုဩဒိနိတ် ကူးယူပြီးပါပြီ။", openGmaps:"Google Maps", openOsm:"OpenStreetMap",
       coordInvalid:"ကိုဩဒိနိတ် မမှန်ကန်ပါ", manualPlace:"ကိုယ်တိုင်ထည့်ထားသော နေရာ", measurePrompt:"တိုင်းတာရန် မြေပုံပေါ် အမှတ်နှစ်ခု နှိပ်ပါ",
-      pinPrompt:"မှတ်ထားမည့် နေရာအမည်", searching:"ရှာဖွေနေသည်...", noPlace:"ရှာမတွေ့ပါ", searchFail:"ရှာဖွေ၍မရပါ (network)", maxZoomNotice:"ဤနေရာတွင် ပိုမိုအသေးစိတ်မြင်ကွင်း မရှိပါ — ဇူးမ်ကို ကန့်သတ်ထားသည်",
+      pinPrompt:"မှတ်ထားမည့် နေရာအမည်", searching:"ရှာဖွေနေသည်...", noPlace:"ရှာမတွေ့ပါ", searchFail:"ရှာဖွေ၍မရပါ (network)", overzoomNote:"Zoom {z} — ပုံများကို Zoom {t} မှ ×{s} ချဲ့ပြထားသည် (ပိုရှင်းသော ပုံ မရှိပါ)",
       sunBelow:"နေကွယ်နေသည် (အရိပ်မရှိ)", fromText:"စာသားထဲမှ ကိုဩဒိနိတ်",
       candLabel:"AI ခန့်မှန်းထားသော နေရာများ —", pinsLabel:"မှတ်ထားသော နေရာများ —", pinTag:"မှတ်ထားသည်", noneTxt:"မရှိပါ", undetermined:"မသတ်မှတ်နိုင်ပါ",
       consensusLabel:"Consensus (ဖရိမ် {a} ခု ပေါင်းစည်းချက်) —", consensusChip:"{a} ဖရိမ်", consensusTag:"consensus · {a} ဖရိမ်",
@@ -1078,7 +1170,25 @@
       brTableFile:"ဖိုင်", brTableResult:"ရလဒ်", brTableFrames:"ဖရိမ်", brTableTop:"ထိပ်ဆုံး ခန့်မှန်းချက်", brTableCoords:"ကိုဩဒိနိတ်", brTableConf:"ယုံကြည်မှု",
       brModel:"Model", brTop:"ထိပ်ဆုံး ခန့်မှန်းချက်", brOther:"ကျန်ခန့်မှန်းချက်များ", brAnalysis:"AI ခွဲခြမ်းစိတ်ဖြာချက် ကောက်နုတ်ချက်",
       brPrint:"Print / PDF အဖြစ် သိမ်းမည်", brDownload:"HTML သိမ်းမည်", brHint:"ပေါင်းချုပ် report ကို သိမ်းရန် Print / Save as PDF ကို နှိပ်ပါ", brFooter:"ဤပေါင်းချုပ် batch report ကို Arrpay2 Ai က သင့်စက်ပေါ်တွင်သာ ဖန်တီးထားသည် — ဖိုင်များ ဘယ်နေရာကိုမှ မပို့ပါ။ ရလဒ်များသည် ခန့်မှန်းချက်များဖြစ်၍ ထပ်မံစစ်ဆေးရန် လိုအပ်သည်။",
-      mpClose:"ပိတ်မည်", mpZoom:"ဒီနေရာကို ချဲ့မည်", mpShowFrame:"ဖရိမ်ကို ပြမည်", mpNoSummary:"ဤ marker အတွက် အကျဉ်းချုပ် မရှိပါ။"
+      mpClose:"ပိတ်မည်", mpZoom:"ဒီနေရာကို Zoom လုပ်မည်", mpShowFrame:"ဖရိမ်ကို ပြမည်", mpNoSummary:"ဤ marker အတွက် အကျဉ်းချုပ် မရှိပါ။",
+      btnFieldCheck:"မြေပြင် အတည်ပြုစစ်ဆေးမှု", btnDetailPass:"အသေးစိတ်ချဲ့ဖတ်မှု",
+      tipField:"Candidate ကိုဩဒိနိတ်တစ်ခုချင်းစီအတွက် တကယ့် တိုက်ရိုက် စစ်ဆေးမှု လုပ်သည် — ထိုနေရာပတ်ဝန်းကျင် ဂြိုဟ်တုပုံ (အကျယ်အမြင်နှင့် အသေးစိတ်၊ မြောက်ဘက်အပေါ်၊ အတိုင်းအတာပါ)၊ နေရာအမည် (reverse geocode — ရွာ/မြို့နယ်/မြို့)၊ အနီးဝန်းကျင် Wikipedia ဆောင်းပါးများနှင့် OpenStreetMap နေရာအမည်များကို စုဆောင်းပြီး သင့်ဖရိမ်များနှင့်အတူ vision model ထံ ပို့၍ ကိုက်ညီမှုကို အကဲဖြတ်စေသည်။ ဤ site ၏ /api/geo lookup ကို သုံးသည် (မရလျှင် public API များသို့ တိုက်ရိုက် ပြန်ကျသည်)။",
+      tipDetail:"ရွေးထားသော ဖရိမ်ကို ထပ်နေသည့် လေးပိုင်း (quadrant 4) ခွဲပြီး တစ်ပိုင်းချင်းစီကို 2× ချဲ့ကာ စူးရှအောင် ပြုပြင်ပြီး မူရင်း 576×1024 အရွယ်တွင် မဖတ်နိုင်သော ဆိုင်းဘုတ်၊ စာတန်း၊ ဘာသာစကား၊ ယာဉ်နံပါတ်၊ logo၊ အဝတ်အစားနှင့် landmark များကို model က ဖတ်စေသည်။",
+      fcTitle:"မြေပြင် အတည်ပြုစစ်ဆေးမှု — ဂြိုဟ်တုပုံနှင့် မြေပုံ database တိုက်ရိုက်စစ်ခြင်း", fcClear:"ရှင်းမည်",
+      fcRunning:"စစ်ဆေးနေသည် {a}/{b}: {c}…", fcDone:"Candidate {a} ခုအတွက် မြေပြင် အတည်ပြုစစ်ဆေးမှု ပြီးပါပြီ",
+      fcNeedCand:"Candidate ကိုဩဒိနိတ် မရသေးပါ — အရင် ခွဲခြမ်းစိတ်ဖြာမှု run ပါ (AI က CANDIDATES_JSON ပြန်ရပါမည်)။",
+      fcNeedFile:"အရင် ဖိုင်တစ်ခု တင်ပါ။", fcNeedKey:"အရင် API settings ထဲတွင် API key ထည့်ပါ။",
+      fcErr:"မြေပြင် အတည်ပြုစစ်ဆေးမှု မအောင်မြင်ပါ: {a}", fcUncertain:"မသေချာပါ", fcConsistent:"ကိုက်ညီသည်", fcInconsistent:"မကိုက်ညီပါ",
+      fcScore:"{a}/100", fcGeo:"မြေပုံ database", fcWiki:"Wikipedia", fcPoi:"အနီးဝန်းကျင် နေရာများ", fcSat:"ဂြိုဟ်တုပုံ",
+      fcNoGeo:"နေရာအမည် မရပါ", fcNoWiki:"အနီးဝန်းကျင်တွင် Wikipedia ဆောင်းပါး မတွေ့ပါ", fcNoPoi:"အနီးဝန်းကျင်တွင် အမည်ရှိ OSM နေရာ မတွေ့ပါ",
+      fcEvidence:"ထောက်ခံချက်များ", fcMismatch:"မကိုက်ညီသည့်အချက်များ", fcUseRefined:"ချိန်ညှိထားသော နေရာကို သုံးမည်", fcRefined:"ချိန်ညှိထားသော ကိုဩဒိနိတ်",
+      fcSatCap:"ဂြိုဟ်တုပုံ (အကျယ်အမြင်)", fcSatDetail:"ဂြိုဟ်တုပုံ (အသေးစိတ်)", fcRead:"ရလဒ်ကို ဖတ်မည်",
+      dtTitle:"အသေးစိတ်ချဲ့ဖတ်မှု — 2× ချဲ့ထားသော crop များ", dtClear:"ရှင်းမည်",
+      dtRunning:"ဖရိမ် {a} ၏ အသေးစိတ်များကို ဖတ်နေသည်…", dtNeedFrame:"အရင် ဖရိမ်တစ်ခု ရွေးပါ။", dtErr:"အသေးစိတ်ချဲ့ဖတ်မှု မအောင်မြင်ပါ: {a}",
+      dtDone:"အသေးစိတ်ချဲ့ဖတ်မှု ပြီးပါပြီ", dtSigns:"ဆိုင်းဘုတ် / စာတန်း", dtPlates:"နံပါတ် / ဂဏန်း", dtLandmarks:"Landmark များ",
+      dtClothing:"အဝတ်အစား / ပစ္စည်းများ", dtOther:"အခြား အထောက်အထားများ", dtNothing:"ဤဖရိမ်တွင် ဖတ်နိုင်သော စာတန်း သို့မဟုတ် ဆိုင်းဘုတ် မတွေ့ပါ။",
+      dtReadable:"ဖတ်နိုင်သည်", dtNotReadable:"မဖတ်နိုင်ပါ",
+      mGpsSrc:"GPS ရင်းမြစ်", srcExif:"EXIF", srcXmp:"XMP", srcVideo:"ဗီဒီယို metadata", mNoGpsHint:"GPS မပါပါ — မြေပုံဖြင့် ရှာပြီး မြေပြင် အတည်ပြုစစ်ဆေးမှုဖြင့် candidate များကို ဂြိုဟ်တုပုံနှင့် စမ်းသပ်ပါ။"
     }
   };
 
@@ -1380,7 +1490,7 @@
     var isImage = /^image\//.test(file.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
     if(!isVideo && !isImage){ alert(t("alertFile")); return; }
 
-    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"" };
+    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false };
     $("workspace").classList.add("on");
     $("aiPanel").style.display = "block";
     $("aiOut").classList.remove("on"); $("aiOut").innerHTML = "";
@@ -1408,6 +1518,13 @@
     renderQaThread();
     updateQaVisibility();
     updateSynthRow();
+    var fw = $("fieldWrap"), dw = $("detailWrap");
+    if(fw){ fw.classList.remove("on"); }
+    if(dw){ dw.classList.remove("on"); }
+    if($("fieldOut")) $("fieldOut").innerHTML = "";
+    if($("detailOut")) $("detailOut").innerHTML = "";
+    if($("fieldStatus")){ $("fieldStatus").textContent = ""; $("fieldStatus").className = "fc-status"; }
+    if($("detailStatus")){ $("detailStatus").textContent = ""; $("detailStatus").className = "fc-status"; }
     state.compare = [];
     state.compareUsed = null;
     renderCompare();
@@ -1433,7 +1550,8 @@
       readExif(file).then(function(exif){
         if(exif && exif.gps){
           state.gps = exif.gps;
-          if(map.ready) flyTo(exif.gps.lat, exif.gps.lon, 15, "EXIF GPS");
+          state.gpsSrc = exif.gpsSrc || "exif";
+          if(map.ready) flyTo(exif.gps.lat, exif.gps.lon, 15, "GPS (" + (exif.gpsSrc || "exif") + ")");
         }
         if(exif && exif.date){ state.exifDate = exif.date; }
         renderMeta();
@@ -1469,6 +1587,12 @@
       state.duration = video.duration || 0;
       state.width = video.videoWidth; state.height = video.videoHeight;
       renderMeta();
+      readVideoMeta(file).then(function(vm){
+        if(vm && vm.gps){ state.gps = vm.gps; state.gpsSrc = "video"; }
+        if(vm && vm.date) state.exifDate = vm.date;
+        if(vm){ renderMeta(); }
+        if(vm && vm.gps && map.ready) flyTo(vm.gps.lat, vm.gps.lon, 15, "GPS (video)");
+      }).catch(function(){});
       var times = [];
       for(var i=0;i<MAX_AI;i++){ times.push(state.duration * (0.03 + 0.92 * i / (MAX_AI - 1))); }
       extractFrames(video, times, function(added){ if(loadHook){ var lh = loadHook; loadHook = null; lh(added > 0); } });
@@ -1662,10 +1786,11 @@
 
     if(state.gps){
       var g = state.gps;
-      html += "<dt>EXIF GPS</dt><dd><span class='gps-hit'>" + g.lat.toFixed(6) + ", " + g.lon.toFixed(6) + "</span></dd>";
+      var srcKey = state.gpsSrc === "xmp" ? "srcXmp" : (state.gpsSrc === "video" ? "srcVideo" : "srcExif");
+      html += "<dt>GPS</dt><dd><span class='gps-hit'>" + g.lat.toFixed(6) + ", " + g.lon.toFixed(6) + "</span> <span style='color:var(--muted);font-size:10.5px'>(" + escapeHtml(t(srcKey)) + ")</span></dd>";
       html += "<dt></dt><dd style='color:var(--muted)'>" + t("mGpsNote") + "</dd>";
     }else{
-      html += "<dt>EXIF GPS</dt><dd class='gps-none'>" + t("mGpsNone") + "</dd>";
+      html += "<dt>GPS</dt><dd class='gps-none'>" + t("mGpsNone") + " — " + t("mNoGpsHint") + "</dd>";
     }
     if(state.kind === "video"){
       html += "<dt>" + t("mVidMeta") + "</dt><dd class='gps-none'>" + t("mVidMetaNote") + "</dd>";
@@ -1673,13 +1798,23 @@
     dl.innerHTML = html;
   }
 
-  /* ---------- EXIF GPS parser ---------- */
+  /* ---------- metadata: EXIF / XMP / video container ---------- */
   function readExif(file){
     return new Promise(function(resolve){
       var slice = file.slice(0, 512 * 1024);
       var fr = new FileReader();
       fr.onload = function(){
-        try{ resolve(parseExifBuffer(fr.result)); }catch(e){ resolve(null); }
+        try{
+          var buf = fr.result;
+          var out = parseExifBuffer(buf) || {};
+          var txt = new TextDecoder("latin1").decode(new Uint8Array(buf));
+          var xg = parseXmpGps(txt);
+          if(xg){
+            if(!out.gps && xg.gps){ out.gps = xg.gps; out.gpsSrc = "xmp"; }
+            if(!out.date && xg.date) out.date = xg.date;
+          }
+          resolve((out.gps || out.date) ? out : null);
+        }catch(e){ resolve(null); }
       };
       fr.onerror = function(){ resolve(null); };
       fr.readAsArrayBuffer(slice);
@@ -1689,18 +1824,20 @@
   function parseExifBuffer(buf){
     var dv = new DataView(buf);
     if(dv.byteLength < 12 || dv.getUint16(0) !== 0xFFD8) return null;
-    var off = 2;
+    var off = 2, res = {};
     while(off + 4 < dv.byteLength){
       if(dv.getUint8(off) !== 0xFF) break;
       var marker = dv.getUint8(off+1);
       var size = dv.getUint16(off+2);
       if(marker === 0xE1 && dv.getUint32(off+4) === 0x45786966){ // "Exif"
-        return parseTiff(dv, off + 10);
+        var tx = parseTiff(dv, off + 10);
+        if(tx){ if(tx.gps){ res.gps = tx.gps; res.gpsSrc = "exif"; } if(tx.date) res.date = tx.date; }
       }
       if(marker === 0xDA) break;
+      if(size < 2) break;
       off += 2 + size;
     }
-    return null;
+    return (res.gps || res.date) ? res : null;
   }
 
   function parseTiff(dv, tiff){
@@ -1710,26 +1847,139 @@
     if(u32(tiff+2) !== 0x002A) return null;
     var ifd0 = tiff + u32(tiff+4);
     var n = u16(ifd0);
-    var gpsOff = 0;
+    var gpsOff = 0, exifOff = 0, date = null;
+    function ascii(o){
+      var s = "";
+      for(var k = 0; k < 20; k++){
+        var c = dv.getUint8(o + k);
+        if(!c) break;
+        s += String.fromCharCode(c);
+      }
+      return s.trim();
+    }
+    function normDate(v){
+      var m = String(v || "").match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)/);
+      return m ? (m[1] + "-" + m[2] + "-" + m[3] + " " + m[4]) : null;
+    }
     for(var i=0;i<n;i++){
       var e = ifd0 + 2 + i*12;
-      if(u16(e) === 0x8825){ gpsOff = tiff + u32(e+8); }
+      var tag = u16(e);
+      if(tag === 0x8825){ gpsOff = tiff + u32(e+8); }
+      else if(tag === 0x8769){ exifOff = tiff + u32(e+8); }
+      else if(tag === 0x0132){ date = normDate(ascii(tiff + u32(e+8))); }
     }
-    if(!gpsOff) return null;
-    var gn = u16(gpsOff);
-    var latRef = "", lonRef = "", lat = null, lon = null;
-    for(var j=0;j<gn;j++){
-      var ge = gpsOff + 2 + j*12;
-      var tag = u16(ge);
-      if(tag === 1) latRef = String.fromCharCode(dv.getUint8(ge+8));
-      if(tag === 2) lat = readDMS(dv, tiff + u32(ge+8), le);
-      if(tag === 3) lonRef = String.fromCharCode(dv.getUint8(ge+8));
-      if(tag === 4) lon = readDMS(dv, tiff + u32(ge+8), le);
+    if(exifOff){
+      var en = u16(exifOff);
+      for(var k2=0;k2<en;k2++){
+        var ee = exifOff + 2 + k2*12;
+        if(u16(ee) === 0x9003){ var d2 = normDate(ascii(tiff + u32(ee+8))); if(d2) date = d2; }
+      }
     }
-    if(lat === null || lon === null || isNaN(lat) || isNaN(lon)) return null;
-    if(latRef === "S") lat = -lat;
-    if(lonRef === "W") lon = -lon;
-    return { gps: { lat: lat, lon: lon } };
+    var out = {};
+    if(date) out.date = date;
+    if(gpsOff){
+      var gn = u16(gpsOff);
+      var latRef = "", lonRef = "", lat = null, lon = null;
+      for(var j=0;j<gn;j++){
+        var ge = gpsOff + 2 + j*12;
+        var gtag = u16(ge);
+        if(gtag === 1) latRef = String.fromCharCode(dv.getUint8(ge+8));
+        if(gtag === 2) lat = readDMS(dv, tiff + u32(ge+8), le);
+        if(gtag === 3) lonRef = String.fromCharCode(dv.getUint8(ge+8));
+        if(gtag === 4) lon = readDMS(dv, tiff + u32(ge+8), le);
+      }
+      if(lat !== null && lon !== null && !isNaN(lat) && !isNaN(lon)){
+        if(latRef === "S") lat = -lat;
+        if(lonRef === "W") lon = -lon;
+        out.gps = { lat: lat, lon: lon };
+      }
+    }
+    return (out.gps || out.date) ? out : null;
+  }
+
+  // XMP GPS: exif:GPSLatitude="22,2.04N" or GPSLatitude="22 deg 2' 2.4\" N"
+  function parseXmpDms(str){
+    if(!str) return null;
+    str = String(str).trim();
+    var m = str.match(/([+-]?\d+(?:\.\d+)?)\s*[°,]\s*(\d+(?:\.\d+)?)?\s*['′]?\s*(?:(\d+(?:\.\d+)?)\s*["″]?)?\s*([NSEWnsew])?/);
+    if(!m) return null;
+    var v = Math.abs(parseFloat(m[1])) + (m[2] ? parseFloat(m[2]) / 60 : 0) + (m[3] ? parseFloat(m[3]) / 3600 : 0);
+    if(parseFloat(m[1]) < 0) v = -v;
+    var ref = (m[4] || "").toUpperCase();
+    if(ref === "S" || ref === "W") v = -Math.abs(v);
+    return v;
+  }
+  function parseXmpGps(txt){
+    if(!txt || txt.indexOf("GPS") < 0) return null;
+    var out = {};
+    var lat = txt.match(/GPSLatitude\s*=\s*["']([^"']+)["']/i);
+    var lon = txt.match(/GPSLongitude\s*=\s*["']([^"']+)["']/i);
+    if(lat && lon){
+      var la = parseXmpDms(lat[1]), lo = parseXmpDms(lon[1]);
+      var latRef = txt.match(/GPSLatitudeRef\s*=\s*["']([NS])["']/i);
+      var lonRef = txt.match(/GPSLongitudeRef\s*=\s*["']([EW])["']/i);
+      if(la !== null && lo !== null && isFinite(la) && isFinite(lo)){
+        if(latRef && latRef[1].toUpperCase() === "S") la = -Math.abs(la);
+        if(lonRef && lonRef[1].toUpperCase() === "W") lo = -Math.abs(lo);
+        if(Math.abs(la) <= 90 && Math.abs(lo) <= 180 && (la !== 0 || lo !== 0)) out.gps = { lat: la, lon: lo };
+      }
+    }
+    var dm = txt.match(/(?:exif:)?DateTimeOriginal\s*=\s*["']([^"']+)["']/i);
+    if(dm){
+      var d = String(dm[1]).replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3");
+      if(/^\d{4}-\d{2}-\d{2}/.test(d)) out.date = d.slice(0, 19).replace("T", " ");
+    }
+    return (out.gps || out.date) ? out : null;
+  }
+
+  // MP4 / MOV / M4V container strings: ISO-6709 location atoms and creation dates.
+  function readVideoMeta(file){
+    return new Promise(function(resolve){
+      var size = file.size || 0;
+      var chunks = [];
+      var headLen = Math.min(size, 1024 * 1024);
+      chunks.push(file.slice(0, headLen));
+      if(size > headLen){
+        var tailStart = Math.max(headLen, size - 1024 * 1024);
+        chunks.push(file.slice(tailStart, size));
+      }
+      var texts = [], left = chunks.length;
+      chunks.forEach(function(blob, idx){
+        var fr = new FileReader();
+        fr.onload = function(){
+          try{ texts[idx] = new TextDecoder("latin1").decode(new Uint8Array(fr.result)); }catch(e){ texts[idx] = ""; }
+          if(--left === 0) done();
+        };
+        fr.onerror = function(){ texts[idx] = ""; if(--left === 0) done(); };
+        fr.readAsArrayBuffer(blob);
+      });
+      function done(){
+        try{
+          var all = texts.join("\n");
+          var out = {};
+          var iso = all.match(/(?:\u00a9xyz|com\.apple\.quicktime\.location\.ISO6709)[\s\S]{0,10}?([+-]\d{2,2}(?:\.\d+)?)([+-]\d{3,3}(?:\.\d+)?)/);
+          if(!iso){
+            var li = all.search(/location\.ISO6709|\u00a9xyz/);
+            if(li >= 0){
+              var seg = all.slice(li, li + 120);
+              iso = seg.match(/([+-]\d{2,2}(?:\.\d+)?)([+-]\d{3,3}(?:\.\d+)?)/);
+            }
+          }
+          if(iso){
+            var la = parseFloat(iso[1]), lo = parseFloat(iso[2]);
+            if(isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && (la !== 0 || lo !== 0)) out.gps = { lat: la, lon: lo };
+          }
+          var cd = all.match(/(?:com\.apple\.quicktime\.creationdate|creationdate)[\s\S]{0,4}?(20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/);
+          if(!cd) cd = all.match(/creation_time[\s\S]{0,4}?(20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/);
+          if(cd) out.date = cd[1].replace("T", " ");
+          if(!out.date){
+            var dz = all.match(/(20\d{2}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/);
+            if(dz) out.date = dz[1];
+          }
+          resolve((out.gps || out.date) ? out : null);
+        }catch(e){ resolve(null); }
+      }
+    });
   }
 
   function readDMS(dv, off, le){
@@ -1745,9 +1995,10 @@
   var PROMPT_RULES = [
     "- List concrete clues: script/signage, license plates, road surface and markings, vehicles, architecture, utility poles, vegetation, terrain, sun direction and shadows, on-screen HUD text, audio hints if any.",
     "- Never invent place names. Offer alternative candidate locations with reasoning.",
+    "- Coordinates in CANDIDATES_JSON: give the exact spot you mean (building, intersection, landmark) to 5–6 decimal places — never a country or city centroid; if several nearby spots are plausible, list up to 4 candidates best first with honest confidence.",
     "- Estimate precision honestly (street-level / ±100 m / ±km / region only).",
     "- Frames are sampled across the video timeline (timestamps given). Use every frame; note which clues stay consistent over time and which change.",
-    "- You cannot browse the internet or satellite imagery. State this in the limits section.",
+    "- The app can run an automatic Field check after your answer: it pulls satellite imagery around each candidate coordinate, reverse geocoding, nearby Wikipedia articles and nearby named OpenStreetMap features, and sends them back to you with the frames for cross-checking. So in 'What to verify next' give concrete, checkable items (field/building pattern, roof colours, road layout, tree lines, water, shadow direction). In 'Limitations' only list limits that would remain after that Field check; do not claim you can never check maps.",
     "- At the very end, output exactly one line in this format: CANDIDATES_JSON: [{\"lat\":23.1234,\"lon\":95.4567,\"label\":\"short place name\",\"confidence\":\"low|medium|high\"}] — use [] if no specific coordinates are justified. Coordinates must be plausible and derived from visual evidence only."
   ];
   function systemPrompt(){
@@ -1788,6 +2039,8 @@
       durationSec: state.kind === "video" ? Number(state.duration.toFixed(2)) : null,
       width: state.width, height: state.height,
       exifGps: state.gps || null,
+      gpsSource: state.gps ? (state.gpsSrc || "exif") : null,
+      captureDate: state.exifDate || null,
       fileModified: state.file ? new Date(state.file.lastModified).toISOString() : null
     };
     var sel = state.frames.filter(function(f){return f.selected;}).slice(0, MAX_AI);
@@ -1959,12 +2212,14 @@
     layer:"sat", labels:true,
     el:null, world:null, tiles:{}, ready:false,
     marker:null, elev:null,
+    tileZoom:6, overzoom:1,
     probeCache:{}, probing:{}, retries:{}, retryTimer:null
   };
 
-  var MIN_ZOOM = 3, MAX_ZOOM = 19;
+  var MIN_ZOOM = 3, MAX_ZOOM = 21, MAX_OVERZOOM = 2;
   // Above these zooms Esri sometimes has no imagery (it serves a gray "Map data
-  // not yet available" tile) — probe the centre tile and step back if blank.
+  // not yet available" tile) — probe the centre tile and, when blank, render the
+  // last zoom that does have tiles, upscaled (at most MAX_OVERZOOM levels).
   var PROBE_FROM = { sat:17, topo:15, osm:99 };
 
   var TILE_LAYERS = {
@@ -2010,18 +2265,43 @@
     return { key: layer + ":" + z + "/" + wx + "/" + ty, layer: layer, z: z, wx: wx, ty: ty };
   }
 
-  // Step down while we already know the imagery at this spot is missing.
-  function resolveZoom(z){
-    z = clampZoom(z);
-    var pf = PROBE_FROM[map.layer];
-    if(pf === undefined) pf = 17;
-    var guard = 0;
-    while(z > pf && guard++ < 10){
-      var info = centerTileKey(map.layer, z, map.center.lat, map.center.lng);
-      if(map.probeCache[info.key] === true){ z--; continue; }
+  // Coordinate formatting: 6 decimals ≈ 0.11 m; DMS for human reading.
+  function fmtCoord(lat, lng){ return lat.toFixed(6) + ", " + lng.toFixed(6); }
+  function fmtDms(v, pos, neg){
+    var a = Math.abs(v), d = Math.floor(a), mf = (a - d) * 60, m = Math.floor(mf), s = (mf - m) * 60;
+    if(s >= 59.95){ s = 0; m++; if(m >= 60){ m = 0; d++; } }
+    return d + "°" + (m < 10 ? "0" : "") + m + "′" + (s < 10 ? "0" : "") + s.toFixed(1) + "″" + (v < 0 ? neg : pos);
+  }
+  function fmtDmsPair(lat, lng){ return fmtDms(lat, "N", "S") + " " + fmtDms(lng, "E", "W"); }
+
+  // Highest tile zoom that really has imagery at the current centre: walk down
+  // through probes already known to be blank. Unknown levels are assumed real
+  // and probed asynchronously (checkNativeZoom).
+  function nativeTileZoom(z){
+    var tz = z, guard = 0;
+    while(tz > MIN_ZOOM && guard++ < 24){
+      var info = centerTileKey(map.layer, tz, map.center.lat, map.center.lng);
+      if(map.probeCache[info.key] === true){ tz--; continue; }
       break;
     }
-    return z;
+    return tz;
+  }
+
+  // Display zoom that keeps upscaling within MAX_OVERZOOM levels of the native one.
+  function resolveZoom(z){
+    z = clampZoom(z);
+    var tz = nativeTileZoom(z);
+    if(z - tz > MAX_OVERZOOM) z = tz + MAX_OVERZOOM;
+    return clampZoom(z);
+  }
+
+  function updateZoomBadge(){
+    var el = $("mapZoomLvl");
+    if(!el) return;
+    var txt = "Zoom " + map.zoom;
+    if(map.overzoom > 1) txt += " · ×" + map.overzoom;
+    el.textContent = txt;
+    el.title = map.overzoom > 1 ? ("tiles at zoom " + map.tileZoom + " upscaled ×" + map.overzoom) : ("tiles at zoom " + map.tileZoom);
   }
 
   var mapMsgTimer = null;
@@ -2038,8 +2318,10 @@
     var pf = PROBE_FROM[map.layer];
     if(pf === undefined) return;
     var z = map.zoom;
-    if(z <= pf) return;
-    var info = centerTileKey(map.layer, z, map.center.lat, map.center.lng);
+    var tz = Math.max(nativeTileZoom(z), z - MAX_OVERZOOM);
+    if(tz > z) tz = z;
+    if(tz <= pf) return;
+    var info = centerTileKey(map.layer, tz, map.center.lat, map.center.lng);
     if(map.probeCache[info.key] !== undefined || map.probing[info.key]) return;
     map.probing[info.key] = true;
     var im = new Image();
@@ -2060,12 +2342,12 @@
         }
       }catch(err){ blank = false; }
       map.probeCache[info.key] = blank;
-      if(blank && map.zoom === info.z && map.layer === info.layer){
-        var now = centerTileKey(map.layer, map.zoom, map.center.lat, map.center.lng);
+      if(blank && map.layer === info.layer){
+        var now = centerTileKey(map.layer, info.z, map.center.lat, map.center.lng);
         if(now.key === info.key){
-          map.zoom = resolveZoom(map.zoom - 1);
+          map.zoom = resolveZoom(map.zoom);
           renderMap();
-          notifyMapMsg(t("maxZoomNotice"));
+          if(map.overzoom > 1) notifyMapMsg(t("overzoomNote", { z: map.zoom, t: map.tileZoom, s: map.overzoom }));
         }
       }
     };
@@ -2166,31 +2448,41 @@
     if(!w || !h) return;
     var z = map.zoom, size = worldSize(z);
     var cx = lngToX(map.center.lng, z), cy = latToY(map.center.lat, z);
-    var minTx = Math.floor((cx - w/2) / 256) - 1, maxTx = Math.floor((cx + w/2) / 256) + 1;
-    var minTy = Math.floor((cy - h/2) / 256) - 1, maxTy = Math.floor((cy + h/2) / 256) + 1;
-    var n = Math.pow(2, z), needed = {};
+    // Tile zoom can sit below the display zoom (upscaled) where the provider has
+    // no imagery — sc is the tile-pixel → screen-pixel factor (1, 2 or 4).
+    var tz = Math.max(nativeTileZoom(z), z - MAX_OVERZOOM);
+    if(tz > z) tz = z;
+    var sc = Math.pow(2, z - tz);
+    map.tileZoom = tz; map.overzoom = sc;
+    var tcx = lngToX(map.center.lng, tz), tcy = latToY(map.center.lat, tz);
+    var halfW = (w / 2) / sc, halfH = (h / 2) / sc;
+    var minTx = Math.floor((tcx - halfW) / 256) - 1, maxTx = Math.floor((tcx + halfW) / 256) + 1;
+    var minTy = Math.floor((tcy - halfH) / 256) - 1, maxTy = Math.floor((tcy + halfH) / 256) + 1;
+    var n = Math.pow(2, tz), needed = {};
     var frag = document.createDocumentFragment();
     var showLabels = map.labels && map.layer !== "topo";
+    var tpx = (256 * sc) + "px";
 
     for(var tx = minTx; tx <= maxTx; tx++){
       for(var ty = minTy; ty <= maxTy; ty++){
         if(ty < 0 || ty >= n) continue;
         var wx = ((tx % n) + n) % n;
-        var key = map.layer + ":" + z + "/" + wx + "/" + ty;
+        var key = map.layer + ":" + tz + "/" + wx + "/" + ty;
         needed[key] = true;
         // Position every tile relative to the view centre (a few hundred px),
         // never at absolute world pixels — those overflow past zoom ~17.
-        var left = (tx * 256 - cx) + "px", top = (ty * 256 - cy) + "px";
+        var left = ((tx * 256 - tcx) * sc) + "px", top = ((ty * 256 - tcy) * sc) + "px";
         var img = map.tiles[key];
         if(!img){
           img = document.createElement("img");
           img.className = "tile"; img.draggable = false; img.alt = "";
-          img.src = TILE_LAYERS[map.layer].url(z, wx, ty);
+          img.src = TILE_LAYERS[map.layer].url(tz, wx, ty);
           map.tiles[key] = img;
           attachTileHandlers(img, key);
           frag.appendChild(img);
         }
         img.style.left = left; img.style.top = top;
+        img.style.width = tpx; img.style.height = tpx;
         if(showLabels){
           var lkey = "L:" + key;
           needed[lkey] = true;
@@ -2198,12 +2490,13 @@
           if(!limg){
             limg = document.createElement("img");
             limg.className = "tile labels"; limg.draggable = false; limg.alt = "";
-            limg.src = labelTileUrl(z, wx, ty);
+            limg.src = labelTileUrl(tz, wx, ty);
             map.tiles[lkey] = limg;
             attachTileHandlers(limg, lkey);
             frag.appendChild(limg);
           }
           limg.style.left = left; limg.style.top = top;
+          limg.style.width = tpx; limg.style.height = tpx;
         }
       }
     }
@@ -2221,7 +2514,8 @@
     positionMarker();
     updateMeasure();
     renderPinMarkers();
-    $("mapCredit").textContent = TILE_LAYERS[map.layer].credit + (showLabels ? " · labels © Esri" : "");
+    $("mapCredit").textContent = TILE_LAYERS[map.layer].credit + (showLabels ? " · labels © Esri" : "") + (sc > 1 ? " · upscaled ×" + sc : "");
+    updateZoomBadge();
     updateCenterReadout();
     checkNativeZoom();
   }
@@ -2285,9 +2579,10 @@
     if(!a || !b) return;
     var d = haversineKm(a.lat, a.lng, b.lat, b.lng);
     var brng = bearingDeg(a.lat, a.lng, b.lat, b.lng);
-    var dist = d < 1 ? Math.round(d * 1000) + " m" : d.toFixed(2) + " km";
-    state.measure = { a:a, b:b, distanceKm:Number(d.toFixed(3)), bearingDeg:Number(brng.toFixed(1)), labelText: dist + " · " + brng.toFixed(0) + "° " + compassDir(brng) };
-    $("measureOut").textContent = dist + " · " + brng.toFixed(0) + "° " + compassDir(brng) + " (A→B)";
+    var dist = d < 1 ? (d * 1000).toFixed(1) + " m" : (d < 100 ? d.toFixed(3) : d.toFixed(2)) + " km";
+    var brg = brng.toFixed(1) + "° " + compassDir(brng);
+    state.measure = { a:a, b:b, distanceKm:Number(d.toFixed(4)), bearingDeg:Number(brng.toFixed(2)), labelText: dist + " · " + brg };
+    $("measureOut").textContent = dist + " · " + brg + " (A→B)";
   }
 
   function updateMeasure(){
@@ -2340,12 +2635,36 @@
   }
 
   function updateCenterReadout(){
-    if($("centerCoord")) $("centerCoord").textContent = map.center.lat.toFixed(5) + ", " + map.center.lng.toFixed(5);
+    var cc = $("centerCoord");
+    if(cc){
+      cc.textContent = fmtCoord(map.center.lat, map.center.lng);
+      cc.title = fmtDmsPair(map.center.lat, map.center.lng);
+    }
+    var cd = $("centerDms");
+    if(cd) cd.textContent = fmtDmsPair(map.center.lat, map.center.lng);
   }
 
-  function setZoom(z){
-    map.zoom = resolveZoom(z);
+  // Zoom to z; when anchorX/anchorY (client px) are given, the geographic point
+  // under that pixel stays put (wheel / double-click zoom), otherwise the view
+  // zooms around its centre.
+  function setZoom(z, anchorX, anchorY){
+    var nz = resolveZoom(z);
+    var z0 = map.zoom;
+    if(nz === z0){ renderMap(); return; }
+    if(anchorX === undefined || anchorY === undefined || !map.el){ map.zoom = nz; renderMap(); return; }
+    var rect = map.el.getBoundingClientRect();
+    var px = anchorX - rect.left - map.el.clientWidth / 2;
+    var py = anchorY - rect.top - map.el.clientHeight / 2;
+    var lat = yToLat(latToY(map.center.lat, z0) + py, z0);
+    var lng = xToLng(lngToX(map.center.lng, z0) + px, z0);
+    map.zoom = nz;
+    var size = worldSize(nz);
+    var nx = Math.max(0, Math.min(size, lngToX(lng, nz) - px));
+    var ny = Math.max(0, Math.min(size, latToY(lat, nz) - py));
+    map.center = { lat: yToLat(ny, nz), lng: xToLng(nx, nz) };
     renderMap();
+    computeSun();
+    scheduleElevation();
   }
 
   function flyTo(lat, lng, zoom, label){
@@ -2444,7 +2763,7 @@
       var z = map.zoom, cx = lngToX(map.center.lng, z), cy = latToY(map.center.lat, z);
       var wx = cx + (e.clientX - rect.left - el.clientWidth/2);
       var wy = cy + (e.clientY - rect.top - el.clientHeight/2);
-      $("mapCoord").textContent = yToLat(wy, z).toFixed(5) + ", " + xToLng(wx, z).toFixed(5);
+      $("mapCoord").textContent = fmtCoord(yToLat(wy, z), xToLng(wx, z));
     });
     el.addEventListener("pointerup", function(e){
       if(!drag) return;
@@ -2464,8 +2783,34 @@
     });
     el.addEventListener("wheel", function(e){
       e.preventDefault();
-      setZoom(map.zoom + (e.deltaY < 0 ? 1 : -1));
+      setZoom(map.zoom + (e.deltaY < 0 ? 1 : -1), e.clientX, e.clientY);
     }, { passive:false });
+    el.addEventListener("dblclick", function(e){
+      if(e.target.closest(".map-ui") || e.target.closest(".marker-pop")) return;
+      e.preventDefault();
+      setZoom(map.zoom + (e.shiftKey ? -1 : 1), e.clientX, e.clientY);
+    });
+    el.addEventListener("pointerleave", function(){
+      $("mapCoord").textContent = fmtCoord(map.center.lat, map.center.lng);
+    });
+    el.addEventListener("keydown", function(e){
+      var step = e.shiftKey ? 12 : 48, dx = 0, dy = 0;
+      if(e.key === "ArrowLeft") dx = -step;
+      else if(e.key === "ArrowRight") dx = step;
+      else if(e.key === "ArrowUp") dy = -step;
+      else if(e.key === "ArrowDown") dy = step;
+      else if(e.key === "+" || e.key === "="){ e.preventDefault(); setZoom(map.zoom + 1); return; }
+      else if(e.key === "-" || e.key === "_"){ e.preventDefault(); setZoom(map.zoom - 1); return; }
+      else return;
+      e.preventDefault();
+      var size = worldSize(map.zoom);
+      var kx = Math.max(0, Math.min(size, lngToX(map.center.lng, map.zoom) + dx));
+      var ky = Math.max(0, Math.min(size, latToY(map.center.lat, map.zoom) + dy));
+      map.center = { lat: yToLat(ky, map.zoom), lng: xToLng(kx, map.zoom) };
+      renderMap();
+      computeSun();
+      scheduleElevation();
+    });
 
     $("zoomIn").addEventListener("click", function(){ setZoom(map.zoom + 1); });
     $("zoomOut").addEventListener("click", function(){ setZoom(map.zoom - 1); });
@@ -2477,7 +2822,7 @@
       var r = parseCoordText($("coordInput").value);
       if(!r){ $("mapMsg").textContent = t("coordFormat"); return; }
       flyTo(r.lat, r.lon, 14, t("manualPlace"));
-      $("coordInput").value = r.lat.toFixed(5) + ", " + r.lon.toFixed(5);
+      $("coordInput").value = r.lat.toFixed(6) + ", " + r.lon.toFixed(6);
       $("mapMsg").textContent = "";
     });
     $("coordInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("btnGo").click(); } });
@@ -2499,7 +2844,7 @@
     $("btnOsm").addEventListener("click", function(){
       if(!map.ready) return;
       var z = Math.max(3, Math.min(19, map.zoom));
-      window.open("https://www.openstreetmap.org/?mlat=" + map.center.lat.toFixed(6) + "&mlon=" + map.center.lng.toFixed(6) + "#map=" + z + "/" + map.center.lat.toFixed(5) + "/" + map.center.lng.toFixed(5), "_blank", "noopener");
+      window.open("https://www.openstreetmap.org/?mlat=" + map.center.lat.toFixed(6) + "&mlon=" + map.center.lng.toFixed(6) + "#map=" + z + "/" + map.center.lat.toFixed(6) + "/" + map.center.lng.toFixed(6), "_blank", "noopener");
     });
     $("sunDate").addEventListener("change", computeSun);
     $("sunTime").addEventListener("change", computeSun);
@@ -2531,15 +2876,23 @@
     var q = $("placeSearch").value.trim();
     if(!q) return;
     $("mapMsg").textContent = t("searching");
-    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), { headers:{ "Accept":"application/json" } })
-      .then(function(r){ return r.json(); })
-      .then(function(arr){
-        if(!arr || !arr.length){ $("mapMsg").textContent = t("noPlace"); return; }
-        var name = (arr[0].display_name || q).split(",")[0];
-        flyTo(parseFloat(arr[0].lat), parseFloat(arr[0].lon), 14, name);
-        $("mapMsg").textContent = "";
-      })
-      .catch(function(){ $("mapMsg").textContent = t("searchFail"); });
+    var params = { type:"search", q:q };
+    if(map.ready){ params.lat = map.center.lat.toFixed(4); params.lon = map.center.lng.toFixed(4); }
+    geoQuery(params).then(function(d){
+      return (d && d.items) || [];
+    }).catch(function(){
+      return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), { headers:{ "Accept":"application/json" } })
+        .then(function(r){ return r.json(); })
+        .then(function(arr){
+          if(!arr || !arr.length) return [];
+          return arr.map(function(x){ return { name: (x.display_name || q).split(",")[0], displayName: x.display_name || q, lat: parseFloat(x.lat), lon: parseFloat(x.lon) }; });
+        });
+    }).then(function(arr){
+      if(!arr.length){ $("mapMsg").textContent = t("noPlace"); return; }
+      var name = arr[0].name || (arr[0].displayName || q).split(",")[0];
+      flyTo(arr[0].lat, arr[0].lon, 14, name);
+      $("mapMsg").textContent = "";
+    }).catch(function(){ $("mapMsg").textContent = t("searchFail"); });
   }
 
   /* elevation (Open-Meteo) */
@@ -2556,7 +2909,7 @@
       .then(function(d){
         if(d && d.elevation && d.elevation.length){
           map.elev = d.elevation[0];
-          $("elevOut").textContent = Math.round(map.elev) + " m (" + Math.round(map.elev * 3.28084) + " ft)";
+          $("elevOut").textContent = map.elev.toFixed(1) + " m (" + Math.round(map.elev * 3.28084) + " ft)";
         }
       })
       .catch(function(){ $("elevOut").textContent = "—"; });
@@ -2625,10 +2978,10 @@
     if(!d) return;
     var p = sunPosition(d, map.center.lat, map.center.lng);
     $("sunElev").textContent = p.elevation.toFixed(1) + "°";
-    $("sunAz").textContent = p.azimuth.toFixed(0) + "° " + compassDir(p.azimuth);
+    $("sunAz").textContent = p.azimuth.toFixed(1) + "° " + compassDir(p.azimuth);
     if(p.elevation > 0.5){
       var sh = (p.azimuth + 180) % 360;
-      $("sunShadow").textContent = sh.toFixed(0) + "° " + compassDir(sh);
+      $("sunShadow").textContent = sh.toFixed(1) + "° " + compassDir(sh);
       $("sunRatio").textContent = (1 / Math.tan(p.elevation * Math.PI / 180)).toFixed(2) + " ×";
       $("sunArrow").style.opacity = "1";
     }else{
@@ -2685,7 +3038,7 @@
     state.candidates.forEach(function(c){
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip" + (typeof c.c === "number" ? " c" + (((c.c % 6) + 6) % 6) : "");
-      b.innerHTML = "<b>" + escapeHtml(c.label) + "</b><span>" + c.lat.toFixed(4) + ", " + c.lon.toFixed(4) + (c.confidence && c.confidence !== "?" ? " · " + escapeHtml(c.confidence) : "") + "</span>";
+      b.innerHTML = "<b>" + escapeHtml(c.label) + "</b><span>" + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + (c.confidence && c.confidence !== "?" ? " · " + escapeHtml(c.confidence) : "") + "</span>";
       b.onclick = function(){ flyTo(c.lat, c.lon, 14, c.label); };
       host.appendChild(b);
     });
@@ -2703,7 +3056,7 @@
     state.pins.forEach(function(p, i){
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip pin-chip";
-      b.innerHTML = "<b>" + escapeHtml(p.label || ("Pin " + (i + 1))) + "</b><span>" + p.lat.toFixed(4) + ", " + p.lng.toFixed(4) + "</span>";
+      b.innerHTML = "<b>" + escapeHtml(p.label || ("Pin " + (i + 1))) + "</b><span>" + p.lat.toFixed(6) + ", " + p.lng.toFixed(6) + "</span>";
       b.onclick = function(){ flyTo(p.lat, p.lng, 15, p.label); };
       host.appendChild(b);
     });
@@ -2775,7 +3128,7 @@
     var html = "<div class='mp-head'><span class='mp-dot'></span><span class='mp-title'>" + escapeHtml(p.label || "") + "</span>" +
       "<button type='button' class='mp-x' id='mpClose' aria-label='" + escapeHtml(t("mpClose")) + "'>✕</button></div>";
     if(fr && fr.dataUrl) html += "<img class='mp-img' src='" + fr.dataUrl + "' alt=''>";
-    html += "<div class='mp-coord'>" + p.lat.toFixed(5) + ", " + p.lon.toFixed(5) + (conf ? " · " + escapeHtml(conf) : "") + (fr ? " · " + fmtTime(fr.time) : "") + "</div>";
+    html += "<div class='mp-coord'>" + p.lat.toFixed(6) + ", " + p.lon.toFixed(6) + (conf ? " · " + escapeHtml(conf) : "") + (fr ? " · " + fmtTime(fr.time) : "") + "</div>";
     var sum = p.summary || "";
     if(p.clues && p.clues.length) sum += (sum ? " · " : "") + p.clues.slice(0, 2).join(" · ");
     html += "<div class='mp-sum'>" + (sum ? escapeHtml(sum) : escapeHtml(t("mpNoSummary"))) + "</div>";
@@ -2978,7 +3331,7 @@
     ];
     if(state.kind === "video") metaRows.push([t("mDuration"), fmtDuration(state.duration)]);
     if(state.gps) metaRows.push(["EXIF GPS", state.gps.lat.toFixed(6) + ", " + state.gps.lon.toFixed(6)]);
-    if(map.ready) metaRows.push([t("txtMapCenter").replace(": ", ""), map.center.lat.toFixed(5) + ", " + map.center.lng.toFixed(5) + " · zoom " + map.zoom]);
+    if(map.ready) metaRows.push([t("txtMapCenter").replace(": ", ""), fmtCoord(map.center.lat, map.center.lng) + " · Zoom " + map.zoom + (map.overzoom > 1 ? " (×" + map.overzoom + ")" : "") + " · " + fmtDmsPair(map.center.lat, map.center.lng)]);
 
     var framesHtml = sel.map(function(fr){
       return "<figure><img src='" + fr.dataUrl + "'><figcaption>" + fmtTime(fr.time) + "</figcaption></figure>";
@@ -2989,15 +3342,15 @@
     if(cands.length || state.pins.length || consensus.length){
       candHtml = "<ul class='plain'>";
       consensus.forEach(function(c){
-        candHtml += "<li><b>" + escapeHtml(c.label) + "</b> — " + c.lat.toFixed(5) + ", " + c.lng.toFixed(5) +
+        candHtml += "<li><b>" + escapeHtml(c.label) + "</b> — " + c.lat.toFixed(6) + ", " + c.lng.toFixed(6) +
           (c.confidence && c.confidence !== "?" ? " · " + escapeHtml(c.confidence) : "") + " <span class='tag'>consensus · " + framesLabel(c.frameCount) + "</span></li>";
       });
       cands.forEach(function(c){
-        candHtml += "<li><b>" + escapeHtml(c.label) + "</b> — " + c.lat.toFixed(5) + ", " + c.lon.toFixed(5) +
+        candHtml += "<li><b>" + escapeHtml(c.label) + "</b> — " + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) +
           (c.confidence && c.confidence !== "?" ? " · " + escapeHtml(c.confidence) : "") + " <span class='tag'>AI</span></li>";
       });
       state.pins.forEach(function(p){
-        candHtml += "<li><b>" + escapeHtml(p.label || "Pin") + "</b> — " + p.lat.toFixed(5) + ", " + p.lng.toFixed(5) +
+        candHtml += "<li><b>" + escapeHtml(p.label || "Pin") + "</b> — " + p.lat.toFixed(6) + ", " + p.lng.toFixed(6) +
           " <span class='tag pin'>" + t("pinTag") + "</span></li>";
       });
       candHtml += "</ul>";
@@ -3009,7 +3362,7 @@
     (state.perFrame || []).forEach(function(it){
       if(it.status !== "ok") return;
       var candTxt = it.candidates.length
-        ? it.candidates.map(function(c){ return c.label + " (" + c.lat.toFixed(4) + ", " + c.lon.toFixed(4) + " · " + c.confidence + ")"; }).join("<br>")
+        ? it.candidates.map(function(c){ return c.label + " (" + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + " · " + c.confidence + ")"; }).join("<br>")
         : t("undetermined");
       ftRows += "<tr><td>" + (it.frame ? "<img src='" + it.frame.dataUrl + "'>" : "") + "<div class='ftm'>" + fmtTime(it.time) + "</div></td>" +
         "<td>" + escapeHtml(it.summary || "—") + (it.clues.length ? "<div class='ftc'>" + it.clues.map(function(c){ return "• " + escapeHtml(c); }).join("<br>") + "</div>" : "") + "</td>" +
@@ -3035,8 +3388,8 @@
     if(state.measure){
       var dist = state.measure.distanceKm < 1 ? Math.round(state.measure.distanceKm * 1000) + " m" : state.measure.distanceKm.toFixed(2) + " km";
       measureHtml = "<p><b>" + dist + "</b> · " + state.measure.bearingDeg.toFixed(0) + "° " + compassDir(state.measure.bearingDeg) + " (A→B)<br>" +
-        "<span class='muted'>A: " + state.measure.a.lat.toFixed(5) + ", " + state.measure.a.lng.toFixed(5) +
-        " → B: " + state.measure.b.lat.toFixed(5) + ", " + state.measure.b.lng.toFixed(5) + "</span></p>";
+        "<span class='muted'>A: " + state.measure.a.lat.toFixed(6) + ", " + state.measure.a.lng.toFixed(6) +
+        " → B: " + state.measure.b.lat.toFixed(6) + ", " + state.measure.b.lng.toFixed(6) + "</span></p>";
     }
 
     var analysisHtml = analysisClean ? renderReport(analysisClean) : "<p class='muted'>" + t("noAnalysis") + "</p>";
@@ -3107,14 +3460,14 @@
     else L.push("Resolution: " + state.width + "x" + state.height);
     if(state.gps) L.push("EXIF GPS: " + state.gps.lat.toFixed(6) + ", " + state.gps.lon.toFixed(6));
     L.push(t("txtFramesAnalyzed") + sel.length + " (" + sel.map(function(x){ return fmtTime(x.time); }).join(", ") + ")");
-    if(map.ready) L.push(t("txtMapCenter") + map.center.lat.toFixed(5) + ", " + map.center.lng.toFixed(5) + " (zoom " + map.zoom + ")");
+    if(map.ready) L.push(t("txtMapCenter") + fmtCoord(map.center.lat, map.center.lng) + " (" + fmtDmsPair(map.center.lat, map.center.lng) + ") · Zoom " + map.zoom + (map.overzoom > 1 ? " ×" + map.overzoom : ""));
     if(state.consensus && state.consensus.length){
       L.push(""); L.push(t("txtConsensus"));
-      state.consensus.forEach(function(c){ L.push("- " + c.label + " — " + c.lat.toFixed(5) + ", " + c.lng.toFixed(5) + " · " + framesLabel(c.frameCount) + " · " + c.confidence); });
+      state.consensus.forEach(function(c){ L.push("- " + c.label + " — " + c.lat.toFixed(6) + ", " + c.lng.toFixed(6) + " · " + framesLabel(c.frameCount) + " · " + c.confidence); });
     }
     if(state.candidates.length){
       L.push(""); L.push(t("txtCands"));
-      state.candidates.forEach(function(c){ L.push("- " + c.label + " — " + c.lat.toFixed(5) + ", " + c.lon.toFixed(5) + (c.confidence && c.confidence !== "?" ? " (" + c.confidence + ")" : "")); });
+      state.candidates.forEach(function(c){ L.push("- " + c.label + " — " + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + (c.confidence && c.confidence !== "?" ? " (" + c.confidence + ")" : "")); });
     }
     var okFrames = (state.perFrame || []).filter(function(x){ return x.status === "ok"; });
     if(okFrames.length){
@@ -3139,12 +3492,12 @@
     }
     if(state.pins.length){
       L.push(""); L.push(t("txtPins"));
-      state.pins.forEach(function(p){ L.push("- " + p.label + " — " + p.lat.toFixed(5) + ", " + p.lng.toFixed(5)); });
+      state.pins.forEach(function(p){ L.push("- " + p.label + " — " + p.lat.toFixed(6) + ", " + p.lng.toFixed(6)); });
     }
     if(state.measure){
       L.push(""); L.push(t("txtMeasure"));
       L.push(t("txtDistance") + state.measure.distanceKm + " km · " + t("txtBearing") + state.measure.bearingDeg + "° " + compassDir(state.measure.bearingDeg) + " (A→B)");
-      L.push("A: " + state.measure.a.lat.toFixed(5) + ", " + state.measure.a.lng.toFixed(5) + " → B: " + state.measure.b.lat.toFixed(5) + ", " + state.measure.b.lng.toFixed(5));
+      L.push("A: " + state.measure.a.lat.toFixed(6) + ", " + state.measure.a.lng.toFixed(6) + " → B: " + state.measure.b.lat.toFixed(6) + ", " + state.measure.b.lng.toFixed(6));
     }
     var d = parseSunDate();
     if(d && map.ready){
@@ -3325,7 +3678,7 @@
     state.consensus.forEach(function(c){
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip";
-      b.innerHTML = "<b>" + escapeHtml(c.label) + "</b><span>" + c.lat.toFixed(4) + ", " + c.lng.toFixed(4) + " · " + framesLabel(c.frameCount) + " · " + escapeHtml(c.confidence) + "</span>";
+      b.innerHTML = "<b>" + escapeHtml(c.label) + "</b><span>" + c.lat.toFixed(6) + ", " + c.lng.toFixed(6) + " · " + framesLabel(c.frameCount) + " · " + escapeHtml(c.confidence) + "</span>";
       b.onclick = function(){ flyTo(c.lat, c.lng, 14, c.label); };
       host.appendChild(b);
     });
@@ -3468,7 +3821,7 @@
       parts.push("Frame-by-frame results:\n" + rows.join("\n"));
     }
     if(state.candidates && state.candidates.length){
-      parts.push("Candidate coordinates so far: " + state.candidates.map(function(c){ return c.label + " (" + c.lat.toFixed(4) + ", " + c.lon.toFixed(4) + ")"; }).join("; "));
+      parts.push("Candidate coordinates so far: " + state.candidates.map(function(c){ return c.label + " (" + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + ")"; }).join("; "));
     }
     return parts.join("\n\n");
   }
@@ -3635,6 +3988,469 @@
     if(!any) return;
     renderFrameTable();
     runPerFrame();
+  });
+
+  /* ---------- field check: map database + web + satellite cross-check ---------- */
+  function geoQuery(params){
+    var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch("/api/geo?" + qs, { headers:{ "Accept":"application/json" } }).then(function(r){
+      if(!r.ok) throw new Error("geo " + r.status);
+      return r.json();
+    });
+  }
+  function geoReverse(lat, lon){
+    return geoQuery({ type:"reverse", lat:lat.toFixed(6), lon:lon.toFixed(6) }).catch(function(){
+      return fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=my,en&lat=" + lat.toFixed(6) + "&lon=" + lon.toFixed(6), { headers:{ "Accept":"application/json" } })
+        .then(function(r){ if(!r.ok) throw new Error("nominatim " + r.status); return r.json(); });
+    }).then(function(d){
+      if(!d || d.error) return null;
+      var a = d.address || {};
+      return {
+        displayName: String(d.displayName || d.display_name || ""),
+        name: String(d.name || ""),
+        category: String(d.category || ""), type: String(d.type || ""),
+        address: {
+          village: a.village || a.hamlet || a.neighbourhood || a.suburb || "",
+          town: a.town || "", city: a.city || "", county: a.county || "", state: a.state || "",
+          postcode: a.postcode || "", country: a.country || "", countryCode: a.country_code || ""
+        }
+      };
+    }).catch(function(){ return null; });
+  }
+  function geoWiki(lat, lon, radius){
+    return geoQuery({ type:"wiki", lat:lat.toFixed(6), lon:lon.toFixed(6), r:radius || 5000 }).catch(function(){
+      return fetch("https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=" + lat.toFixed(6) + "%7C" + lon.toFixed(6) + "&gsradius=" + (radius || 5000) + "&gslimit=6&format=json&origin=*", { headers:{ "Accept":"application/json" } })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var arr = (d && d.query && d.query.geosearch) || [];
+          return { items: arr.map(function(x){ return { title:x.title, lang:"en", distM:Math.round(x.dist), extract:"", url:"https://en.wikipedia.org/wiki/" + encodeURIComponent(String(x.title).replace(/ /g,"_")) }; }) };
+        });
+    }).then(function(d){ return (d && Array.isArray(d.items)) ? d.items : []; }).catch(function(){ return []; });
+  }
+  function geoPoi(lat, lon, radius){
+    return geoQuery({ type:"poi", lat:lat.toFixed(6), lon:lon.toFixed(6), r:radius || 1500 })
+      .then(function(d){ return (d && Array.isArray(d.items)) ? d.items : []; })
+      .catch(function(){ return []; });
+  }
+  function geoPlaceText(g){
+    if(!g) return "";
+    var a = g.address || {};
+    var parts = [];
+    [a.village, a.town, a.city, a.county, a.state, a.country].forEach(function(x){ if(x && parts.indexOf(x) < 0) parts.push(x); });
+    return (parts.join(", ") || g.displayName || g.name || "");
+  }
+  function metersPerPixel(lat, z){ return 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z); }
+
+  // Compose a north-up Esri World Imagery snapshot around any point, with a
+  // centre crosshair, a round scale bar and m/px so the model can judge sizes.
+  function snapshotAround(lat, lon, z, W, H, withLabels, cb){
+    z = Math.max(3, Math.min(18, Math.round(z)));
+    var cx = lngToX(lon, z), cy = latToY(lat, z);
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, W, H);
+    var n = Math.pow(2, z);
+    var x0 = Math.floor((cx - W/2) / 256), x1 = Math.floor((cx + W/2) / 256);
+    var y0 = Math.floor((cy - H/2) / 256), y1 = Math.floor((cy + H/2) / 256);
+    var jobs = [], layerUrl = TILE_LAYERS.sat.url;
+    for(var tx = x0; tx <= x1; tx++){
+      for(var ty = y0; ty <= y1; ty++){
+        if(ty < 0 || ty >= n) continue;
+        var wx = ((tx % n) + n) % n;
+        var px = tx * 256 - (cx - W/2), py = ty * 256 - (cy - H/2);
+        jobs.push(loadTile(layerUrl(z, wx, ty), px, py, 1));
+        if(withLabels) jobs.push(loadTile(labelTileUrl(z, wx, ty), px, py, 0.85));
+      }
+    }
+    Promise.all(jobs).then(function(list){
+      var okTiles = 0;
+      list.forEach(function(tl){
+        if(!tl) return;
+        okTiles++;
+        ctx.globalAlpha = tl.alpha;
+        ctx.drawImage(tl.img, tl.x, tl.y, 256, 256);
+      });
+      ctx.globalAlpha = 1;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(W/2 - 18, H/2); ctx.lineTo(W/2 + 18, H/2); ctx.moveTo(W/2, H/2 - 18); ctx.lineTo(W/2, H/2 + 18); ctx.stroke();
+      ctx.strokeStyle = "#e5322d"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(W/2 - 18, H/2); ctx.lineTo(W/2 + 18, H/2); ctx.moveTo(W/2, H/2 - 18); ctx.lineTo(W/2, H/2 + 18); ctx.stroke();
+      var mpp = metersPerPixel(lat, z);
+      var target = mpp * 90, pow = Math.pow(10, Math.floor(Math.log(target) / Math.LN10)), nice = pow;
+      [1, 2, 5, 10].forEach(function(k){ if(pow * k <= target) nice = pow * k; });
+      var barPx = nice / mpp;
+      ctx.fillStyle = "rgba(15,12,40,.72)";
+      ctx.fillRect(10, H - 48, Math.max(barPx + 24, 210), 38);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(22, H - 20); ctx.lineTo(22 + barPx, H - 20);
+      ctx.moveTo(22, H - 27); ctx.lineTo(22, H - 13); ctx.moveTo(22 + barPx, H - 27); ctx.lineTo(22 + barPx, H - 13); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "11px monospace"; ctx.textBaseline = "alphabetic";
+      ctx.fillText((nice >= 1000 ? (nice/1000) + " km" : nice + " m") + " · " + mpp.toFixed(2) + " m/px · z" + z + " · north-up", 22, H - 30);
+      ctx.restore();
+      var out = null;
+      if(okTiles > 0){ try{ out = canvas.toDataURL("image/jpeg", 0.88); }catch(e){ out = null; } }
+      cb(out, { z:z, mpp:mpp, widthM: Math.round(W * mpp), heightM: Math.round(H * mpp) });
+    }).catch(function(){ cb(null, null); });
+  }
+
+  function extractJsonAfter(text, marker){
+    var i = String(text || "").indexOf(marker);
+    if(i < 0) return null;
+    var s = text.slice(i + marker.length);
+    var a = s.indexOf("{");
+    if(a < 0) return null;
+    var depth = 0, inStr = false, esc = false;
+    for(var k = a; k < s.length; k++){
+      var c = s[k];
+      if(inStr){ if(esc) esc = false; else if(c === "\\") esc = true; else if(c === "\"") inStr = false; continue; }
+      if(c === "\""){ inStr = true; continue; }
+      if(c === "{") depth++;
+      else if(c === "}"){ depth--; if(depth === 0){ try{ return JSON.parse(s.slice(a, k + 1)); }catch(e){ return null; } } }
+    }
+    return null;
+  }
+  function stripFieldJson(text, marker){
+    var s = String(text || "");
+    var i = s.indexOf(marker);
+    return (i >= 0 ? s.slice(0, i) : s).trim();
+  }
+
+  function fieldSystem(){
+    var lang = (LANG === "my") ? "Burmese (မြန်မာဘာသာ), keeping technical terms in English" : "English";
+    return [
+      "You are an expert OSINT imagery analyst performing a FIELD CHECK of one candidate location for a video or photo.",
+      "You receive: (1) satellite imagery around the candidate — a wide context image and a detail image, both north-up, with a red/white crosshair on the candidate point, a scale bar and metres-per-pixel; (2) map-database facts (reverse geocoding, nearby Wikipedia articles, nearby named OpenStreetMap features); (3) original frames from the video/photo; (4) the previous analysis summary.",
+      "Your job: judge strictly whether the candidate location is consistent with what the frames show. Compare: terrain and slope, field/crop patterns and vegetation, buildings and roof colours/shapes, roads/paths/intersections, tree lines, water, distance and direction to the named features, and whether the sun/shadow direction is plausible.",
+      "Do not hand-wave and do not invent features you cannot see in the imagery. If the satellite detail is too blurry or the frames lack matching features, say 'uncertain'.",
+      "If the evidence points to a slightly different spot nearby (same field, adjacent building, next junction), give refined coordinates.",
+      "Write your answer in " + lang + ": a short intro, then bullet lists of evidence and mismatches. End with exactly one line:",
+      "FIELD_JSON: {\"consistent\":\"yes|no|uncertain\",\"matchScore\":0-100,\"evidence\":[\"...\"],\"mismatches\":[\"...\"],\"refined\":{\"lat\":0.0,\"lon\":0.0,\"label\":\"short place name\"}|null,\"confidence\":\"high|medium|low\",\"summary\":\"one sentence\"}"
+    ].join("\n");
+  }
+
+  function renderFieldChecks(){
+    var host = $("fieldOut"), wrap = $("fieldWrap");
+    if(!host) return;
+    if(!(state.fieldChecks || []).length){ host.innerHTML = ""; return; }
+    wrap.classList.add("on");
+    var html = "";
+    state.fieldChecks.forEach(function(fc, idx){
+      var vcls = fc.consistent === "yes" ? "yes" : (fc.consistent === "no" ? "no" : "uncertain");
+      var vtxt = fc.consistent === "yes" ? t("fcConsistent") : (fc.consistent === "no" ? t("fcInconsistent") : t("fcUncertain"));
+      html += "<div class='fc-card' data-idx='" + idx + "'>";
+      html += "<div class='fc-head'><b>" + escapeHtml(fc.label) + "</b><span class='fc-coord'>" + fc.lat.toFixed(6) + ", " + fc.lon.toFixed(6) + "</span>" +
+        "<span class='fc-verdict " + vcls + "'>" + escapeHtml(vtxt) + (fc.matchScore !== null && fc.matchScore !== undefined ? " · " + escapeHtml(t("fcScore", { a: fc.matchScore })) : "") + "</span></div>";
+      html += "<div class='fc-facts'>";
+      html += "<span class='fc-fact' title='" + escapeHtml(fc.place || "") + "'>" + escapeHtml(t("fcGeo")) + ": " + escapeHtml(fc.place || t("fcNoGeo")) + "</span>";
+      html += "<span class='fc-fact" + (fc.wiki && fc.wiki.length ? "" : " dim") + "'>" + escapeHtml(t("fcWiki")) + ": " + (fc.wiki && fc.wiki.length ? fc.wiki.length + " · " + escapeHtml(fc.wiki[0].title + " (" + fc.wiki[0].distM + " m)") : escapeHtml(t("fcNoWiki"))) + "</span>";
+      html += "<span class='fc-fact" + (fc.poi && fc.poi.length ? "" : " dim") + "'>" + escapeHtml(t("fcPoi")) + ": " + (fc.poi && fc.poi.length ? fc.poi.length + " · " + escapeHtml(fc.poi[0].name + " (" + fc.poi[0].distM + " m)") : escapeHtml(t("fcNoPoi"))) + "</span>";
+      html += "<span class='fc-fact" + ((fc.sat && fc.sat.detail) ? "" : " dim") + "'>" + escapeHtml(t("fcSat")) + ": " + ((fc.sat && fc.sat.detail) ? ("z18 · " + fc.sat.detail.widthM + " m") : "—") + "</span>";
+      html += "</div>";
+      if(fc.summary) html += "<div class='fc-body'><p>" + escapeHtml(fc.summary) + "</p></div>";
+      if(fc.evidence && fc.evidence.length){
+        html += "<div class='fc-ev-lbl'>" + escapeHtml(t("fcEvidence")) + "</div><ul class='fc-ev'>" + fc.evidence.map(function(e){ return "<li>" + escapeHtml(e) + "</li>"; }).join("") + "</ul>";
+      }
+      if(fc.mismatches && fc.mismatches.length){
+        html += "<div class='fc-ev-lbl'>" + escapeHtml(t("fcMismatch")) + "</div><ul class='fc-ev bad'>" + fc.mismatches.map(function(e){ return "<li>" + escapeHtml(e) + "</li>"; }).join("") + "</ul>";
+      }
+      if(fc.text){
+        html += "<details class='fc-more'><summary>" + escapeHtml(t("fcRead")) + "</summary><div class='fc-body report'>" + renderReport(fc.text) + "</div></details>";
+      }
+      html += "<div class='fc-actions'>";
+      if(fc.refined){
+        html += "<button type='button' class='btn small primary fc-apply' data-idx='" + idx + "'>" + escapeHtml(t("fcUseRefined")) + ": " + fc.refined.lat.toFixed(6) + ", " + fc.refined.lon.toFixed(6) + "</button>";
+      }
+      html += "<button type='button' class='btn small fc-fly' data-idx='" + idx + "'>" + escapeHtml(t("mpZoom")) + "</button>";
+      html += "</div>";
+      html += "<div class='fc-src'>" + escapeHtml(t("fcSatCap")) + ": z13 · " + escapeHtml(t("fcSatDetail")) + ": z18 · " + escapeHtml(t("fcGeo")) + ": Nominatim · " + escapeHtml(t("fcWiki")) + ": Wikipedia · " + escapeHtml(t("fcPoi")) + ": OpenStreetMap</div>";
+      html += "</div>";
+    });
+    host.innerHTML = html;
+    host.querySelectorAll(".fc-apply").forEach(function(b){
+      b.addEventListener("click", function(){
+        var fc = state.fieldChecks[Number(b.dataset.idx)];
+        if(!fc || !fc.refined) return;
+        var cand = { lat:fc.refined.lat, lon:fc.refined.lon, label:fc.refined.label || fc.label, confidence:fc.verdictConfidence || "medium" };
+        var dup = (state.candidates || []).some(function(x){ return Math.abs(x.lat - cand.lat) < 1e-5 && Math.abs(x.lon - cand.lon) < 1e-5; });
+        if(!dup){ state.candidates.push(cand); renderCandidates(state.candidates); }
+        flyTo(cand.lat, cand.lon, 17, cand.label);
+      });
+    });
+    host.querySelectorAll(".fc-fly").forEach(function(b){
+      b.addEventListener("click", function(){
+        var fc = state.fieldChecks[Number(b.dataset.idx)];
+        if(fc) flyTo(fc.lat, fc.lon, 17, fc.label);
+      });
+    });
+  }
+
+  function runFieldCheck(){
+    var btn = $("btnFieldCheck"), st = $("fieldStatus"), wrap = $("fieldWrap");
+    if(state.fieldBusy) return;
+    var key = $("aiKey").value.trim();
+    if(!state.file){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedFile"); return; }
+    if(!key){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedKey"); return; }
+    var cands = (state.candidates || []).filter(function(c){ return typeof c.lat === "number" && typeof c.lon === "number"; });
+    if(!cands.length){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedCand"); return; }
+    cands = cands.slice(0, 3);
+    var base = $("aiBase").value.trim().replace(/\/+$/, "");
+    var model = $("aiModel").value.trim();
+    saveSettings();
+    state.fieldBusy = true;
+    btn.disabled = true;
+    wrap.classList.add("on");
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("fcRunning", { a: 1, b: cands.length, c: cands[0].label }));
+    var selFrames = state.frames.filter(function(f){ return f.selected && f.dataUrl; });
+    var refFrames = [];
+    if(selFrames.length){
+      refFrames.push(selFrames[0]);
+      if(selFrames.length > 2) refFrames.push(selFrames[Math.floor(selFrames.length / 2)]);
+      else if(selFrames.length === 2) refFrames.push(selFrames[1]);
+    }
+    var clean = stripCandidates(state.analysis || "").slice(0, 2200);
+    var chain = Promise.resolve();
+    var doneCount = 0;
+    cands.forEach(function(c, ci){
+      chain = chain.then(function(){
+        st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("fcRunning", { a: ci + 1, b: cands.length, c: c.label }));
+        return Promise.all([
+          geoReverse(c.lat, c.lon),
+          geoWiki(c.lat, c.lon, 5000),
+          geoPoi(c.lat, c.lon, 1500),
+          new Promise(function(res){ snapshotAround(c.lat, c.lon, 13, 512, 384, true, function(url, info){ res({ url:url, info:info }); }); }),
+          new Promise(function(res){ snapshotAround(c.lat, c.lon, 18, 512, 512, false, function(url, info){ res({ url:url, info:info }); }); })
+        ]).then(function(r){
+          var geo = r[0], wiki = r[1], poi = r[2], satCap = r[3], satDet = r[4];
+          var place = geoPlaceText(geo);
+          var lines = [];
+          lines.push("CANDIDATE " + (ci + 1) + ": \"" + c.label + "\" at " + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + " (AI confidence: " + (c.confidence || "?") + ")");
+          lines.push("");
+          lines.push("MAP DATABASE (reverse geocode): " + (geo ? ((geo.displayName || place || "(no name)") + (geo.category ? " · category: " + geo.category + (geo.type ? "/" + geo.type : "") : "")) : "(lookup unavailable)"));
+          if(wiki.length){
+            lines.push("NEARBY WIKIPEDIA ARTICLES:");
+            wiki.slice(0, 5).forEach(function(w){ lines.push("- " + w.title + " (" + w.lang + ", " + w.distM + " m)" + (w.extract ? ": " + w.extract : "")); });
+          }else lines.push("NEARBY WIKIPEDIA ARTICLES: none found");
+          if(poi.length){
+            lines.push("NEARBY NAMED OPENSTREETMAP FEATURES (within ~1.5 km, nearest first):");
+            poi.slice(0, 25).forEach(function(p2){ lines.push("- " + p2.name + (p2.nameEn && p2.nameEn !== p2.name ? " / " + p2.nameEn : "") + " [" + (p2.category || "feature") + "] " + p2.distM + " m"); });
+          }else lines.push("NEARBY NAMED OPENSTREETMAP FEATURES: none found");
+          lines.push("");
+          var imgs = [];
+          if(satCap.url){ imgs.push({ url:satCap.url, caption:"Satellite CONTEXT image around the candidate: Esri World Imagery zoom 13, north-up, " + satCap.info.widthM + " m × " + satCap.info.heightM + " m, " + satCap.info.mpp.toFixed(2) + " m/px, crosshair = candidate." }); }
+          if(satDet.url){ imgs.push({ url:satDet.url, caption:"Satellite DETAIL image around the candidate: Esri World Imagery zoom 18, north-up, " + satDet.info.widthM + " m × " + satDet.info.heightM + " m, " + satDet.info.mpp.toFixed(2) + " m/px, crosshair = candidate." }); }
+          refFrames.forEach(function(f, k){ imgs.push({ url:f.dataUrl, caption:"Video/photo frame " + (k + 1) + (f.time === null || f.time === undefined ? "" : " at " + fmtTime(f.time)) + "." }); });
+          lines.push("ATTACHED IMAGES:");
+          imgs.forEach(function(im, k){ lines.push("Image " + (k + 1) + ": " + im.caption); });
+          lines.push("");
+          if(clean) lines.push("PREVIOUS ANALYSIS SUMMARY:\n" + clean);
+          lines.push("");
+          lines.push("Cross-check this candidate now. Answer in " + (LANG === "my" ? "Burmese" : "English") + " and end with the FIELD_JSON line.");
+          var content = [{ type:"text", text: lines.join("\n") }];
+          imgs.forEach(function(im){ content.push({ type:"image_url", image_url:{ url:im.url, detail:"high" } }); });
+          return aiPost(base, key, { model: model, temperature: 0.15, messages: [ { role:"system", content: fieldSystem() }, { role:"user", content: content } ] }, {}).then(function(d){
+            var text = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+            if(!text) throw new Error("Empty response");
+            var j = extractJsonAfter(text, "FIELD_JSON:") || extractJsonAfter(text, "FIELD_JSON") || {};
+            var rec = {
+              lat:c.lat, lon:c.lon, label:c.label, confidence:c.confidence || "?",
+              at: new Date().toISOString(),
+              place: place, geo: geo ? { displayName: geo.displayName, category: geo.category, type: geo.type, address: geo.address } : null,
+              wiki: wiki.slice(0, 5), poi: poi.slice(0, 25),
+              sat: { context: satCap.url ? { z:13, widthM: satCap.info.widthM, mpp: Number(satCap.info.mpp.toFixed(3)) } : null, detail: satDet.url ? { z:18, widthM: satDet.info.widthM, mpp: Number(satDet.info.mpp.toFixed(3)) } : null },
+              consistent: String(j.consistent || "uncertain").toLowerCase(),
+              matchScore: (typeof j.matchScore === "number" && isFinite(j.matchScore)) ? Math.max(0, Math.min(100, Math.round(j.matchScore))) : null,
+              evidence: Array.isArray(j.evidence) ? j.evidence.map(String).slice(0, 8) : [],
+              mismatches: Array.isArray(j.mismatches) ? j.mismatches.map(String).slice(0, 8) : [],
+              refined: (j.refined && typeof j.refined.lat === "number" && typeof j.refined.lon === "number" && isFinite(j.refined.lat) && isFinite(j.refined.lon) && Math.abs(j.refined.lat) <= 90 && Math.abs(j.refined.lon) <= 180) ? { lat:Number(j.refined.lat.toFixed(6)), lon:Number(j.refined.lon.toFixed(6)), label:String(j.refined.label || c.label) } : null,
+              verdictConfidence: String(j.confidence || ""),
+              summary: String(j.summary || ""),
+              text: stripFieldJson(text, "FIELD_JSON")
+            };
+            if(rec.consistent !== "yes" && rec.consistent !== "no") rec.consistent = "uncertain";
+            state.fieldChecks = (state.fieldChecks || []).filter(function(x){ return !(Math.abs(x.lat - rec.lat) < 1e-6 && Math.abs(x.lon - rec.lon) < 1e-6); });
+            state.fieldChecks.push(rec);
+            doneCount++;
+            renderFieldChecks();
+          });
+        });
+      }).catch(function(err){
+        st.className = "fc-status err";
+        st.textContent = t("fcErr", { a: err && err.message ? err.message : String(err) });
+      });
+    });
+    chain.then(function(){
+      state.fieldBusy = false;
+      btn.disabled = false;
+      if(st.className.indexOf("err") < 0){ st.className = "fc-status"; st.textContent = t("fcDone", { a: doneCount }); }
+    });
+  }
+
+  /* ---------- detail reading: 2x enlarged sharpened crops ---------- */
+  function unsharpCanvas(cv, amount){
+    try{
+      var ctx = cv.getContext("2d");
+      var w = cv.width, h = cv.height;
+      if(w < 3 || h < 3) return;
+      var img = ctx.getImageData(0, 0, w, h);
+      var src = img.data, out = new Uint8ClampedArray(src);
+      var center = 1 + 4 * amount, side = -amount, stride = w * 4;
+      for(var y = 1; y < h - 1; y++){
+        var row = y * w;
+        for(var x = 1; x < w - 1; x++){
+          var i = (row + x) * 4;
+          for(var c = 0; c < 3; c++){
+            var v = src[i + c] * center + (src[i - 4 + c] + src[i + 4 + c] + src[i - stride + c] + src[i + stride + c]) * side;
+            out[i + c] = v < 0 ? 0 : (v > 255 ? 255 : v);
+          }
+        }
+      }
+      img.data.set(out);
+      ctx.putImageData(img, 0, 0);
+    }catch(e){}
+  }
+
+  function makeDetailCrops(dataUrl, cb){
+    var img = new Image();
+    img.onload = function(){
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if(!w || !h){ cb([]); return; }
+      var cw = Math.round(w * 0.56), ch = Math.round(h * 0.56);
+      var ox = w - cw, oy = h - ch;
+      var quads = [
+        { name:"top-left", sx:0, sy:0 },
+        { name:"top-right", sx:ox, sy:0 },
+        { name:"bottom-left", sx:0, sy:oy },
+        { name:"bottom-right", sx:ox, sy:oy }
+      ];
+      var scale = 2;
+      var maxSide = 1400;
+      if(Math.max(cw, ch) * scale > maxSide) scale = maxSide / Math.max(cw, ch);
+      var outW = Math.round(cw * scale), outH = Math.round(ch * scale);
+      var res = [];
+      quads.forEach(function(q){
+        var c = document.createElement("canvas");
+        c.width = outW; c.height = outH;
+        var g = c.getContext("2d");
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, q.sx, q.sy, cw, ch, 0, 0, outW, outH);
+        unsharpCanvas(c, 0.55);
+        res.push({ name:q.name, dataUrl:c.toDataURL("image/jpeg", 0.9) });
+      });
+      cb(res);
+    };
+    img.onerror = function(){ cb([]); };
+    img.src = dataUrl;
+  }
+
+  function detailSystem(){
+    var lang = (LANG === "my") ? "Burmese (မြန်မာဘာသာ), keeping technical terms in English" : "English";
+    return [
+      "You are an OSINT imagery analyst reading very small details from a low-resolution video frame.",
+      "You receive 4 overlapping quadrants of ONE frame, each enlarged 2× and sharpened: image 1 top-left, image 2 top-right, image 3 bottom-left, image 4 bottom-right. The quadrants overlap, so an object may appear in two images.",
+      "Read carefully: any visible text or script (Burmese, Thai, Chinese, Latin, digits), shop or business names, street signs, vehicle licence plates, logos, brand names, banners, numbers on buildings, clothing, tools, baskets, crops/flowers, and any landmark. For each finding give where it is in the frame and how confident you are. Never guess a whole word from blur — write what is actually legible and mark uncertainty.",
+      "Write your answer in " + lang + " as short lists. End with exactly one line:",
+      "DETAIL_JSON: {\"readable\":true|false,\"signs\":[{\"text\":\"...\",\"where\":\"...\",\"script\":\"...\",\"confidence\":\"low|medium|high\"}],\"plates\":[{\"text\":\"...\",\"where\":\"...\",\"confidence\":\"...\"}],\"landmarks\":[\"...\"],\"clothing\":[\"...\"],\"otherClues\":[\"...\"],\"note\":\"...\"}"
+    ].join("\n");
+  }
+
+  function renderDetailPass(){
+    var host = $("detailOut"), wrap = $("detailWrap");
+    if(!host) return;
+    var d = state.detailPass;
+    if(!d){ host.innerHTML = ""; return; }
+    wrap.classList.add("on");
+    var html = "<div class='fc-card'>";
+    html += "<div class='fc-head'><b>" + escapeHtml(t("dtTitle")) + "</b><span class='fc-coord'>" + escapeHtml(d.time === null || d.time === undefined ? "still" : fmtTime(d.time)) + " · 4 crops × 2×</span>" +
+      "<span class='fc-verdict " + (d.readable ? "yes" : "uncertain") + "'>" + escapeHtml(d.readable ? t("dtReadable") : t("dtNotReadable")) + "</span></div>";
+    function items(arr, fmt){
+      if(!arr || !arr.length) return "";
+      return "<ul class='dt-list'>" + arr.map(function(x){ return "<li>" + fmt(x) + "</li>"; }).join("") + "</ul>";
+    }
+    function sec(title, body){ return body ? "<div class='fc-ev-lbl'>" + escapeHtml(title) + "</div>" + body : ""; }
+    var signsHtml = items(d.signs, function(x){
+      var q = (x && typeof x === "object") ? x : { text:String(x) };
+      return (q.text ? "<span class='dt-quote'>" + escapeHtml(q.text) + "</span>" : "") +
+        (q.where ? " — " + escapeHtml(q.where) : "") + (q.script ? " <span class='dt-tag'>" + escapeHtml(q.script) + "</span>" : "") +
+        (q.confidence ? " <span class='dt-tag'>" + escapeHtml(q.confidence) + "</span>" : "");
+    });
+    var platesHtml = items(d.plates, function(x){
+      var q = (x && typeof x === "object") ? x : { text:String(x) };
+      return (q.text ? "<span class='dt-quote'>" + escapeHtml(q.text) + "</span>" : "") + (q.where ? " — " + escapeHtml(q.where) : "") + (q.confidence ? " <span class='dt-tag'>" + escapeHtml(q.confidence) + "</span>" : "");
+    });
+    html += sec(t("dtSigns"), signsHtml);
+    html += sec(t("dtPlates"), platesHtml);
+    html += sec(t("dtLandmarks"), items(d.landmarks, escapeHtml));
+    html += sec(t("dtClothing"), items(d.clothing, escapeHtml));
+    html += sec(t("dtOther"), items(d.otherClues, escapeHtml));
+    if(!signsHtml && !platesHtml && !d.landmarks.length && !d.clothing.length && !d.otherClues.length){
+      html += "<div class='fc-body'><p>" + escapeHtml(t("dtNothing")) + "</p></div>";
+    }
+    if(d.note) html += "<div class='fc-src'>" + escapeHtml(d.note) + "</div>";
+    if(d.text) html += "<details class='fc-more'><summary>" + escapeHtml(t("fcRead")) + "</summary><div class='fc-body report'>" + renderReport(d.text) + "</div></details>";
+    html += "</div>";
+    host.innerHTML = html;
+  }
+
+  function runDetailPass(){
+    var btn = $("btnDetailPass"), st = $("detailStatus"), wrap = $("detailWrap");
+    if(state.detailBusy) return;
+    var key = $("aiKey").value.trim();
+    if(!state.file){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedFile"); return; }
+    if(!key){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedKey"); return; }
+    var fr = state.frames[state.activeFrame] || state.frames.filter(function(f){ return f.selected; })[0];
+    if(!fr || !fr.dataUrl){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("dtNeedFrame"); return; }
+    var base = $("aiBase").value.trim().replace(/\/+$/, "");
+    var model = $("aiModel").value.trim();
+    saveSettings();
+    state.detailBusy = true; btn.disabled = true;
+    wrap.classList.add("on");
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("dtRunning", { a: fr.time === null || fr.time === undefined ? "still" : fmtTime(fr.time) }));
+    makeDetailCrops(fr.dataUrl, function(crops){
+      if(!crops.length){ state.detailBusy = false; btn.disabled = false; st.className = "fc-status err"; st.textContent = t("dtErr", { a: "crop failed" }); return; }
+      var content = [{ type:"text", text: "Frame timestamp: " + (fr.time === null || fr.time === undefined ? "still" : fmtTime(fr.time)) + ". File: " + (state.file ? state.file.name : "") + ". Original frame size: " + state.width + "×" + state.height + ". The 4 attached images are 2× enlarged, sharpened overlapping quadrants: 1 = top-left, 2 = top-right, 3 = bottom-left, 4 = bottom-right. Read every small detail." }];
+      crops.forEach(function(c){ content.push({ type:"image_url", image_url:{ url:c.dataUrl, detail:"high" } }); });
+      aiPost(base, key, { model: model, temperature: 0.1, messages: [ { role:"system", content: detailSystem() }, { role:"user", content: content } ] }, {}).then(function(d){
+        var text = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+        if(!text) throw new Error("Empty response");
+        var j = extractJsonAfter(text, "DETAIL_JSON:") || extractJsonAfter(text, "DETAIL_JSON") || {};
+        state.detailPass = {
+          time: fr.time, at: new Date().toISOString(),
+          readable: j.readable !== false,
+          signs: Array.isArray(j.signs) ? j.signs.slice(0, 10) : [],
+          plates: Array.isArray(j.plates) ? j.plates.slice(0, 6) : [],
+          landmarks: Array.isArray(j.landmarks) ? j.landmarks.map(String).slice(0, 8) : [],
+          clothing: Array.isArray(j.clothing) ? j.clothing.map(String).slice(0, 8) : [],
+          otherClues: Array.isArray(j.otherClues) ? j.otherClues.map(String).slice(0, 8) : [],
+          note: String(j.note || ""),
+          text: stripFieldJson(text, "DETAIL_JSON"),
+          crops: crops.length
+        };
+        renderDetailPass();
+        st.className = "fc-status"; st.textContent = t("dtDone");
+      }).catch(function(err){
+        st.className = "fc-status err"; st.textContent = t("dtErr", { a: err && err.message ? err.message : String(err) });
+      }).then(function(){ state.detailBusy = false; btn.disabled = false; });
+    });
+  }
+
+  $("btnFieldCheck").addEventListener("click", runFieldCheck);
+  $("btnFieldClear").addEventListener("click", function(){
+    state.fieldChecks = [];
+    renderFieldChecks();
+    $("fieldStatus").textContent = "";
+    $("fieldWrap").classList.remove("on");
+  });
+  $("btnDetailPass").addEventListener("click", runDetailPass);
+  $("btnDetailClear").addEventListener("click", function(){
+    state.detailPass = null;
+    renderDetailPass();
+    $("detailStatus").textContent = "";
+    $("detailWrap").classList.remove("on");
   });
 
   function runPerFrame(){
@@ -4472,7 +5288,7 @@
       row.appendChild(main);
       if(it.status === "ok" && it.top){
         var tp = document.createElement("button"); tp.type = "button"; tp.className = "batch-top";
-        tp.innerHTML = "<b>" + escapeHtml(it.top.label) + "</b><span>" + it.top.lat.toFixed(4) + ", " + it.top.lon.toFixed(4) + " · " + escapeHtml(it.top.confidence || "?") + "</span>";
+        tp.innerHTML = "<b>" + escapeHtml(it.top.label) + "</b><span>" + it.top.lat.toFixed(6) + ", " + it.top.lon.toFixed(6) + " · " + escapeHtml(it.top.confidence || "?") + "</span>";
         tp.title = it.summary || "";
         tp.addEventListener("click", function(){ if(map.ready) flyTo(it.top.lat, it.top.lon, 14, it.top.label); });
         row.appendChild(tp);
@@ -4673,7 +5489,7 @@
       "<div><b>" + locN + "</b><span>" + escapeHtml(t("brLocated")) + "</span></div></div>";
     var sumRows = rows.map(function(x, i){
       var top = x.top ? "<b>" + escapeHtml(x.top.label) + "</b>" : "<span class='muted'>" + (x.status === "error" ? "—" : escapeHtml(t("batchNoCands"))) + "</span>";
-      var coords = x.top ? x.top.lat.toFixed(5) + ", " + x.top.lon.toFixed(5) : "—";
+      var coords = x.top ? x.top.lat.toFixed(6) + ", " + x.top.lon.toFixed(6) : "—";
       var conf = (x.top && x.top.confidence) ? escapeHtml(x.top.confidence) : "—";
       return "<tr><td class='ftm'>" + num(i + 1) + "</td><td><b>" + escapeHtml(x.name) + "</b><div class='ftm'>" + x.kind + " · " + fmtSize(x.size) + "</div></td>" +
         "<td class='ftm'>" + escapeHtml(t("batchSt_" + x.status)) + (x.status === "error" && x.error ? "<div class='ftc'>" + escapeHtml(x.error) + "</div>" : "") + "</td>" +
@@ -4688,9 +5504,9 @@
         if(x.thumb) body += "<img class='brthumb' src='" + x.thumb + "' alt=''>";
         body += "<table class='kv'>";
         body += "<tr><td>" + escapeHtml(t("brModel")) + "</td><td>" + escapeHtml(x.model || model || "—") + "</td></tr>";
-        body += "<tr><td>" + escapeHtml(t("brTop")) + "</td><td>" + (x.top ? escapeHtml(x.top.label) + " — " + x.top.lat.toFixed(5) + ", " + x.top.lon.toFixed(5) + " · " + escapeHtml(x.top.confidence || "?") : escapeHtml(t("batchNoCands"))) + "</td></tr>";
+        body += "<tr><td>" + escapeHtml(t("brTop")) + "</td><td>" + (x.top ? escapeHtml(x.top.label) + " — " + x.top.lat.toFixed(6) + ", " + x.top.lon.toFixed(6) + " · " + escapeHtml(x.top.confidence || "?") : escapeHtml(t("batchNoCands"))) + "</td></tr>";
         if(x.cands && x.cands.length > 1){
-          body += "<tr><td>" + escapeHtml(t("brOther")) + "</td><td>" + x.cands.slice(1).map(function(c){ return escapeHtml(c.label) + " (" + c.lat.toFixed(4) + ", " + c.lon.toFixed(4) + " · " + escapeHtml(c.confidence || "?") + ")"; }).join("<br>") + "</td></tr>";
+          body += "<tr><td>" + escapeHtml(t("brOther")) + "</td><td>" + x.cands.slice(1).map(function(c){ return escapeHtml(c.label) + " (" + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + " · " + escapeHtml(c.confidence || "?") + ")"; }).join("<br>") + "</td></tr>";
         }
         body += "</table>";
         if(x.summary) body += "<p class='brsum'>" + escapeHtml(x.summary) + "</p>";
@@ -4959,18 +5775,18 @@
       candidates: state.candidates || [],
       pins: state.pins || [],
       consensus: (state.consensus || []).map(function(c){
-        return { lat:Number(c.lat.toFixed(5)), lng:Number(c.lng.toFixed(5)), label:c.label, confidence:c.confidence, frameCount:c.frameCount };
+        return { lat:Number(c.lat.toFixed(6)), lng:Number(c.lng.toFixed(6)), label:c.label, confidence:c.confidence, frameCount:c.frameCount };
       }),
       perFrame: (state.perFrame || []).map(function(it){
         return { time: it.time === null ? "still" : Number(it.time.toFixed(2)), status:it.status, summary:it.summary || "", clues:it.clues || [], candidates:it.candidates || [], error:it.error || null };
       }),
       measurement: state.measure ? {
-        a: { lat:Number(state.measure.a.lat.toFixed(5)), lng:Number(state.measure.a.lng.toFixed(5)) },
-        b: { lat:Number(state.measure.b.lat.toFixed(5)), lng:Number(state.measure.b.lng.toFixed(5)) },
+        a: { lat:Number(state.measure.a.lat.toFixed(6)), lng:Number(state.measure.a.lng.toFixed(6)) },
+        b: { lat:Number(state.measure.b.lat.toFixed(6)), lng:Number(state.measure.b.lng.toFixed(6)) },
         distanceKm: state.measure.distanceKm,
         bearingDeg: state.measure.bearingDeg
       } : null,
-      mapCenter: map.ready ? { lat:Number(map.center.lat.toFixed(5)), lng:Number(map.center.lng.toFixed(5)), zoom:map.zoom } : null,
+      mapCenter: map.ready ? { lat:Number(map.center.lat.toFixed(6)), lng:Number(map.center.lng.toFixed(6)), zoom:map.zoom, tileZoom:map.tileZoom, overzoom:map.overzoom } : null,
       sun: (function(){
         var d = parseSunDate();
         if(!d || !map.ready) return null;
@@ -4982,6 +5798,10 @@
         if(!ok.length) return null;
         return { spread: compareSpreadText(), consensus: compareClusters(), models: ok.map(function(c){ return { model:c.model, ms:c.ms, candidates:c.candidates || [], text: stripCandidates(c.text || "") }; }) };
       })(),
+      fieldChecks: (state.fieldChecks || []).map(function(fc){
+        return { lat:Number(fc.lat.toFixed(6)), lon:Number(fc.lon.toFixed(6)), label:fc.label, consistent:fc.consistent, matchScore:fc.matchScore, confidence:fc.verdictConfidence || null, evidence:fc.evidence || [], mismatches:fc.mismatches || [], refined:fc.refined || null, place:fc.place || "", summary:fc.summary || "", wiki:(fc.wiki || []).map(function(w){ return { title:w.title, lang:w.lang, distM:w.distM }; }), poi:(fc.poi || []).slice(0, 15).map(function(p2){ return { name:p2.name, category:p2.category, distM:p2.distM }; }), sat:fc.sat || null };
+      }),
+      detailPass: state.detailPass ? { time: state.detailPass.time, readable: state.detailPass.readable, signs: state.detailPass.signs, plates: state.detailPass.plates, landmarks: state.detailPass.landmarks, clothing: state.detailPass.clothing, otherClues: state.detailPass.otherClues, note: state.detailPass.note } : null,
       checklist: checked,
       notes: $("notes").value.trim(),
       analysis: state.analysis || null
