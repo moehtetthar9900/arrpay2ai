@@ -4,6 +4,10 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
+**Latest snapshot:** 2026-12-22 · deployment `754f29ef` · `index.html` = 299,819 bytes · 342 i18n keys per language
+
+**For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
+
 ---
 
 ## What it is
@@ -42,8 +46,10 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-19.html    ← point-in-time backup of the single-file app
-HANDOFF.md                     ← full technical handoff for whoever (human or AI) edits this next
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (299,819 bytes)
+  arrpay2ai-2026-12-19.html    ← previous backup (297,860 bytes)
+PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
+HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 ```
 
 ## Run locally
@@ -90,6 +96,11 @@ CI=true CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account-id> \
 4. **Fetch models** → pick a model from the dropdown (or type one).
 5. **Test connection** → expect `✓ Connected · <model> · <time> · routed via site proxy — OK` when the proxy was needed.
 6. Keep **"Use this site's proxy if the provider blocks browser requests (CORS)"** checked unless you don't want that fallback.
+
+Shortcuts:
+- **xpiki relay** button — fills BASE URL `https://api.xpiki.com/v1` + MODEL `claude-sonnet-4-6` and runs Test connection in one click.
+- **Auto-heal** — if a non-`sk-ant-…` key (a relay key) would be sent to `api.anthropic.com` (which always rejects it with `invalid x-api-key`), the app automatically switches BASE URL to the relay `https://api.xpiki.com/v1` on load / on Test connection and shows a note. Real `sk-ant-` keys are never touched.
+- **Warning** — a relay key aimed at `api.anthropic.com` shows an amber warning under the fields explaining what to do.
 
 ## Credits
 

@@ -1,9 +1,10 @@
 # HANDOFF — Arrpay2 Ai (technical notes for the next editor / AI assistant)
 
-Snapshot: **2026-12-19**, `index.html` = 297,860 bytes, 4,612 lines, Cloudflare Pages deployment `2587124d`.
+Snapshot: **2026-12-22**, `index.html` = 299,819 bytes, 4,641 lines, Cloudflare Pages deployment `754f29ef`.
 Live: https://www.moehtetthar.cv · Source of truth in this repo: `index.html` (the deploy copy is `site/index.html`, byte-identical).
 
 > **Golden rule:** the app is ONE file. Edit `index.html`, run the checks below, copy to `site/index.html`, deploy. `site/_worker.js` is the only other hand-written code.
+> **Full story (user preferences, provider/proxy debugging history, round-by-round log, test playbook): see `PROJECT_CONTEXT.md`.**
 
 ---
 
@@ -21,25 +22,26 @@ Live: https://www.moehtetthar.cv · Source of truth in this repo: `index.html` (
 
 | Lines | Section |
 |---|---|
-| 781–793 | globals: `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `var DICT = { en:{…}, my:{…} }` |
-| 1060–1112 | i18n: `framesLabel`, `t(key, vars)`, `applyLang()`, `setLang()` — `LANG` always boots as `"en"` |
-| 1114–1169 | dropzone, checklist, lang switch, click-only tooltips |
-| 1170–1293 | settings: `LS_KEY="geoscope.ai.v1"`, `loadSettings`, `saveSettings`, `syncProviderFields`, `updateProviderHint`, `testApiConnection`, `fetchModels` |
-| 1294–1534 | `handleFile`, `processImage`, `downscaleImage`, `processVideo`, `sortFrames`, `seekTo`, `captureCanvas`, `extractFrames`, `fmtTime`, `renderFrames`, `updateSelCount` |
-| 1535–1654 | metadata + EXIF GPS parser (`renderMeta`, `readExif`, `parseExifBuffer`, `parseTiff`, `readDMS`) |
-| 1655–1802 | AI analysis: `systemPrompt()`, `buildPromptText()`, `renderReport()` (markdown-ish → HTML) |
-| 1803–2296 | map engine: tile layers (`TILES`), `renderMap`, `setMarker`, measure (`haversineKm`, `bearingDeg`, `computeMeasure`), `parseCoordText`, `fitBounds`, `doSearch` (Nominatim), `fetchElevation` (Open-Meteo) |
-| 2297–2374 | sun & shadow (`sunPosition`, `computeSun`) |
-| 2375–2534 | candidate extraction/rendering, pins, plot-marker popup (`showMarkPop`, `showPlotFrame`) |
-| 2535–2652 | map snapshot to canvas (`snapshotMap`) |
-| 2653–2948 | reports: `buildReportHtml`, `buildReportText`, `printReport`, `copyReportText`, `downloadReportHtml` |
-| 2949–3428 | per-frame analysis, consensus (`recomputeConsensus`, `renderConsensus`, `renderFrameTable`, `plotPerFrameOnMap`), Q&A (`sendQa`, `renderQaThread`), `runPerFrame` |
-| 3429–3597 | **AI transport**: `normBase`, `isAnthropicProvider`, `anthropicEndpoint`, `anthropicModel`, `anthropicBody`, `anthropicToOpenAi`, `apiAuthHeaders`, `proxyUsable`, `proxyFetch`, `aiPost`, `chatComplete` |
-| 3598–3798 | analysis history (`HIST_KEY="arrpay2.history.v1"`) |
-| 3799–4035 | multi-model compare (`runCompareModel`, `renderCompare`, …) |
-| 4036–4355 | batch mode (`runBatch`, `batchProcessOne`, `buildBatchReportHtml`, CSV export) |
-| 4356–4539 | crop tool |
-| 4540–4612 | export + init: listeners, `loadSettings()`, `applyLang()`, `initMap()`, PWA registration |
+| 782–795 | globals: `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `var DICT = { en:{…}, my:{…} }` |
+| 1060–1119 | i18n: `framesLabel`, `t(key, vars)`, `applyLang()`, `setLang()` — `LANG` always boots as `"en"` |
+| 1120–1175 | dropzone, checklist, lang switch, click-only tooltips |
+| 1176–1322 | settings: `LS_KEY="geoscope.ai.v1"`, `loadSettings`, `healRelayBase`, `saveSettings`, `syncProviderFields`, `updateProviderHint`, `testApiConnection`, `fetchModels`, presets/listeners |
+| 1323–1523 | `handleFile`, `processImage`, `downscaleImage`, `processVideo`, `sortFrames`, `seekTo`, `captureCanvas`, `extractFrames`, `fmtTime`, `renderFrames`, `updateSelCount` |
+| 1524–1683 | metadata + EXIF GPS parser (`renderMeta`, `readExif`, `parseExifBuffer`, `parseTiff`, `readDMS`) |
+| 1684–1831 | AI analysis: `systemPrompt()`, `buildPromptText()`, `renderReport()` (markdown-ish → HTML) |
+| 1832–1991 | map engine: tile layers (`TILES`), `renderMap`, `setMarker`, measure (`haversineKm`, `bearingDeg`, `computeMeasure`), `parseCoordText`, `fitBounds`, `doSearch` (Nominatim), `fetchElevation` (Open-Meteo) |
+| 1992–2325 | overlay & measure helpers (`applyOverlay`, `updateMeasure`, `flyTo`, `bindMapEvents`, …) |
+| 2326–2403 | sun & shadow (`sunPosition`, `computeSun`) |
+| 2404–2563 | candidate extraction/rendering, pins, plot-marker popup (`showMarkPop`, `showPlotFrame`) |
+| 2564–2681 | map snapshot to canvas (`snapshotMap`) |
+| 2682–2977 | reports: `buildReportHtml`, `buildReportText`, `printReport`, `copyReportText`, `downloadReportHtml` |
+| 2978–3457 | per-frame analysis, consensus (`recomputeConsensus`, `renderConsensus`, `renderFrameTable`, `plotPerFrameOnMap`), Q&A (`sendQa`, `renderQaThread`), `runPerFrame` |
+| 3458–3626 | **AI transport**: `normBase`, `isAnthropicProvider`, `anthropicEndpoint`, `anthropicModel`, `anthropicBody`, `anthropicToOpenAi`, `apiAuthHeaders`, `proxyUsable`, `proxyFetch`, `aiPost`, `chatComplete` |
+| 3627–3827 | analysis history (`HIST_KEY="arrpay2.history.v1"`) |
+| 3828–4064 | multi-model compare (`runCompareModel`, `renderCompare`, …) |
+| 4065–4384 | batch mode (`runBatch`, `batchProcessOne`, `buildBatchReportHtml`, CSV export) |
+| 4385–4568 | crop tool |
+| 4569–4641 | export + init: listeners, `loadSettings()`, `applyLang()`, `initMap()`, PWA registration |
 
 ### `site/_worker.js`
 Cloudflare Pages advanced-mode Worker (ESM `export default { async fetch(request, env) }`):
@@ -68,6 +70,8 @@ Settings object in `localStorage["geoscope.ai.v1"]`: `{ base, model, key, compar
 - `proxyUsable()` → `#aiProxy` checked and `location.protocol` is http/https (so `file://` never tries the proxy).
 - `fetchModels()` — GET `<base>/models` (Anthropic-style: strip `/messages` first), direct then proxy; fills `#aiModelSel`, auto-selects current model → `claude-sonnet-4-6` → `claude-sonnet-4-5`.
 - `updateProviderHint()` — shows detected provider + final URL in `#apiProvHint`; adds `.warn` + `apiProvWarn` when a key that does not start with `sk-ant-` is routed to `api.anthropic.com` (the classic "relay key with default BASE URL" trap).
+- **`healRelayBase(silent)`** — if the key is non-empty and not `sk-ant-…`, yet requests would go to `api.anthropic.com`, rewrite `#aiBase` to `RELAY_BASE` (`https://api.xpiki.com/v1`), fix model to `claude-sonnet-4-6` if needed, save, refresh hint, and (not silent) write `↪ BASE URL was api.anthropic.com but this key isn't an Anthropic key — switched to the relay …` into `#apiTestOut`. Called from `loadSettings()` (heals saved state on page open), `testApiConnection()` and `fetchModels()` (silent). Real `sk-ant-` keys are never touched.
+- `#btnPresetRelay` ("xpiki relay") — sets `RELAY_BASE` + `claude-sonnet-4-6`, hides `#aiModelSel`, saves, and immediately runs `testApiConnection()`.
 - `syncProviderFields()` — when base is anthropic.com or key starts `sk-ant-`, switches base/model to Anthropic defaults (`claude-sonnet-4-6`).
 - `testApiConnection()` — `chatComplete(..., maxTokens 24)`; appends `· routed via site proxy` when `lastViaProxy`.
 
@@ -79,7 +83,7 @@ Settings object in `localStorage["geoscope.ai.v1"]`: `{ base, model, key, compar
 
 ## 3. i18n rules
 
-- Two dictionaries inside `DICT`: `en` and `my`, **340 keys each**, must stay in parity (same keys, same `{placeholders}`).
+- Two dictionaries inside `DICT`: `en` and `my`, **342 keys each**, must stay in parity (same keys, same `{placeholders}`).
 - UI text uses `data-i18n`, `data-i18n-ph`, `data-tip` attributes or `t("key", {a:…})` in JS. `applyLang()` rewrites everything and calls `updateProviderHint()` at the end.
 - `LANG` always starts as `"en"`; user toggles with `.lang-switch button[data-lang="my"|"en"]`.
 - **Never name a local variable `t`** inside the script — it shadows `t()`. (Round 17 bug: `var t = times[idx]` in `extractFrames` broke frame extraction silently.)
@@ -128,12 +132,15 @@ Worker tests: `wrangler pages dev ./site --port 8788` then curl `/api/proxy` (mo
 - The service worker only intercepts GET, so POST `/api/proxy` is unaffected.
 - Sandbox curl to Cloudflare edge can flake (`status=000`, connect time 0) — retry before blaming the site.
 - Don't put API keys or Cloudflare tokens in the repo; the AI key lives only in the user's browser `localStorage`.
+- The user's relay key is not `sk-ant-`; if saved settings ever point it at `api.anthropic.com`, `healRelayBase()` now fixes it on load — but if you add a new settings flow, call it (or keep using `loadSettings`/`testApiConnection`/`fetchModels`).
+- `/tmp` is wiped between sessions — harness scripts from earlier rounds may be gone; recreate them from the pattern in `PROJECT_CONTEXT.md` Part H.
 
 ## 6. Change log (rounds 10 → 19)
 
 - **R10–R16** — history, multi-model compare, crop tool, retry failed frames, HTML report, PWA, consensus, coordinate parser, batch mode + CSV, per-frame plot markers, combined batch report, coloured chips/markers, marker popup.
 - **R17/18** — native Anthropic Messages API adapter, provider detection/presets/Test connection, clearer error hints; fixed frame-extraction `t` shadowing bug (only 1 frame was extracted).
 - **R19** — `site/_worker.js` `/api/proxy` + client fallback (`proxyFetch`, `viaProxyAttempt`, `lastViaProxy`), **Fetch models** button + dropdown, proxy checkbox persisted in settings, default model `claude-sonnet-4-6`, `apiProvWarn` warning for relay keys pointed at `api.anthropic.com`, Worker upstream timeout 150 s → 504. Deployed `5b7b785b` → `67a0b678` → `2587124d`.
+- **R20 (2026-12-22)** — user still had BASE URL `https://api.anthropic.com/v1` with the relay key → `invalid x-api-key`. Added `RELAY_BASE`, `healRelayBase()` (auto-heal on load / Test / Fetch models), `#btnPresetRelay` "xpiki relay" button (fills + tests in one click), hint refresh after healing, i18n keys `apiPresetRelay`, `apiRelayHealed`, reworded `apiProvWarn`. Deployed `754f29ef`. GitHub publish + backups (public `moehtetthar9900/arrpay2ai`, private `moehtetthar9900/arrpay2ai-backup`), added `PROJECT_CONTEXT.md`.
 
 ## 7. Ideas / possible next steps
 

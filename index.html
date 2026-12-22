@@ -615,6 +615,7 @@
         <div class="api-tools">
           <button class="btn small api-preset" id="btnPresetOai" type="button" data-i18n="apiPresetOai">OpenAI</button>
           <button class="btn small api-preset" id="btnPresetAnth" type="button" data-i18n="apiPresetAnth">Claude (Anthropic)</button>
+          <button class="btn small api-preset" id="btnPresetRelay" type="button" data-i18n="apiPresetRelay" title="https://api.xpiki.com/v1">xpiki relay</button>
           <button class="btn small" id="btnTestApi" type="button" data-i18n="apiTest">Test connection</button>
           <button class="btn small" id="btnFetchModels" type="button" data-i18n="apiFetchModels">Fetch models</button>
           <select id="aiModelSel" class="api-model-sel" style="display:none" aria-label="models"></select>
@@ -782,6 +783,7 @@
   var DEFAULT_BASE = "https://api.openai.com/v1";
   var ANTHROPIC_BASE = "https://api.anthropic.com/v1";
   var ANTHROPIC_VER = "2023-06-01";
+  var RELAY_BASE = "https://api.xpiki.com/v1";
   var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"" };
   var measure = { active:false, points:[], lineEl:null, dots:[] };
 
@@ -905,11 +907,13 @@
       tipCrop:"Drag a rectangle over the frame to isolate a detail such as a sign, plate or building. A magnified preview appears beside the frame; drag the box to move it, drag its corners to resize, or focus it and use the arrow keys (Shift = 10 px, +/- resizes) for fine adjustment. Then add it as a new frame so the AI can examine it in more detail, or download it as a PNG.",
       apiTest:"Test connection", apiTesting:"Testing…", apiTestOk:"Connected · {a} · {b}s",
       apiProvAnth:"Detected: Anthropic Messages API → {a}", apiProvOai:"Detected: OpenAI-compatible → {a}",
-      apiProvWarn:"⚠ This key doesn't start with sk-ant-…, so it is probably a relay key, not a direct Anthropic key. If you bought it from a relay, put the relay's BASE URL (e.g. https://api.xpiki.com/v1) in BASE URL — api.anthropic.com will reject it.",
+      apiProvWarn:"⚠ This key doesn't start with sk-ant-…, so it is probably a relay key, not a direct Anthropic key. api.anthropic.com will reject it — press “xpiki relay” to fill in the relay BASE URL (https://api.xpiki.com/v1) automatically.",
       apiPresetOai:"OpenAI", apiPresetAnth:"Claude (Anthropic)",
       apiHint:"Paste your key, then press Test connection. Direct Anthropic keys (sk-ant-…) are detected automatically; for a third-party relay key, set BASE URL to the relay address (usually ends with /v1). If the provider blocks browser requests (CORS), requests are retried through this site's proxy automatically.",
       apiFetchModels:"Fetch models", apiFetchingModels:"Fetching model list…", apiModelsOk:"{a} models found", apiPickModel:"pick one from the list to fill MODEL", apiNoModels:"The provider returned no models",
       apiProxy:"Use this site's proxy if the provider blocks browser requests (CORS) — nothing is stored",
+      apiPresetRelay:"xpiki relay",
+      apiRelayHealed:"BASE URL was api.anthropic.com but this key isn't an Anthropic key — switched to the relay at https://api.xpiki.com/v1. Press Test connection.",
       apiProxyOn:"routed via site proxy",
       errNetFetch:"Could not reach {a}. Check your internet connection, the BASE URL, or whether that host is blocked on your network.",
       errKeyHint:"If this key was bought from a third-party provider (relay), set BASE URL to the address they gave you — it usually ends with /v1.",
@@ -1036,11 +1040,13 @@
       tipCrop:"ဆိုင်းဘုတ်၊ ယာဉ်နံပါတ်၊ အဆောက်အအုံ စသည့် အသေးစိတ်ကို သီးခြားထုတ်ရန် ဖရိမ်ပေါ်တွင် စတုဂံဆွဲပါ။ ရွေးထားသည့်အကွက်၏ ချဲ့ထားသော ပုံကို ဘေးတွင် ပြပေးမည်။ အကွက်ကို ဆွဲ၍ ရွှေ့နိုင်သည်၊ ထောင့်များကို ဆွဲ၍ ချဲ့/ကျဉ်းနိုင်သည်၊ အကွက်ကို နှိပ်ပြီး arrow key (Shift = 10 px, +/- ဖြင့် အရွယ်ပြောင်း) ဖြင့်လည်း ညှိနိုင်သည်။ ပြီးလျှင် ဖရိမ်အသစ်အဖြစ် ထည့်နိုင်သည် (AI က ပိုပြီးအသေးစိတ် ကြည့်နိုင်မည်) သို့မဟုတ် PNG အဖြစ် သိမ်းနိုင်သည်။",
       apiTest:"ချိတ်ဆက်မှု စမ်းမည်", apiTesting:"စမ်းသပ်နေသည်…", apiTestOk:"ချိတ်ဆက်ပြီးပါပြီ · {a} · {b}s",
       apiProvAnth:"သိရှိသည် — Anthropic Messages API → {a}", apiProvOai:"သိရှိသည် — OpenAI-compatible → {a}",
-      apiProvWarn:"⚠ ဤ key သည် sk-ant-… နှင့် မစသောကြောင့် relay key ဖြစ်နိုင်ပါသည်။ Relay မှ ဝယ်ထားလျှင် BASE URL တွင် relay ၏ လိပ်မူ (ဥပမာ https://api.xpiki.com/v1) ကို ထည့်ပါ — မဟုတ်ပါက api.anthropic.com က ငြင်းပယ်မည်။",
+      apiProvWarn:"⚠ ဤ key သည် sk-ant-… နှင့် မစသောကြောင့် relay key ဖြစ်နိုင်ပါသည်။ api.anthropic.com က ငြင်းပယ်မည် — “xpiki relay” ကိုနှိပ်ပြီး relay BASE URL (https://api.xpiki.com/v1) ကို အလိုအလျောက် ဖြည့်ပါ။",
       apiPresetOai:"OpenAI", apiPresetAnth:"Claude (Anthropic)",
       apiHint:"Key ထည့်ပြီး Test connection ကို နှိပ်ပါ။ Anthropic တိုက်ရိုက် key (sk-ant-…) ကို အလိုအလျောက် သိရှိသည်။ တတိယပါတီ relay key ဆိုရင် BASE URL ကို relay လိပ်စာ (များသောအားဖြင့် /v1 နဲ့ဆုံး) ထည့်ပါ။ Provider က browser ခေါ်ဆိုမှုကို ပိတ်ထားလျှင် (CORS) ဤ site ၏ proxy မှတဆင့် အလိုအလျောက် ထပ်ကြိုးစားမည်။",
       apiFetchModels:"Model စာရင်း ရယူမည်", apiFetchingModels:"Model စာရင်း ရယူနေသည်…", apiModelsOk:"model {a} ခု တွေ့သည်", apiPickModel:"MODEL ထဲ ထည့်ရန် စာရင်းထဲက တစ်ခုကို ရွေးပါ", apiNoModels:"Provider က model စာရင်း မပြန်ပါ",
       apiProxy:"Provider က browser တိုက်ရိုက်ခေါ်ဆိုမှုကို ပိတ်ထားလျှင် (CORS) ဤ site ၏ proxy ကို သုံးမည် — ဘာမှ မသိမ်းပါ",
+      apiPresetRelay:"xpiki relay",
+      apiRelayHealed:"BASE URL သည် api.anthropic.com ဖြစ်နေသော်လည်း ဤ key သည် Anthropic key မဟုတ်ပါ — relay https://api.xpiki.com/v1 သို့ ပြောင်းထားသည်။ Test connection ကို နှိပ်ပါ။",
       apiProxyOn:"ဤ site ၏ proxy မှတဆင့် ပို့ထားသည်",
       errNetFetch:"{a} ကို ဆက်သွယ်၍မရပါ။ အင်တာနက်ချိတ်ဆက်မှု၊ BASE URL သို့မဟုတ် အဲ့ host ကို သင့်ကွန်ရက်က ပိတ်ထားခြင်း ရှိမရှိ စစ်ပါ။",
       errKeyHint:"ဒီ key ကို တတိယပါတီ (relay) ဆီက ဝယ်ထားတာဆိုရင် BASE URL ကို သူတို့ပေးတဲ့ လိပ်စာ (များသောအားဖြင့် /v1 နဲ့ဆုံး) ထည့်ပါ။",
@@ -1183,6 +1189,26 @@
       $("aiCompare").value = "";
       if($("aiProxy")) $("aiProxy").checked = true;
     }
+    healRelayBase(false);
+  }
+  function healRelayBase(silent){
+    var baseEl = $("aiBase"), keyEl = $("aiKey"), modelEl = $("aiModel");
+    if(!baseEl || !keyEl || !modelEl) return false;
+    var base = baseEl.value.trim(), key = keyEl.value.trim(), model = modelEl.value.trim();
+    if(!key || /^sk-ant-/i.test(key)) return false;
+    if(!isAnthropicProvider(base, key, model)) return false;
+    var host = "";
+    try{ host = new URL(anthropicEndpoint(base), location.href).host; }catch(e){ host = ""; }
+    if(host !== "api.anthropic.com") return false;
+    baseEl.value = RELAY_BASE;
+    if(!model || !/^claude/i.test(model) || /^claude$/i.test(model)) modelEl.value = "claude-sonnet-4-6";
+    saveSettings();
+    updateProviderHint();
+    if(!silent){
+      var out = $("apiTestOut");
+      if(out){ out.className = "api-test-out"; out.textContent = "↪ " + t("apiRelayHealed"); }
+    }
+    return true;
   }
   function saveSettings(){
     try{
@@ -1223,6 +1249,7 @@
     var key = $("aiKey").value.trim();
     if(!key){ out.className = "api-test-out err"; out.textContent = "✗ " + t("errApiKey"); return; }
     syncProviderFields();
+    healRelayBase(true);
     var base = $("aiBase").value.trim(), model = $("aiModel").value.trim();
     saveSettings();
     out.className = "api-test-out";
@@ -1242,6 +1269,7 @@
     var key = $("aiKey").value.trim();
     if(!key){ out.className = "api-test-out err"; out.textContent = "✗ " + t("errApiKey"); return; }
     syncProviderFields();
+    healRelayBase(true);
     var base = $("aiBase").value.trim(), model = $("aiModel").value.trim();
     saveSettings();
     var anth = isAnthropicProvider(base, key, model);
@@ -1284,6 +1312,7 @@
   });
   if($("btnPresetOai")) $("btnPresetOai").addEventListener("click", function(){ $("aiBase").value = DEFAULT_BASE; $("aiModel").value = "gpt-4o"; updateProviderHint(); saveSettings(); });
   if($("btnPresetAnth")) $("btnPresetAnth").addEventListener("click", function(){ $("aiBase").value = ANTHROPIC_BASE; $("aiModel").value = "claude-sonnet-4-6"; updateProviderHint(); saveSettings(); });
+  if($("btnPresetRelay")) $("btnPresetRelay").addEventListener("click", function(){ $("aiBase").value = RELAY_BASE; $("aiModel").value = "claude-sonnet-4-6"; if($("aiModelSel")) $("aiModelSel").style.display = "none"; updateProviderHint(); saveSettings(); testApiConnection(); });
   if($("btnTestApi")) $("btnTestApi").addEventListener("click", testApiConnection);
   if($("btnFetchModels")) $("btnFetchModels").addEventListener("click", fetchModels);
   if($("aiModelSel")) $("aiModelSel").addEventListener("change", function(){ $("aiModel").value = this.value; updateProviderHint(); saveSettings(); });
