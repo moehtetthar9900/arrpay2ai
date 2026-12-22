@@ -866,7 +866,7 @@
       noFrameYet:"No frame yet",
       measureFirst:"First point set — click the second point", coordFormat:"Could not read coordinates — use \"lat, lon\", paste a Google Maps link, or 21.9667N 96.0833E style", coordPh:"lat, lon or map link", copyCoord:"Copy coords", coordCopied:"Coordinates copied.", openGmaps:"Google Maps", openOsm:"OpenStreetMap",
       coordInvalid:"Invalid coordinates", manualPlace:"Manual location", measurePrompt:"Click two points on the map to measure",
-      pinPrompt:"Name for this saved spot", searching:"Searching...", noPlace:"No place found", searchFail:"Search failed (network)",
+      pinPrompt:"Name for this saved spot", searching:"Searching...", noPlace:"No place found", searchFail:"Search failed (network)", maxZoomNotice:"No sharper imagery at this spot — zoom capped",
       sunBelow:"Sun is below the horizon (no shadow)", fromText:"Coordinate from text",
       candLabel:"AI candidate locations —", pinsLabel:"Saved spots —", pinTag:"saved", noneTxt:"None", undetermined:"Undetermined",
       consensusLabel:"Consensus ({a} frames combined) —", consensusChip:"{a} frames", consensusTag:"consensus · {a} frames",
@@ -1004,7 +1004,7 @@
       noFrameYet:"ဖရိမ်မရှိသေးပါ",
       measureFirst:"ပထမအမှတ် ရွေးပြီး — ဒုတိယအမှတ်ကို နှိပ်ပါ", coordFormat:"ကိုဩဒိနိတ်ကို ဖတ်၍မရပါ — \"lat, lon\"၊ Google Maps link သို့မဟုတ် 21.9667N 96.0833E ပုံစံကို သုံးပါ", coordPh:"lat, lon သို့မဟုတ် map link", copyCoord:"ကိုဩဒိနိတ် ကူးမည်", coordCopied:"ကိုဩဒိနိတ် ကူးယူပြီးပါပြီ။", openGmaps:"Google Maps", openOsm:"OpenStreetMap",
       coordInvalid:"ကိုဩဒိနိတ် မမှန်ကန်ပါ", manualPlace:"ကိုယ်တိုင်ထည့်ထားသော နေရာ", measurePrompt:"တိုင်းတာရန် မြေပုံပေါ် အမှတ်နှစ်ခု နှိပ်ပါ",
-      pinPrompt:"မှတ်ထားမည့် နေရာအမည်", searching:"ရှာဖွေနေသည်...", noPlace:"ရှာမတွေ့ပါ", searchFail:"ရှာဖွေ၍မရပါ (network)",
+      pinPrompt:"မှတ်ထားမည့် နေရာအမည်", searching:"ရှာဖွေနေသည်...", noPlace:"ရှာမတွေ့ပါ", searchFail:"ရှာဖွေ၍မရပါ (network)", maxZoomNotice:"ဤနေရာတွင် ပိုမိုအသေးစိတ်မြင်ကွင်း မရှိပါ — ဇူးမ်ကို ကန့်သတ်ထားသည်",
       sunBelow:"နေကွယ်နေသည် (အရိပ်မရှိ)", fromText:"စာသားထဲမှ ကိုဩဒိနိတ်",
       candLabel:"AI ခန့်မှန်းထားသော နေရာများ —", pinsLabel:"မှတ်ထားသော နေရာများ —", pinTag:"မှတ်ထားသည်", noneTxt:"မရှိပါ", undetermined:"မသတ်မှတ်နိုင်ပါ",
       consensusLabel:"Consensus (ဖရိမ် {a} ခု ပေါင်းစည်းချက်) —", consensusChip:"{a} ဖရိမ်", consensusTag:"consensus · {a} ဖရိမ်",
@@ -1958,8 +1958,14 @@
     center:{ lat:21.9, lng:96.1 }, zoom:6,
     layer:"sat", labels:true,
     el:null, world:null, tiles:{}, ready:false,
-    marker:null, elev:null
+    marker:null, elev:null,
+    probeCache:{}, probing:{}, retries:{}, retryTimer:null
   };
+
+  var MIN_ZOOM = 3, MAX_ZOOM = 19;
+  // Above these zooms Esri sometimes has no imagery (it serves a gray "Map data
+  // not yet available" tile) — probe the centre tile and step back if blank.
+  var PROBE_FROM = { sat:17, topo:15, osm:99 };
 
   var TILE_LAYERS = {
     sat:{ url:function(z,x,y){ return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/" + z + "/" + y + "/" + x; }, credit:"Imagery © Esri, Maxar, Earthstar Geographics" },
@@ -1981,6 +1987,107 @@
   function yToLat(y, z){
     var n = Math.PI - 2 * Math.PI * y / worldSize(z);
     return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+
+  // Shortest wrapped pixel offset from the view centre — keeps every map child
+  // positioned near 0 (browsers clamp layout coordinates around 33.5M px, so
+  // absolute world pixels break past zoom ~17 and the map goes blank).
+  function viewOffsetX(lng, z, cx){
+    var size = worldSize(z);
+    var dx = lngToX(lng, z) - cx;
+    if(dx > size / 2) dx -= size;
+    if(dx < -size / 2) dx += size;
+    return dx;
+  }
+
+  function clampZoom(z){ return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(z))); }
+
+  function centerTileKey(layer, z, lat, lng){
+    var n = Math.pow(2, z);
+    var tx = Math.floor(lngToX(lng, z) / 256), ty = Math.floor(latToY(lat, z) / 256);
+    if(ty < 0) ty = 0; if(ty >= n) ty = n - 1;
+    var wx = ((tx % n) + n) % n;
+    return { key: layer + ":" + z + "/" + wx + "/" + ty, layer: layer, z: z, wx: wx, ty: ty };
+  }
+
+  // Step down while we already know the imagery at this spot is missing.
+  function resolveZoom(z){
+    z = clampZoom(z);
+    var pf = PROBE_FROM[map.layer];
+    if(pf === undefined) pf = 17;
+    var guard = 0;
+    while(z > pf && guard++ < 10){
+      var info = centerTileKey(map.layer, z, map.center.lat, map.center.lng);
+      if(map.probeCache[info.key] === true){ z--; continue; }
+      break;
+    }
+    return z;
+  }
+
+  var mapMsgTimer = null;
+  function notifyMapMsg(txt, ms){
+    var el = $("mapMsg");
+    if(!el) return;
+    el.textContent = txt;
+    if(mapMsgTimer) clearTimeout(mapMsgTimer);
+    mapMsgTimer = setTimeout(function(){ if(el.textContent === txt) el.textContent = ""; }, ms || 2600);
+  }
+
+  function checkNativeZoom(){
+    if(!map.ready) return;
+    var pf = PROBE_FROM[map.layer];
+    if(pf === undefined) return;
+    var z = map.zoom;
+    if(z <= pf) return;
+    var info = centerTileKey(map.layer, z, map.center.lat, map.center.lng);
+    if(map.probeCache[info.key] !== undefined || map.probing[info.key]) return;
+    map.probing[info.key] = true;
+    var im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = function(){
+      delete map.probing[info.key];
+      var blank = false;
+      try{
+        var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+        var g = c.getContext("2d");
+        g.drawImage(im, 0, 0, 256, 256);
+        // Esri's "Map data not yet available" tile is flat #cccccc outside the text.
+        var pts = [[6,6],[250,6],[6,250],[250,250],[128,3],[3,128],[252,128],[128,252]];
+        blank = true;
+        for(var i = 0; i < pts.length; i++){
+          var p = g.getImageData(pts[i][0], pts[i][1], 1, 1).data;
+          if(p[3] < 250 || Math.abs(p[0] - 204) > 5 || Math.abs(p[1] - 204) > 5 || Math.abs(p[2] - 204) > 5){ blank = false; break; }
+        }
+      }catch(err){ blank = false; }
+      map.probeCache[info.key] = blank;
+      if(blank && map.zoom === info.z && map.layer === info.layer){
+        var now = centerTileKey(map.layer, map.zoom, map.center.lat, map.center.lng);
+        if(now.key === info.key){
+          map.zoom = resolveZoom(map.zoom - 1);
+          renderMap();
+          notifyMapMsg(t("maxZoomNotice"));
+        }
+      }
+    };
+    im.onerror = function(){ delete map.probing[info.key]; };
+    im.src = TILE_LAYERS[map.layer].url(info.z, info.wx, info.ty);
+  }
+
+  function attachTileHandlers(img, key){
+    img.onerror = function(){
+      if(map.tiles[key] !== img) return;
+      delete map.tiles[key];
+      if(img.parentNode) img.parentNode.removeChild(img);
+      var n = map.retries[key] || 0;
+      if(n < 2){
+        map.retries[key] = n + 1;
+        if(map.retryTimer) clearTimeout(map.retryTimer);
+        map.retryTimer = setTimeout(function(){ map.retryTimer = null; if(map.ready) renderMap(); }, 1200 * (n + 1));
+      }
+    };
+    img.onload = function(){
+      if(img.naturalWidth) delete map.retries[key];
+    };
   }
 
   function updateVerifyFrame(){
@@ -2045,10 +2152,10 @@
     var z = map.zoom;
     var w = map.el.clientWidth, h = map.el.clientHeight;
     var cx = lngToX(map.center.lng, z), cy = latToY(map.center.lat, z);
-    var mx = lngToX(map.marker.lng, z), my = latToY(map.marker.lat, z);
+    var mx = viewOffsetX(map.marker.lng, z, cx), my = latToY(map.marker.lat, z) - cy;
     m.style.display = "block";
-    m.style.left = (w/2 + mx - cx) + "px";
-    m.style.top = (h/2 + my - cy) + "px";
+    m.style.left = (w/2 + mx) + "px";
+    m.style.top = (h/2 + my) + "px";
     $("markerLabel").textContent = map.marker.label || "";
   }
 
@@ -2071,27 +2178,32 @@
         var wx = ((tx % n) + n) % n;
         var key = map.layer + ":" + z + "/" + wx + "/" + ty;
         needed[key] = true;
-        if(!map.tiles[key]){
-          var img = document.createElement("img");
+        // Position every tile relative to the view centre (a few hundred px),
+        // never at absolute world pixels — those overflow past zoom ~17.
+        var left = (tx * 256 - cx) + "px", top = (ty * 256 - cy) + "px";
+        var img = map.tiles[key];
+        if(!img){
+          img = document.createElement("img");
           img.className = "tile"; img.draggable = false; img.alt = "";
           img.src = TILE_LAYERS[map.layer].url(z, wx, ty);
-          img.style.left = (tx * 256) + "px";
-          img.style.top = (ty * 256) + "px";
           map.tiles[key] = img;
+          attachTileHandlers(img, key);
           frag.appendChild(img);
         }
+        img.style.left = left; img.style.top = top;
         if(showLabels){
           var lkey = "L:" + key;
           needed[lkey] = true;
-          if(!map.tiles[lkey]){
-            var limg = document.createElement("img");
+          var limg = map.tiles[lkey];
+          if(!limg){
+            limg = document.createElement("img");
             limg.className = "tile labels"; limg.draggable = false; limg.alt = "";
             limg.src = labelTileUrl(z, wx, ty);
-            limg.style.left = (tx * 256) + "px";
-            limg.style.top = (ty * 256) + "px";
             map.tiles[lkey] = limg;
+            attachTileHandlers(limg, lkey);
             frag.appendChild(limg);
           }
+          limg.style.left = left; limg.style.top = top;
         }
       }
     }
@@ -2105,12 +2217,13 @@
       }
     });
 
-    world.style.transform = "translate(" + (w/2 - cx) + "px," + (h/2 - cy) + "px)";
+    world.style.transform = "translate(" + (w/2) + "px," + (h/2) + "px)";
     positionMarker();
     updateMeasure();
     renderPinMarkers();
     $("mapCredit").textContent = TILE_LAYERS[map.layer].credit + (showLabels ? " · labels © Esri" : "");
     updateCenterReadout();
+    checkNativeZoom();
   }
 
   /* ---------- overlay & measure ---------- */
@@ -2194,20 +2307,22 @@
       }
     }
     var z = map.zoom;
+    var mcx = lngToX(map.center.lng, z), mcy = latToY(map.center.lat, z);
     measure.dots.forEach(function(d, i){
       var p = measure.points[i];
       if(!p){ d.style.display = "none"; return; }
       d.style.display = "block";
-      d.style.left = lngToX(p.lng, z) + "px";
-      d.style.top = latToY(p.lat, z) + "px";
+      d.style.left = viewOffsetX(p.lng, z, mcx) + "px";
+      d.style.top = (latToY(p.lat, z) - mcy) + "px";
     });
     if(measure.points.length < 2){
       measure.lineEl.style.display = "none";
       measure.labelEl.style.display = "none";
       return;
     }
-    var ax = lngToX(measure.points[0].lng, z), ay = latToY(measure.points[0].lat, z);
-    var bx = lngToX(measure.points[1].lng, z), by = latToY(measure.points[1].lat, z);
+    var ax = viewOffsetX(measure.points[0].lng, z, mcx), ay = latToY(measure.points[0].lat, z) - mcy;
+    var bx = ax + (lngToX(measure.points[1].lng, z) - lngToX(measure.points[0].lng, z));
+    var by = latToY(measure.points[1].lat, z) - mcy;
     var dx = bx - ax, dy = by - ay;
     measure.lineEl.style.display = "block";
     measure.lineEl.style.left = ax + "px";
@@ -2229,14 +2344,14 @@
   }
 
   function setZoom(z){
-    map.zoom = Math.max(3, Math.min(19, z));
+    map.zoom = resolveZoom(z);
     renderMap();
   }
 
   function flyTo(lat, lng, zoom, label){
     if(lat < -85 || lat > 85) return;
     map.center = { lat:lat, lng:lng };
-    if(zoom) map.zoom = Math.max(3, Math.min(19, zoom));
+    if(zoom) map.zoom = resolveZoom(zoom);
     setMarker(lat, lng, label);
     renderMap();
     computeSun();
@@ -2292,7 +2407,7 @@
       var dy = Math.abs(latToY(minLat, z) - latToY(maxLat, z));
       if(dx <= w * 0.72 && dy <= h * 0.6) break;
     }
-    z = Math.max(3, Math.min(17, z));
+    z = resolveZoom(Math.max(3, Math.min(17, z)));
     map.center = { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2 };
     map.zoom = z;
     map.marker = null;
@@ -2321,7 +2436,7 @@
           var nx = Math.max(0, Math.min(size, drag.cx - (e.clientX - drag.x)));
           var ny = Math.max(0, Math.min(size, drag.cy - (e.clientY - drag.y)));
           map.center = { lat:yToLat(ny, map.zoom), lng:xToLng(nx, map.zoom) };
-          map.world.style.transform = "translate(" + (drag.w/2 - nx) + "px," + (drag.h/2 - ny) + "px)";
+          map.world.style.transform = "translate(" + (drag.w/2 + drag.cx - nx) + "px," + (drag.h/2 + drag.cy - ny) + "px)";
           positionMarker();
         }
       }
@@ -2354,7 +2469,7 @@
 
     $("zoomIn").addEventListener("click", function(){ setZoom(map.zoom + 1); });
     $("zoomOut").addEventListener("click", function(){ setZoom(map.zoom - 1); });
-    $("layerSel").addEventListener("change", function(){ map.layer = this.value; renderMap(); });
+    $("layerSel").addEventListener("change", function(){ map.layer = this.value; map.zoom = resolveZoom(map.zoom); renderMap(); });
     $("labelsChk").addEventListener("change", function(){ map.labels = this.checked; renderMap(); });
     $("btnSearch").addEventListener("click", doSearch);
     $("placeSearch").addEventListener("keydown", function(e){ if(e.key === "Enter") doSearch(); });
@@ -2605,11 +2720,12 @@
     }
     layer.innerHTML = "";
     var z = map.zoom;
+    var pcx = lngToX(map.center.lng, z), pcy = latToY(map.center.lat, z);
     state.pins.forEach(function(p){
       var w = document.createElement("div");
       w.className = "pin-wrap";
-      w.style.left = lngToX(p.lng, z) + "px";
-      w.style.top = latToY(p.lat, z) + "px";
+      w.style.left = viewOffsetX(p.lng, z, pcx) + "px";
+      w.style.top = (latToY(p.lat, z) - pcy) + "px";
       var d = document.createElement("span"); d.className = "dot"; w.appendChild(d);
       if(p.label){
         var l = document.createElement("span"); l.className = "lbl"; l.textContent = p.label; w.appendChild(l);
@@ -2621,8 +2737,8 @@
       w.className = "pin-wrap plot c" + (typeof p.c === "number" ? p.c : 0);
       w.dataset.mi = mi;
       w.title = p.label || "";
-      w.style.left = lngToX(p.lon, z) + "px";
-      w.style.top = latToY(p.lat, z) + "px";
+      w.style.left = viewOffsetX(p.lon, z, pcx) + "px";
+      w.style.top = (latToY(p.lat, z) - pcy) + "px";
       var d = document.createElement("span"); d.className = "dot"; w.appendChild(d);
       if(p.label){
         var l = document.createElement("span"); l.className = "lbl"; l.textContent = p.label; w.appendChild(l);
@@ -2669,7 +2785,7 @@
     pop.innerHTML = html;
     pop.style.display = "block";
     var z = map.zoom;
-    var dx = lngToX(p.lon, z) - lngToX(map.center.lng, z);
+    var dx = viewOffsetX(p.lon, z, lngToX(map.center.lng, z));
     var dy = latToY(p.lat, z) - latToY(map.center.lat, z);
     var pw = pop.offsetWidth || 236;
     var half = Math.min(pw / 2 + 4, w / 2);

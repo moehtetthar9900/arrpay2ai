@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT — Arrpay2 Ai: full project + conversation context
 
 > Written **2026-12-22** for whoever picks this project up next (human or AI). Read this first, then `HANDOFF.md` for the code map.
-> Snapshot: `index.html` = **310,886 bytes / 4,891 lines** (round 22), Cloudflare Pages deployment **e9ee6f27**, live at https://www.moehtetthar.cv.
+> Snapshot: `index.html` = **315,872 bytes / 5,007 lines** (round 23), Cloudflare Pages deployment **520584cc**, live at https://www.moehtetthar.cv.
 
 ---
 
@@ -37,7 +37,7 @@ Everything runs in the browser; the only external traffic is map tiles (Esri / O
 | Public repo | https://github.com/moehtetthar9900/arrpay2ai — `index.html`, `site/`, `backup/`, `README.md`, `HANDOFF.md`, `PROJECT_CONTEXT.md` |
 | Private backup repo | https://github.com/moehtetthar9900/arrpay2ai-backup — `snapshot/` (html + site dir + zip) + restore notes |
 | Local workspace | `/Users/software/WorkBuddy AI/spaces/2026_12_17_17-08-07/` — `geoscope.html` (working source), `site/` (deploy dir), `backup/` (dated html + zip) |
-| Latest deployment | `e9ee6f27` (2026-12-22, round 22), live `index.html` = 310,886 bytes, sha256 `c51ae2e9…`, byte-identical to local |
+| Latest deployment | `520584cc` (2026-12-22, round 23), live `index.html` = 315,872 bytes, sha256 `e2f726ff…`, byte-identical to local |
 
 > Source file is called `geoscope.html` in the workspace and `index.html` in the repo/site. They are always byte-identical copies of the same file. **Edit one, then copy to the other two.**
 
@@ -79,25 +79,25 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 
 | Lines | Section / key functions |
 |---|---|
-| 782–1083 | globals `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `var DICT = { en:{…}, my:{…} }` (349 keys each) |
-| 1085–1139 | i18n: `framesLabel(n)`, `t(key, vars)`, `applyLang()`, `setLang(lang)` — `LANG` always boots `"en"` |
-| 1141–1196 | dropzone, checklist, language switch, click-only tooltips (`.info` button with `data-tip` → `.tip` shown on click) |
-| 1197–1376 | **settings**: `LS_KEY="geoscope.ai.v1"`, `loadSettings()`, `healRelayBase(silent)`, `saveSettings()`, `syncProviderFields()`, `updateProviderHint()`, `testApiConnection()`, `fetchModels()` (R22: 3-try retry on 408/429/529/5xx/network) + listeners/presets; `loadSettings(); syncProviderFields();` run here at init |
-| 1377–1583 | `handleFile`, `processImage`, `downscaleImage`, `processVideo`, `sortFrames`, `seekTo`, `captureCanvas`, `extractFrames`, `addMoreFrames`, `fmtTime`, `renderFrames`, `updateSelCount` |
-| 1624–1743 | metadata + EXIF GPS (`renderMeta`, `readExif`, `parseExifBuffer`, `parseTiff`, `readDMS`) |
-| 1744–1955 | AI prompt + analysis + report rendering: `systemPrompt()`, `buildPromptText()`, `fallbackCopy`, `btnAnalyze` handler (streaming paint), next-step actions (`hideNextSteps`, `showNextSteps`, `selectSpread`, `#btnNs*` listeners), `escapeHtml`, `renderReport(text)` |
-| 1956–2115 | verify frame + map engine: `TILES` (Esri World Imagery `sat`, Esri Topo, OSM), label overlay, `worldSize/lngToX/latToY/xToLng/yToLat`, `updateVerifyFrame`, `resetMapForFile`, `initMap`, `setMarker`, `positionMarker`, `renderMap` |
-| 2116–2449 | overlay & measure: `applyOverlay`, `resetMeasure`, `addMeasurePointAt`, `haversineKm`, `bearingDeg`, `computeMeasure`, `updateMeasure`, `updateCenterReadout`, `setZoom`, `flyTo`, `parseCoordText`, `fitBounds`, `bindMapEvents`, `doSearch` (Nominatim), `scheduleElevation`, `fetchElevation` (Open-Meteo) |
-| 2450–2527 | sun & shadow: `sunPosition(date, lat, lng)`, `compassDir`, `setSunDefaults`, `parseSunDate`, `computeSun` |
-| 2528–2687 | candidates: `extractCandidates(text)` (parses `CANDIDATES_JSON: [...]`), `renderCandidates(list)` (chips), `renderPins`, `renderPinMarkers`, `hideMarkPop`, `showPlotFrame`, `showMarkPop` |
-| 2688–2805 | map snapshot: `loadTile`, `drawSnapshotOverlays`, `snapshotMap(W,H,cb)` (canvas composed from tiles + pins + labels for reports) |
-| 2806–3101 | reports: `checkedItems`, `buildReportHtml`, `buildReportText`, `printReport`, `copyReportText`, `downloadReportHtml` |
-| 3102–3598 | per-frame & Q&A: `eachSystem`, `parseJsonLoose`, `sanitizeCandidates`, `analyzeOneFrame`, `clusterRadiusKm`, `recomputeConsensus`, `renderConsensus`, `frameOrdinal`, `plotPerFrameOnMap`, `renderFrameTable`, `updateSynthRow`, `updateQaVisibility`, `buildQaContext`, `qaSystem`, `stripCandidates`, `renderQaThread`, `sendQa`, `runPerFrame`, `btnAnalyzeEach`, `btnSynth` (streaming + next steps) |
-| 3599–3873 | **AI transport**: `normBase`, `isAnthropicProvider`, `anthropicEndpoint`, `anthropicModel`, `anthropicBody` (adds `stream:true`), `anthropicToOpenAi`, `apiAuthHeaders`, `proxyUsable`, `proxyFetch`, `aiPost` (SSE `readStream`, `buildPayload`, `streamFallback`, `opts.stream`/`opts.onDelta`), `chatComplete` |
-| 3874–4075 | history (`HIST_KEY`, `loadHistory`, `persistHistory`, `saveHistoryEntry`, `deleteHistory`, `restoreHistory`, `renderHistory`, `exportHistory`, `importHistoryText`) |
-| 4076–4313 | multi-model compare (`parseCompareModels`, `compareSpreadText`, `compareClusters`, `renderCompareConsensus`, `useCompareConsensus`, `renderCompare`, `useCompareResult`, `runCompareModel`) |
-| 4314–4634 | batch mode (`addBatchFiles`, `renderBatch`, `batchOpen`, `loadFileForBatch`, `batchProcessOne`, `runBatch`, `csvCell`, `makeThumb`, `batchDoneRows`, `buildBatchReportHtml`, `printBatchReport`) |
-| 4635–4818 | crop tool (`cropSourceFrame`, `clampRect`, `drawCropPreview`, `drawCropBox`, `updateCropStage`, `cropToCanvas`) |
+| 793–1084 | globals `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `var DICT = { en:{…}, my:{…} }` (350 keys each) |
+| 1085–1146 | i18n: `framesLabel(n)`, `t(key, vars)`, `applyLang()`, `setLang(lang)` — `LANG` always boots `"en"` |
+| 1147–1197 | dropzone, checklist, language switch, click-only tooltips (`.info` button with `data-tip` → `.tip` shown on click) |
+| 1198–1377 | **settings**: `LS_KEY="geoscope.ai.v1"`, `loadSettings()`, `healRelayBase(silent)`, `saveSettings()`, `syncProviderFields()`, `updateProviderHint()`, `testApiConnection()`, `fetchModels()` (R22: 3-try retry on 408/429/529/5xx/network) + listeners/presets; `loadSettings(); syncProviderFields();` run here at init |
+| 1378–1641 | `handleFile`, `processImage`, `downscaleImage`, `processVideo`, `sortFrames`, `seekTo`, `captureCanvas`, `extractFrames`, `addMoreFrames`, `fmtTime`, `renderFrames`, `updateSelCount` |
+| 1642–1752 | metadata + EXIF GPS (`renderMeta`, `readExif`, `parseExifBuffer`, `parseTiff`, `readDMS`) |
+| 1753–1956 | AI prompt + analysis + report rendering: `systemPrompt()`, `buildPromptText()`, `fallbackCopy`, `btnAnalyze` handler (streaming paint), next-step actions (`hideNextSteps`, `showNextSteps`, `selectSpread`, `#btnNs*` listeners), `escapeHtml`, `renderReport(text)` |
+| 1957–2229 | **verify frame + map engine**: `var map` (+ `probeCache`/`probing`/`retries`), `MIN_ZOOM`/`MAX_ZOOM`, `PROBE_FROM`, `TILE_LAYERS` (Esri World Imagery `sat`, Esri Topo, OSM), `labelTileUrl`, `worldSize/lngToX/latToY/xToLng/yToLat`, R23 helpers `viewOffsetX`, `clampZoom`, `centerTileKey`, `resolveZoom`, `notifyMapMsg`, `checkNativeZoom`, `attachTileHandlers`, `updateVerifyFrame`, `resetMapForFile`, `initMap`, `setMarker`, `positionMarker`, `renderMap` |
+| 2230–2565 | overlay & measure: `applyOverlay`, `resetMeasure`, `addMeasurePointAt`, `haversineKm`, `bearingDeg`, `computeMeasure`, `updateMeasure`, `updateCenterReadout`, `setZoom`, `flyTo`, `parseCoordText`, `fitBounds`, `bindMapEvents`, `doSearch` (Nominatim), `scheduleElevation`, `fetchElevation` (Open-Meteo) |
+| 2566–2643 | sun & shadow: `sunPosition(date, lat, lng)`, `compassDir`, `setSunDefaults`, `parseSunDate`, `computeSun` |
+| 2644–2804 | candidates: `extractCandidates(text)` (parses `CANDIDATES_JSON: [...]`), `renderCandidates(list)` (chips), `renderPins`, `renderPinMarkers`, `hideMarkPop`, `showPlotFrame`, `showMarkPop` |
+| 2805–2921 | map snapshot: `loadTile`, `drawSnapshotOverlays`, `snapshotMap(W,H,cb)` (canvas composed from tiles + pins + labels for reports) |
+| 2922–3217 | reports: `checkedItems`, `buildReportHtml`, `buildReportText`, `printReport`, `copyReportText`, `downloadReportHtml` |
+| 3218–3714 | per-frame & Q&A: `eachSystem`, `parseJsonLoose`, `sanitizeCandidates`, `analyzeOneFrame`, `clusterRadiusKm`, `recomputeConsensus`, `renderConsensus`, `frameOrdinal`, `plotPerFrameOnMap`, `renderFrameTable`, `updateSynthRow`, `updateQaVisibility`, `buildQaContext`, `qaSystem`, `stripCandidates`, `renderQaThread`, `sendQa`, `runPerFrame`, `btnAnalyzeEach`, `btnSynth` (streaming + next steps) |
+| 3715–3989 | **AI transport**: `normBase`, `isAnthropicProvider`, `anthropicEndpoint`, `anthropicModel`, `anthropicBody` (adds `stream:true`), `anthropicToOpenAi`, `apiAuthHeaders`, `proxyUsable`, `proxyFetch`, `aiPost` (SSE `readStream`, `buildPayload`, `streamFallback`, `opts.stream`/`opts.onDelta`), `chatComplete` |
+| 3990–4191 | history (`HIST_KEY`, `loadHistory`, `persistHistory`, `saveHistoryEntry`, `deleteHistory`, `restoreHistory`, `renderHistory`, `exportHistory`, `importHistoryText`) |
+| 4192–4429 | multi-model compare (`parseCompareModels`, `compareSpreadText`, `compareClusters`, `renderCompareConsensus`, `useCompareConsensus`, `renderCompare`, `useCompareResult`, `runCompareModel`) |
+| 4430–4750 | batch mode (`addBatchFiles`, `renderBatch`, `batchOpen`, `loadFileForBatch`, `batchProcessOne`, `runBatch`, `csvCell`, `makeThumb`, `batchDoneRows`, `buildBatchReportHtml`, `printBatchReport`) |
+| 4751–4934 | crop tool (`cropSourceFrame`, `clampRect`, `drawCropPreview`, `drawCropBox`, `updateCropStage`, `cropToCanvas`) |
 | 4819–4891 | export + init (listeners, `loadSettings()`, `applyLang()`, `initMap()`, SW registration) |
 
 **State:** one module-level `state` object created in `handleFile()` — `{ file, kind, frames[], meta{}, analysis, duration, width, height, gps, exifDate, activeFrame, candidates[], pins[], perFrame[], consensus[], eachRunning, eachAbort, video, extracting, qa[], qaBusy, compare[], plotMarks[], plotSource }`. `map` object holds center/zoom/markers/tiles. `LANG` holds current language.
@@ -147,7 +147,7 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 
 ## PART F — i18n rules
 
-- `DICT.en` and `DICT.my` — **349 keys each**, must stay in parity (same keys, same `{placeholders}`).
+- `DICT.en` and `DICT.my` — **350 keys each**, must stay in parity (same keys, same `{placeholders}`).
 - UI text via `data-i18n`, `data-i18n-ph`, `data-tip` attributes or `t("key", {a:…})`. `applyLang()` rewrites the DOM and calls `updateProviderHint()` at the end.
 - `LANG` always starts `"en"`. Toggle: `.lang-switch button[data-lang="my"|"en"]`.
 - **Never declare a local variable named `t`** — it shadows `t()`. (Round 17 bug: `var t = times[idx]` in `extractFrames` and `var t = dur * …` in the `btnMoreFrames` handler silently broke frame extraction — only 1 frame came out.)
@@ -185,6 +185,12 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 - **Tests committed:** `tests/check_static.py` (JS syntax, i18n key/placeholder parity, `data-i18n` keys exist, no `t` shadowing) and `tests/run_browser_tests.py` (9 headless-Chrome scenarios, 54 checks: 5 streaming cases, fetchModels retry, no-coords flow incl. per-frame + synth, Burmese labels, heal regression). Also renamed the last two harmless `t` locals (`renderFrames`, `parseJsonLoose`) so the checker stays strict. i18n now 349 keys each.
 - Results: static PASS; browser 54/54 PASS; deployed **e9ee6f27**; live `www.moehtetthar.cv` = 310,886 bytes, sha256 `c51ae2e9…`, byte-identical to local. Not verified live: streaming against the real relay (no key in this session — the fallback path is covered by mocks) and the video `#btnNsMore` click path (mock suite only covers the image path where the button is hidden).
 
+**Round 23 — 2026-12-22 — screen recording `Screen Recording 2026-12-22 at 1.24.55 PM.mov`** (70 s, 2880×1638: user loads `khin1.mp4`, analyses, zooms the verification map in — the map turns blank dark navy for the rest of the video, the pins pile up in one clump, the cursor readout wanders to `-81.01516, 143.30767` and the centre ends at `-85.05113, 180.00000`).
+- **Diagnosis:** extracted frames every 2 s and measured the map panel; blank periods started whenever the view was at zoom ≈18–19 and cleared again after zooming out. Reproduced in headless Chrome: at z19 the tiles load (`naturalWidth 256`) but `style.left` = `1.03e8px`, and every tile's `getBoundingClientRect().left` comes back identical (617 = map's left edge) — **Blink clamps layout coordinates at ~33.5M px**, so all tiles stack at the map's corner while `#mapWorld` is translated by `-103M px`, pushing them out of view. Pins/measure nodes had the same absolute-coordinate problem (the clump seen at 44 s). Secondary finding: Esri World Imagery has no tiles above a location's native zoom (Mandalay stops at z18; topo at z16) and returns a gray “Map data not yet available” tile (2521 B, flat #cccccc) for z19/z20.
+- **Fix (map engine):** (1) `#mapWorld` is always `translate(w/2, h/2)`; tiles, `#pinLayer`, measure dots/line/label are positioned at `worldPx − centrePx` (`viewOffsetX()` wraps lng at the antimeridian), so every offset stays within a few hundred px at any zoom; drag transform `translate(w/2 + drag.cx − nx, h/2 + drag.cy − ny)`, `renderMap()` re-centres on pointerup. (2) **Native-zoom probe**: `checkNativeZoom()` loads the centre tile with `crossOrigin`, pixel-tests 8 points against #cccccc, caches blank/real in `map.probeCache`, and steps zoom back (`resolveZoom`, `PROBE_FROM = {sat:17, topo:15, osm:99}`) with the new `maxZoomNotice` message. (3) Tile `onerror` → evict from `map.tiles` + retry twice (`attachTileHandlers`). (4) `showMarkPop`/`positionMarker` wrap-aware too.
+- **Test:** new scenario `map_high_zoom_layout` (13 checks: view-relative tile offsets < 4000 px, tiles spread across ≥3 columns, ≥4 in view at z19, pin at centre, drag changes centre + re-centres, probe leaves tiles bounded). It fails 8/13 on the R22 build (offsets `102,938,000`, spread `0`) and passes on R23. Static PASS; 10 scenarios / 67 checks PASS. i18n 350 keys each.
+- **Shipped:** deployed `520584cc`; `www.moehtetthar.cv`, `arrpay2ai.pages.dev`, `520584cc.arrpay2ai.pages.dev` all 315,872 bytes sha256 `e2f726ff…` = local. Pushed public + private repos; R22 build kept as `backup/arrpay2ai-2026-12-22-r22.html` / `snapshot/arrpay2ai-2026-12-22-r22.html`.
+
 ---
 
 ## PART H — How to edit, test, deploy
@@ -192,7 +198,7 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 ### Edit loop
 1. Edit `geoscope.html` in the workspace (or `index.html` in the repo). Keep it a single file; no build step.
 2. Static checks: `python3 tests/check_static.py` — JS syntax (`node --check`), i18n key + `{placeholder}` parity, `data-i18n` keys exist, no local `var t =` shadowing.
-3. Browser tests: `python3 tests/run_browser_tests.py` — 9 scenarios / 54 checks in headless Chrome with mocked fetch (streaming, retry, next steps, Burmese, heal regression). Add a scenario to `tests/run_browser_tests.py` when adding a feature.
+3. Browser tests: `python3 tests/run_browser_tests.py` — 10 scenarios / 67 checks in headless Chrome with mocked fetch (streaming, retry, next steps, Burmese, heal regression, high-zoom map layout). Add a scenario to `tests/run_browser_tests.py` when adding a feature.
 5. Copy: `cp geoscope.html site/index.html`.
 6. Deploy (see below), then verify live (`curl` the page, `cmp` with local, grep for new markers, test `/api/proxy` with `Origin: https://www.moehtetthar.cv`).
 
@@ -228,14 +234,16 @@ Use the Cloudflare API token and account id the user provides (ask them — they
 - Model output `CANDIDATES_JSON: []` is valid — don't treat "no coordinates" as a failure.
 - The relay has no CORS headers; never call it directly from a browser and expect it to work.
 - `api.aiplus.cyou/claude-gw` backup path is unknown (404) — don't hardcode it as working.
-- Keep `index.html`, `site/index.html`, and `backup/arrpay2ai-YYYY-MM-DD.html` in sync (sha256 `c1838751…` = 2026-12-19 snapshot; `b1aa5aaa…` = 2026-12-22 R20/R21 snapshot; `c51ae2e9…` = 2026-12-22 R22 snapshot, current — recompute after edits).
+- Keep `index.html`, `site/index.html`, and `backup/arrpay2ai-YYYY-MM-DD.html` in sync (sha256 `c1838751…` = 2026-12-19 snapshot; `b1aa5aaa…` = 2026-12-22 R20/R21 snapshot; `c51ae2e9…` = 2026-12-22 R22 snapshot (`backup/arrpay2ai-2026-12-22-r22.html`); `e2f726ff…` = 2026-12-22 R23 snapshot, current — recompute after edits).
 - Streaming: `readStream` parses SSE by line and must cope with chunk boundaries mid-line (it buffers `buf` and only consumes complete lines, flushing a trailing `data:` line at the end). Never retry after partial text. `streamFallback` is only set while nothing has been received.
+- Map: never write absolute world pixels into DOM `style.left/top` — browsers clamp layout coordinates at ~33.5M px and the map goes blank past zoom ~17 (see Round 23). Keep everything view-relative via `viewOffsetX()` / `− centre`. Esri's gray placeholder tile appears above each area's native zoom; the probe (`checkNativeZoom`) handles it — don't remove it or z19 in Mandalay shows “Map data not yet available”.
 
 ---
 
 ## PART J — Backlog / ideas for the next session
 
 Done in round 22: SSE streaming for long analyses, `fetchModels()` retry, "no coordinates" one-click next steps, harness tests committed under `tests/`.
+Done in round 23: high-zoom blank map fixed (view-relative map coordinates), native-zoom probe with auto step-back + notice, tile retry, `map_high_zoom_layout` test.
 
 Still open:
 - Live-verify streaming against the real xpiki relay (no key available in this session): open DevTools → Network → the `/api/proxy` or `/chat/completions` response should be `text/event-stream` and the report should fill in progressively. If the relay buffers or rejects `stream:true`, the fallback already covers it (no error, just a non-streamed answer).
@@ -243,6 +251,7 @@ Still open:
 - Let the user manage the proxy host allowlist at runtime (KV/config) instead of editing `_worker.js`.
 - Optional Thai / Chinese UI dictionaries (DICT structure is ready).
 - Replace Esri tiles if licensing requires it.
+- Map polish: pinch-zoom on touch (only wheel + buttons today), animated `flyTo`, optional 2× overzoom of z18 tiles when the user wants more than the native zoom.
 - Streaming for follow-up Q&A / per-frame / compare (they still use plain JSON requests; `aiPost` already supports it, only the call sites need `opts.stream` + UI handling).
 
 ---

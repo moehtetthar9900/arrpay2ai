@@ -15,6 +15,8 @@ Covers (round 22):
   no_coords_next_steps   CANDIDATES_JSON: [] -> next-step buttons, retry, per-frame, synth
   burmese_next_steps     Burmese UI strings for the next-step row
   heal_relay_regression  healRelayBase on load + Test connection via proxy
+  map_high_zoom_layout   round 23: tiles/pins stay view-relative at zoom 19 (no
+                         layout-coordinate clamp -> blank map), drag + zoom ok
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -403,6 +405,80 @@ window.__mock = function(url, opts){
 })();
 """)
 
+
+SCENARIOS["map_high_zoom_layout"] = (SEED_RELAY, r"""
+function __tiles(){
+  return Array.prototype.slice.call(document.querySelectorAll("#mapWorld img.tile"));
+}
+function __stats(){
+  var mv = document.getElementById("mapView").getBoundingClientRect();
+  var ts = __tiles(), maxAbs = 0, lefts = {}, minL = 1e9, maxL = -1e9, inView = 0;
+  ts.forEach(function(t){
+    var l = parseFloat(t.style.left), tp = parseFloat(t.style.top);
+    if(!isFinite(l) || !isFinite(tp)){ maxAbs = Infinity; return; }
+    maxAbs = Math.max(maxAbs, Math.abs(l), Math.abs(tp));
+    var r = t.getBoundingClientRect();
+    lefts[Math.round(r.left)] = 1;
+    minL = Math.min(minL, r.left); maxL = Math.max(maxL, r.left);
+    if(r.right > mv.left && r.left < mv.right && r.bottom > mv.top && r.top < mv.bottom) inView++;
+  });
+  return { n: ts.length, maxAbs: maxAbs, distinctLeft: Object.keys(lefts).length, spread: maxL - minL, inView: inView, mv: mv };
+}
+(async function(){
+  try{
+    window.prompt = function(){ return "PinTest"; };
+    await window.__uploadImage();
+    await window.__wait(function(){ return document.getElementById("verifyPanel").classList.contains("on") && __tiles().length > 0; }, 10000);
+    var mv = document.getElementById("mapView");
+    var z0 = __stats();
+    window.__check("initial tiles rendered", z0.n > 0 && z0.inView > 0, z0.n + " tiles, " + z0.inView + " in view");
+    window.__check("initial tiles bounded", z0.maxAbs < 4000, z0.maxAbs);
+    window.__check("world centred via transform", /^translate\(\s*324/.test(document.getElementById("mapWorld").style.transform) || document.getElementById("mapWorld").style.transform.indexOf((mv.clientWidth/2) + "px") >= 0, document.getElementById("mapWorld").style.transform);
+
+    for(var i = 0; i < 13; i++) document.getElementById("zoomIn").click();
+    var z1 = __stats();
+    window.__check("zoom 19 keeps tile count", z1.n > 0, z1.n);
+    window.__check("zoom 19 tile offsets are view-relative", z1.maxAbs < 4000, z1.maxAbs);
+    window.__check("zoom 19 tiles spread across the view", z1.distinctLeft >= 3 && z1.spread > 256, z1.distinctLeft + " cols / spread " + Math.round(z1.spread));
+    window.__check("zoom 19 tiles visible in map rect", z1.inView >= 4, z1.inView);
+
+    // pin at centre must sit near the view centre, not at a clamped coordinate
+    document.getElementById("btnPin").click();
+    var pw = document.querySelector("#pinLayer .pin-wrap");
+    var pinOk = false, pinLeft = 0;
+    if(pw){
+      var pr = pw.getBoundingClientRect(), mr = mv.getBoundingClientRect();
+      pinLeft = parseFloat(pw.style.left);
+      pinOk = Math.abs((pr.left) - (mr.left + mr.width/2)) < 4 && Math.abs(pinLeft) < 4000;
+    }
+    window.__check("pin positioned view-relative at centre", pinOk, "left=" + pinLeft);
+
+    // drag 120px right -> map pans, then re-centres on pointerup
+    var mr = mv.getBoundingClientRect();
+    var cx0 = mr.left + mr.width/2, cy0 = mr.top + mr.height/2;
+    var before = document.getElementById("centerCoord").textContent;
+    function pe(type, x, y){
+      mv.dispatchEvent(new PointerEvent(type, { bubbles:true, cancelable:true, clientX:x, clientY:y, pointerId:1, isPrimary:true }));
+    }
+    pe("pointerdown", cx0, cy0);
+    pe("pointermove", cx0 + 60, cy0 + 10);
+    pe("pointermove", cx0 + 120, cy0 + 20);
+    var dragTr = document.getElementById("mapWorld").style.transform;
+    window.__check("drag moves world by pointer delta", dragTr.indexOf("px") > 0 && dragTr !== ("translate(" + (mv.clientWidth/2) + "px, " + (mv.clientHeight/2) + "px)") && dragTr !== ("translate(" + (mv.clientWidth/2) + "px," + (mv.clientHeight/2) + "px)"), dragTr);
+    pe("pointerup", cx0 + 120, cy0 + 20);
+    var after = document.getElementById("centerCoord").textContent;
+    window.__check("drag changes centre coordinates", before !== after, before + " -> " + after);
+    var z2 = __stats();
+    window.__check("after drag tiles still bounded", z2.maxAbs < 4000 && z2.inView >= 4, z2.maxAbs + " / " + z2.inView);
+    window.__check("after drag world re-centred", Math.abs(parseFloat(document.getElementById("mapWorld").style.transform.replace(/[^0-9.\-]/g, " ").trim().split(/\s+/)[0]) - mv.clientWidth/2) < 1, document.getElementById("mapWorld").style.transform);
+
+    await new Promise(function(r){ setTimeout(r, 2500); });
+    var z3 = __stats();
+    window.__check("after native-zoom probe tiles still bounded", z3.maxAbs < 4000 && z3.inView >= 4, z3.maxAbs + " / " + z3.inView);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):

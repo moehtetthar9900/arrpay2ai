@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-22 (round 22) · deployment `e9ee6f27` · `index.html` = 310,886 bytes · 4,891 lines · 349 i18n keys per language
+**Latest snapshot:** 2026-12-22 (round 23) · deployment `520584cc` · `index.html` = 315,872 bytes · 5,007 lines · 350 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -30,7 +30,7 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 | Compare | Multi-model comparison with consensus and "use this result" |
 | Follow-up Q&A | Ask the model about the frames, answers with optional coordinates |
 | History | Analyses saved in `localStorage`, restore / delete / export / import |
-| Map | Esri World Imagery / Topo / OSM tiles, place search (Nominatim), elevation (Open-Meteo), fit bounds, zoom, labels overlay, satellite snapshot to canvas |
+| Map | Esri World Imagery / Topo / OSM tiles, place search (Nominatim), elevation (Open-Meteo), fit bounds, zoom, labels overlay, satellite snapshot to canvas · **stays sharp at any zoom** (view-relative tile layout; auto-caps zoom where Esri has no sharper imagery and says so; failed tiles retry) |
 | Tools | Distance & bearing measure (haversine), coordinate parser (lat/lon, Google Maps links, DMS), sun elevation / azimuth / shadow direction & ratio, crop tool, frame overlay opacity |
 | Reports | Printable report (PDF via print), HTML report download, plain-text copy, JSON/CSV export, batch mode with combined batch report |
 | UX | English default + EN/မြန်မာ toggle, click-only "i" tooltips, glassmorphism lavender/periwinkle/peach design, PWA (installable, offline shell), custom 404, OG/Twitter meta |
@@ -39,7 +39,7 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~311 KB, ~4,900 lines).
+index.html                     ← THE APP. Single self-contained file (~316 KB, ~5,000 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
   _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + static asset fallback
@@ -47,14 +47,15 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (310,886 bytes)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (315,872 bytes, round 23)
+  arrpay2ai-2026-12-22-r22.html ← round 22 backup (310,886 bytes)
   arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
   arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir
 PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 tests/
   check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing
-  run_browser_tests.py         ← 9 headless-Chrome scenarios (54 checks): streaming, retries, next steps, Burmese, heal regression
+  run_browser_tests.py         ← 10 headless-Chrome scenarios (67 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout
 ```
 
 ## Run locally
@@ -115,6 +116,7 @@ Shortcuts:
 - **Warning** — a relay key aimed at `api.anthropic.com` shows an amber warning under the fields explaining what to do.
 - **Streaming** — the main analysis and the synthesis stream the answer live (status line shows `receiving… N chars`). If the relay ignores `stream:true` and answers plain JSON, or rejects it with 400/422, the app transparently retries without streaming — nothing to configure.
 - **No coordinates?** — if the model answers `CANDIDATES_JSON: []`, use the row under the report: **Ask again**, **Analyze frame by frame**, or **Add more frames & re-analyze** (video only).
+- **Zooming the map** — the verification map renders at every zoom level; where the tile provider has no sharper imagery for that spot the app stops one level earlier and shows a short notice instead of gray placeholder tiles.
 
 ## Credits
 
