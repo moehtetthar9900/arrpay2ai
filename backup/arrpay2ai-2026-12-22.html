@@ -272,6 +272,53 @@
   .dt-tag{font-size:10px;font-family:var(--mono);background:rgba(123,108,246,.1);color:#4b40b8;border-radius:6px;padding:1px 6px;margin-right:6px}
   .dt-quote{font-family:var(--mono);font-size:12px;background:#f6f4ff;border-radius:6px;padding:1px 6px}
 
+  /* round 27: clues box, imagery over time, terrain horizon, location verdict */
+  #clueBox{margin:12px 0 2px;padding:10px 12px;border:1px solid rgba(110,100,190,.16);border-radius:14px;background:rgba(255,255,255,.62)}
+  #clueBox .clue-lbl{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  #clueBox textarea{width:100%;min-height:52px;resize:vertical;border:1px solid rgba(110,100,190,.22);border-radius:10px;background:#fff;padding:8px 10px;font:inherit;font-size:12.5px;line-height:1.55;color:var(--ink)}
+  #cluesHint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+  #timeWrap,#terrainWrap,#verdictWrap{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
+  #timeWrap.on,#terrainWrap.on,#verdictWrap.on{display:block}
+  .it-img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(110,100,190,.18);background:#14112b}
+  .it-shots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+  .it-shot{font-family:var(--mono);font-size:10.5px;background:rgba(123,108,246,.1);color:#4b40b8;border-radius:8px;padding:2px 8px}
+  .tn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .tn-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .tn-row input{width:72px;border:1px solid rgba(110,100,190,.22);border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+  .tn-stats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+  .tn-stat{font-size:11px;background:rgba(123,108,246,.09);color:#4b40b8;border-radius:8px;padding:3px 9px}
+  .tn-stat b{font-family:var(--mono);font-weight:700}
+  .fc-evi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+  .fc-evi figure{margin:0;min-width:0}
+  .fc-evi img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid rgba(110,100,190,.16);background:#14112b}
+  .fc-evi figcaption{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45;word-break:break-word}
+  @media(max-width:720px){.fc-evi{grid-template-columns:1fr}}
+  .vd-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .vd-head b{font-family:var(--serif);font-size:17px;color:var(--ink)}
+  .vd-coord{font-family:var(--mono);font-size:11.5px;color:#4b40b8;background:rgba(123,108,246,.1);border-radius:8px;padding:2px 8px}
+  .vd-chip{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 9px;font-family:var(--mono)}
+  .vd-chip.high{background:#e3f7ec;color:#1c7a4c}
+  .vd-chip.medium{background:#fff4dc;color:#9a6a12}
+  .vd-chip.low{background:#fde9ec;color:#b83a52}
+  .vd-chip.prec{background:rgba(123,108,246,.12);color:#4b40b8}
+  .vd-snap{display:block;width:100%;max-width:640px;height:auto;border-radius:12px;border:1px solid rgba(110,100,190,.18);background:#14112b;margin:6px 0 8px}
+  .vd-sum{font-size:13px;line-height:1.6;margin:2px 0 6px}
+  .vd-sec{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+  .vd-list{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.6}
+  .vd-list li{padding:2px 0 2px 16px;position:relative}
+  .vd-list li::before{content:"•";position:absolute;left:2px;color:#7b6cf6;font-weight:700}
+  .vd-list.lim li::before{content:"!";color:#b4650f}
+  .vd-list.next li::before{content:"→";color:#4b40b8}
+  .vd-checks{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55}
+  .vd-checks li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid rgba(110,100,190,.09)}
+  .vd-checks li:last-child{border-bottom:none}
+  .vd-st{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-top:2px;text-transform:uppercase}
+  .vd-st.pass{background:#e3f7ec;color:#1c7a4c}
+  .vd-st.partial{background:#fff4dc;color:#9a6a12}
+  .vd-st.fail{background:#fde9ec;color:#b83a52}
+  .vd-checks .vd-cn{font-weight:700;color:var(--ink);margin-right:4px}
+  .vd-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+
   /* history + model comparison */
   #comparePanel,#historyPanel{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
   #comparePanel.on,#historyPanel.on{display:block}
@@ -432,6 +479,11 @@
   #mapWorld{position:absolute;left:0;top:0;will-change:transform}
   #mapWorld img.tile{position:absolute;width:256px;height:256px;user-select:none;pointer-events:none;display:block}
   #mapWorld img.tile.labels{opacity:.85}
+  #mapWorld .map-layer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+  #mapPrev{pointer-events:none}
+  .map-load{left:10px;top:10px;display:none;align-items:center;gap:6px;font-size:10.5px;color:#fff;background:rgba(26,22,60,.66);padding:3px 9px;border-radius:8px;pointer-events:none;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .map-load.on{display:inline-flex}
+  .map-load .spinner{width:11px;height:11px;border-width:1.6px;border-color:rgba(255,255,255,.35);border-top-color:#fff;margin-right:0}
   #mapMarker{position:absolute;left:0;top:0;width:0;height:0;display:none;pointer-events:none;z-index:6}
   #mapMarker .pin{position:absolute;left:-8px;top:-30px;width:16px;height:16px;background:linear-gradient(135deg,#ffb75e,#ff8f6b);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(0,0,0,.45)}
   #mapMarker .mlabel{position:absolute;left:14px;top:-32px;background:rgba(26,22,60,.86);color:#fff;font-size:11px;padding:3px 8px;border-radius:8px;white-space:nowrap;border:1px solid rgba(255,255,255,.14)}
@@ -651,6 +703,7 @@
       <button class="btn small" id="btnAnalyzeEach" type="button" data-i18n="analyzeEach">Analyze frame by frame</button>
       <button class="btn small" id="btnFieldCheck" type="button" data-i18n="btnFieldCheck" data-tip="tipField">Field check</button>
       <button class="btn small" id="btnDetailPass" type="button" data-i18n="btnDetailPass" data-tip="tipDetail">Read details</button>
+      <button class="btn small primary" id="btnVerdict" type="button" data-i18n="btnVerdict" data-tip="tipVerdict">Location verdict</button>
       <button class="btn small" id="btnCompare" type="button" data-i18n="btnCompare">Compare models</button>
       <button class="btn small" id="btnHistory" type="button">History (0)</button>
       <button class="btn small" id="btnExport" type="button" data-i18n="exportJson">Export report</button>
@@ -683,6 +736,13 @@
       </div>
     </details>
 
+    <div id="clueBox">
+      <label class="clue-lbl" for="clues"><span data-i18n="cluesLabel">Caption, speech &amp; background clues</span>
+        <button class="info" type="button" data-tip="tipClues" aria-label="Info">i<span class="tip"></span></button>
+      </label>
+      <textarea id="clues" rows="2" data-i18n-ph="cluesPh" placeholder="Paste the post caption, what is said or heard (language, accents, engines, animals), text on screen, HUD..."></textarea>
+      <div id="cluesHint" data-i18n="cluesHint">Sent with every AI request, Field check and Verdict as leads to verify — not as facts.</div>
+    </div>
     <div id="aiStatus"></div>
     <div id="aiOut"></div>
     <div id="nextSteps">
@@ -728,6 +788,16 @@
       </div>
       <div class="fc-status" id="detailStatus"></div>
       <div id="detailOut"></div>
+    </div>
+    <div id="verdictWrap">
+      <div class="qa-head">
+        <span class="qa-title" data-i18n="vdTitle">Location verdict — verified assessment</span>
+        <button class="info" type="button" data-tip="tipVerdict" aria-label="Info">i<span class="tip"></span></button>
+        <div class="spacer"></div>
+        <button class="btn small" id="btnVerdictClear" type="button" data-i18n="fcClear">Clear</button>
+      </div>
+      <div class="fc-status" id="verdictStatus"></div>
+      <div id="verdictOut"></div>
     </div>
     <div id="comparePanel">
       <div class="cmp-head">
@@ -792,6 +862,7 @@
             <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
             <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
           </div>
+          <div class="map-ui map-load" id="mapLoad" aria-live="polite"></div>
           <div class="map-ui map-credit" id="mapCredit"></div>
           <div class="map-ui map-zoomlvl" id="mapZoomLvl"></div>
           <div class="map-ui map-coord" id="mapCoord">—</div>
@@ -805,6 +876,8 @@
           <button class="btn small" id="btnCopyCoord" type="button" data-i18n="copyCoord">Copy coords</button>
           <button class="btn small" id="btnGmaps" type="button" data-i18n="openGmaps">Google Maps</button>
           <button class="btn small" id="btnOsm" type="button" data-i18n="openOsm">OpenStreetMap</button>
+          <button class="btn small" id="btnImageryTime" type="button" data-i18n="btnImageryTime" data-tip="tipImageryTime">Imagery over time</button>
+          <button class="btn small" id="btnTerrain" type="button" data-i18n="btnTerrain" data-tip="tipTerrain">Terrain horizon</button>
           <span id="measureOut"></span>
           <span id="mapMsg"></span>
         </div>
@@ -852,6 +925,33 @@
         </div>
       </div>
     </div>
+
+    <div id="timeWrap">
+      <div class="qa-head">
+        <span class="qa-title" data-i18n="itTitle">Imagery over time — Esri Wayback</span>
+        <button class="info" type="button" data-tip="tipImageryTime" aria-label="Info">i<span class="tip"></span></button>
+        <div class="spacer"></div>
+        <button class="btn small" id="btnTimeClear" type="button" data-i18n="fcClear">Clear</button>
+      </div>
+      <div class="fc-status" id="timeStatus"></div>
+      <div id="timeOut"></div>
+    </div>
+    <div id="terrainWrap">
+      <div class="qa-head">
+        <span class="qa-title" data-i18n="tnTitle">Terrain horizon — Copernicus DEM</span>
+        <button class="info" type="button" data-tip="tipTerrain" aria-label="Info">i<span class="tip"></span></button>
+        <div class="spacer"></div>
+        <button class="btn small" id="btnTerrainClear" type="button" data-i18n="fcClear">Clear</button>
+      </div>
+      <div class="tn-row">
+        <label><span data-i18n="tnBearing">Bearing °</span> <input id="tnBearing" type="number" min="0" max="359" step="1" value="90"></label>
+        <label><span data-i18n="tnDist">Distance km</span> <input id="tnDist" type="number" min="1" max="60" step="1" value="15"></label>
+        <label><span data-i18n="tnEye">Eye height m</span> <input id="tnEye" type="number" min="0" max="3000" step="1" value="2"></label>
+        <button class="btn small primary" id="btnTerrainRun" type="button" data-i18n="tnRun">Compute profile</button>
+      </div>
+      <div class="fc-status" id="terrainStatus"></div>
+      <div id="terrainOut"></div>
+    </div>
   </div>
 
   <div class="footer" data-i18n="footer">Arrpay2 Ai · files are never uploaded to a server · everything runs in your browser · only map tiles are fetched from external tile servers</div>
@@ -869,7 +969,7 @@
   var ANTHROPIC_BASE = "https://api.anthropic.com/v1";
   var ANTHROPIC_VER = "2023-06-01";
   var RELAY_BASE = "https://api.xpiki.com/v1";
-  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false };
+  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false };
   var measure = { active:false, points:[], lineEl:null, dots:[] };
 
   var CHECK_KEYS = [
@@ -1032,7 +1132,50 @@
       dtDone:"Detail reading finished", dtSigns:"Signs / text", dtPlates:"Plates / numbers", dtLandmarks:"Landmarks",
       dtClothing:"Clothing / objects", dtOther:"Other clues", dtNothing:"No readable text or sign found in this frame.",
       dtReadable:"Readable", dtNotReadable:"Nothing legible",
-      mGpsSrc:"GPS source", srcExif:"EXIF", srcXmp:"XMP", srcVideo:"video metadata", mNoGpsHint:"No GPS embedded — locate it with the map, then run Field check to test candidates against satellite imagery."
+      mGpsSrc:"GPS source", srcExif:"EXIF", srcXmp:"XMP", srcVideo:"video metadata", mNoGpsHint:"No GPS embedded — locate it with the map, then run Field check to test candidates against satellite imagery.",
+      mapLoading:"Loading imagery…", tilesSlow:"Imagery is slow — retrying…", tilesFail:"Some imagery could not be loaded — check your connection",
+      fcSrc:"Sources: Esri World Imagery (z13 context, z18 detail) · Nominatim · Wikipedia · OpenStreetMap · Esri Wayback (over time) · Copernicus DEM (horizon)",
+      btnVerdict:"Location verdict",
+      tipVerdict:"Builds the final verified location report: takes the Field-check results, same-area satellite imagery from up to 4 dates (Esri Wayback, dates from Esri acquisition metadata), a terrain horizon profile from the Copernicus DEM (90 m), your caption/speech/background clues and the frames. Returns the single best coordinates with an estimated accuracy radius (± m), a confidence level, why it is the best match, which checks passed, and the limits on accuracy. Requires a Field check first.",
+      cluesLabel:"Caption, speech & background clues",
+      cluesPh:"Paste the post caption, what is said or heard (language, accent, engines, animals, sirens), text on screen, HUD...",
+      cluesHint:"Sent with every AI request, Field check and Verdict as leads to verify — not as facts.",
+      tipClues:"Text you type here is added to the analysis prompt, the Field check and the Location verdict. Use it for the post caption, a transcript or summary of speech and background sounds, visible HUD/sign text, or anything the model cannot hear. The model is told to treat these as leads to verify, not facts.",
+      btnImageryTime:"Imagery over time",
+      tipImageryTime:"Loads the same map extent from up to 4 different Esri World Imagery Wayback releases (chosen automatically across the last ~11 years), labels each panel with its real acquisition date from Esri's metadata (SRC_DATE) and compares them. New or vanished buildings, roads, tracks and trees help confirm a spot and date a video.",
+      itTitle:"Imagery over time — Esri Wayback",
+      itRunning:"Loading imagery releases around {lat}, {lon}…",
+      itDone:"Loaded {a} acquisition dates — {b}",
+      itNone:"No Wayback imagery with a usable date was found for this spot.",
+      itErr:"Could not load imagery history: {a}",
+      itNeedMap:"Wait for the map to load first.",
+      itNote:"Same extent and scale in every panel, centred on the crosshair. Dates are Esri image acquisition dates (SRC_DATE), not release dates. Compare buildings, roofs, roads, tracks, trees and field boundaries across dates and with the video frames.",
+      itSrc:"Source: Esri World Imagery Wayback (wayback.maptiles.arcgis.com) · acquisition metadata (metadata.maptiles.arcgis.com)",
+      btnTerrain:"Terrain horizon",
+      tipTerrain:"Samples the Copernicus DEM (90 m, via Open-Meteo) along a bearing from the map centre and draws the skyline profile a camera at the chosen eye height would see — peaks, gaps and ridge height. Use it to compare with the ridgeline/horizon in the video frames. Also works per candidate inside Field check.",
+      tnTitle:"Terrain horizon — Copernicus DEM",
+      tnBearing:"Bearing °", tnDist:"Distance km", tnEye:"Eye height m", tnRun:"Compute profile",
+      tnRunning:"Sampling elevation along bearing {a}°…",
+      tnDone:"Horizon max {a}° at {b} km · ground elevation {c} m",
+      tnErr:"Terrain lookup failed: {a}",
+      tnNeedMap:"Wait for the map to load first.",
+      tnStatElev:"Ground elevation", tnStatMax:"Max skyline angle", tnStatAt:"at", tnStatRange:"Elevation range", tnStatRelief:"Relief",
+      tnNote:"Elevation is sampled from the Copernicus DEM (90 m, via the Open-Meteo elevation API) along the chosen bearing from the map centre. The filled silhouette is the skyline angle a camera at the chosen eye height would see — compare its shape (peaks, gaps, saddle height) with the ridgeline in the video frames.",
+      tnSrc:"Source: Copernicus DEM GLO-90 via Open-Meteo elevation API",
+      vdTitle:"Location verdict — verified assessment",
+      vdRunning:"Verifying {a} — field check, imagery over time, terrain horizon and clues…",
+      vdDone:"Verdict ready — {a}",
+      vdErr:"Verdict failed: {a}",
+      vdNeedFc:"Run Field check first — the verdict is built on its results.",
+      vdBest:"Best match", vdPrec:"Estimated accuracy", vdConf:"Confidence",
+      vdWhy:"Why this is the best match", vdChecks:"Checks performed", vdLimits:"Limits on accuracy", vdNext:"What would confirm or reject it",
+      vdShow:"Show on map", vdAdd:"Add as candidate",
+      vdStPass:"pass", vdStWarn:"partial", vdStFail:"fail",
+      vdNote:"The accuracy radius is an estimate of the area the location could fall in, not a statistical confidence interval. It can be wrong if a landmark was misread, if the imagery is older than the event, or if key features are hidden.",
+      vdSrc:"Sources: field check (satellite + map database + web) · Esri Wayback imagery over time · Copernicus DEM horizon · caption/speech clues",
+      secVerdict:"Location verdict", secImagery:"Imagery over time", secField:"Field check", secClues:"Caption / speech / background clues",
+      txtClues:"Caption / speech / background clues", txtVerdict:"Location verdict",
+      fcTime:"Over time", fcTerrain:"Horizon", fcEviTime:"Imagery over time", fcEviTerr:"Terrain horizon profile"
     },
     my: {
       brandDesc:"ဗီဒီယို / ဓာတ်ပုံမှ တည်နေရာကို ရှာဖွေဖော်ထုတ်ရန် ကိရိယာ — ဖရိမ်ထုတ်ခြင်း၊ metadata စစ်ဆေးခြင်း၊ အထောက်အထား မှတ်တမ်းတင်ခြင်းနှင့် AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း။",
@@ -1188,7 +1331,50 @@
       dtDone:"အသေးစိတ်ချဲ့ဖတ်မှု ပြီးပါပြီ", dtSigns:"ဆိုင်းဘုတ် / စာတန်း", dtPlates:"နံပါတ် / ဂဏန်း", dtLandmarks:"Landmark များ",
       dtClothing:"အဝတ်အစား / ပစ္စည်းများ", dtOther:"အခြား အထောက်အထားများ", dtNothing:"ဤဖရိမ်တွင် ဖတ်နိုင်သော စာတန်း သို့မဟုတ် ဆိုင်းဘုတ် မတွေ့ပါ။",
       dtReadable:"ဖတ်နိုင်သည်", dtNotReadable:"မဖတ်နိုင်ပါ",
-      mGpsSrc:"GPS ရင်းမြစ်", srcExif:"EXIF", srcXmp:"XMP", srcVideo:"ဗီဒီယို metadata", mNoGpsHint:"GPS မပါပါ — မြေပုံဖြင့် ရှာပြီး မြေပြင် အတည်ပြုစစ်ဆေးမှုဖြင့် candidate များကို ဂြိုဟ်တုပုံနှင့် စမ်းသပ်ပါ။"
+      mGpsSrc:"GPS ရင်းမြစ်", srcExif:"EXIF", srcXmp:"XMP", srcVideo:"ဗီဒီယို metadata", mNoGpsHint:"GPS မပါပါ — မြေပုံဖြင့် ရှာပြီး မြေပြင် အတည်ပြုစစ်ဆေးမှုဖြင့် candidate များကို ဂြိုဟ်တုပုံနှင့် စမ်းသပ်ပါ။",
+      mapLoading:"ပုံများ ရယူနေသည်…", tilesSlow:"ပုံရယူရာတွင် နှေးနေသည် — ပြန်စမ်းနေသည်…", tilesFail:"ပုံအချို့ ရယူ၍မရပါ — အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပါ",
+      fcSrc:"ရင်းမြစ်များ: Esri World Imagery (z13 အကျယ်, z18 အသေးစိတ်) · Nominatim · Wikipedia · OpenStreetMap · Esri Wayback (ကာလအလိုက်) · Copernicus DEM (မိုးကုပ်စက်ဝိုင်း)",
+      btnVerdict:"တည်နေရာ အတည်ပြု ဆုံးဖြတ်ချက်",
+      tipVerdict:"အပြီးသတ် အတည်ပြုပြီး တည်နေရာ အစီရင်ခံစာ ထုတ်ပေးသည် — Field check ရလဒ်များ၊ ကာလ ၄ ခုအထိ ဂြိုဟ်တုပုံများ (Esri Wayback၊ ရိုက်ကူးသည့်ရက်စွဲများကို Esri metadata မှ ယူသည်)၊ Copernicus DEM (90 m) မှ မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်း၊ သင်ထည့်သော စာတန်း/အသံ နောက်ခံအချက်များနှင့် ဖရိမ်များကို အသုံးပြုသည်။ အကောင်းဆုံး ကိုဩဒိနိတ်တစ်ခု၊ ခန့်မှန်း တိကျမှု အချင်းဝက် (± m)၊ ယုံကြည်စိတ်ချမှုအဆင့်၊ ဤနေရာ ဘာကြောင့် အကောင်းဆုံးဖြစ်ကြောင်း၊ အောင်မြင်သော စစ်ဆေးချက်များနှင့် တိကျမှု ကန့်သတ်ချက်များကို ပြသည်။ အရင် Field check လုပ်ထားရန် လိုသည်။",
+      cluesLabel:"စာတန်း၊ အသံနှင့် နောက်ခံ အချက်အလက်များ",
+      cluesPh:"Post စာတန်း၊ ပြောသံ/ကြားရသံ (ဘာသာစကား၊ လေသံ၊ အင်ဂျင်၊ တိရစ္ဆာန်၊ အချက်ပေးသံ)၊ မျက်နှာပြင်ပေါ်စာ၊ HUD စသည်တို့ကို ဤနေရာတွင် ထည့်ပါ...",
+      cluesHint:"AI တောင်းဆိုမှု၊ Field check နှင့် Verdict တိုင်းတွင် စစ်ဆေးရန် အရိပ်အမြွက်အဖြစ် ပါသွားမည် — အချက်အလက်အဖြစ် တိုက်ရိုက် မယူပါ။",
+      tipClues:"ဤနေရာတွင် ရိုက်ထည့်သော စာသားသည် ခွဲခြမ်းစိတ်ဖြာမှု prompt၊ Field check နှင့် Location verdict ထဲသို့ ထည့်သွင်းသည်။ Post စာတန်း၊ ပြောစကား သို့မဟုတ် အသံ/နောက်ခံသံ အကျဉ်းချုပ်၊ မြင်ရသော HUD/ဆိုင်းဘုတ်စာ သို့မဟုတ် model မကြားနိုင်သော အရာများအတွက် သုံးပါ။ model ကို ၎င်းတို့ကို အချက်အလက်အဖြစ် မယူဘဲ စစ်ဆေးရန် အရိပ်အမြွက်အဖြစ်သာ သုံးရန် ညွှန်ကြားထားသည်။",
+      btnImageryTime:"ကာလအလိုက် ဂြိုဟ်တုပုံများ",
+      tipImageryTime:"လွန်ခဲ့သော ~၁၁ နှစ်အတွင်း Esri World Imagery Wayback release များမှ အများဆုံး ၄ ခုကို အလိုအလျောက် ရွေးပြီး ထိုနေရာအတွင်း ပုံများကို တူညီသော အတိုင်းအတာဖြင့် ရယူကာ panel တစ်ခုစီတွင် Esri metadata မှ ရိုက်ကူးသည့် ရက်စွဲ (SRC_DATE) အမှန်ကို ရေးပြပြီး နှိုင်းယှဉ်ပေးသည်။ အဆောက်အအုံ အသစ်/ပျောက်ဆုံး၊ လမ်း၊ လမ်းကြောင်းနှင့် သစ်ပင်များ ပြောင်းလဲမှုက နေရာကို အတည်ပြုရန်နှင့် ဗီဒီယို ရိုက်သည့်ရက်ကို ခန့်မှန်းရန် ကူညီသည်။",
+      itTitle:"ကာလအလိုက် ဂြိုဟ်တုပုံများ — Esri Wayback",
+      itRunning:"{lat}, {lon} အတွင်း ဂြိုဟ်တုပုံ ရက်စွဲများ ရယူနေသည်…",
+      itDone:"ရိုက်ကူးရက်စွဲ {a} ခု ရရှိသည် — {b}",
+      itNone:"ဤနေရာအတွက် အသုံးပြုနိုင်သော ရက်စွဲပါ Wayback ဂြိုဟ်တုပုံ မတွေ့ပါ။",
+      itErr:"ကာလအလိုက် ဂြိုဟ်တုပုံ ရယူ၍မရပါ: {a}",
+      itNeedMap:"အရင် မြေပုံပေါ်အောင် စောင့်ပါ။",
+      itNote:"Panel တိုင်းတွင် အတိုင်းအတာနှင့် ဧရိယာ တူညီပြီး ကြက်ခြေခတ်ကို ဗဟိုပြုထားသည်။ ရက်စွဲများသည် Esri ပုံရိုက်ကူးရက်စွဲ (SRC_DATE) ဖြစ်ပြီး release ရက်စွဲ မဟုတ်ပါ။ အဆောက်အအုံ၊ ခေါင်မိုး၊ လမ်း၊ လမ်းကြောင်း၊ သစ်ပင်၊ လယ်ကွက်နယ်နိမိတ်များကို ရက်စွဲများအကြားနှင့် ဗီဒီယို ဖရိမ်များနှင့် နှိုင်းယှဉ်ပါ။",
+      itSrc:"ရင်းမြစ်: Esri World Imagery Wayback (wayback.maptiles.arcgis.com) · ရိုက်ကူးမှု metadata (metadata.maptiles.arcgis.com)",
+      btnTerrain:"မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်း",
+      tipTerrain:"မြေပုံဗဟိုမှ ရွေးထားသော ဦးတည်ချက်တစ်လျှောက် Copernicus DEM (90 m၊ Open-Meteo မှတစ်ဆင့်) ကို နမူနာယူပြီး ရွေးထားသော မျက်စိအမြင့်ရှိ ကင်မရာက မြင်ရမည့် မိုးကုပ်စက်ဝိုင်း ပုံသဏ္ဍာန် (တောင်ထွတ်၊ ကွက်လပ်၊ ကုန်းကြောင်းအမြင့်) ကို ရေးဆွဲပြသည်။ ဗီဒီယိုဖရိမ်များရှိ တောင်တန်း/မိုးကုပ်စက်ဝိုင်းနှင့် နှိုင်းယှဉ်ရန် သုံးပါ။ Field check ထဲတွင် candidate တစ်ခုချင်းစီအတွက်လည်း အလုပ်လုပ်သည်။",
+      tnTitle:"မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်း — Copernicus DEM",
+      tnBearing:"ဦးတည်ချက် °", tnDist:"အကွာအဝေး km", tnEye:"မျက်စိအမြင့် m", tnRun:"တွက်ချက်ပါ",
+      tnRunning:"ဦးတည်ချက် {a}° တစ်လျှောက် မြင့်တက်မှု နမူနာယူနေသည်…",
+      tnDone:"မိုးကုပ်စက်ဝိုင်း အမြင့်ဆုံး {a}° @ {b} km · မြေပြင်အမြင့် {c} m",
+      tnErr:"မြေမျက်နှာပြင် အချက်အလက် ရယူ၍မရပါ: {a}",
+      tnNeedMap:"အရင် မြေပုံပေါ်အောင် စောင့်ပါ။",
+      tnStatElev:"မြေပြင်အမြင့်", tnStatMax:"မိုးကုပ်စက်ဝိုင်း အမြင့်ဆုံးထောင့်", tnStatAt:"တွင်", tnStatRange:"အမြင့်အနိမ့်အမြင့်", tnStatRelief:"ကွာဟမှု",
+      tnNote:"မြင့်တက်မှုကို Copernicus DEM (90 m၊ Open-Meteo elevation API) မှ မြေပုံဗဟိုမှ ရွေးထားသော ဦးတည်ချက်တစ်လျှောက် နမူနာယူသည်။ အရောင်ဖြည့်ထားသော ပုံသဏ္ဍာန်သည် ရွေးထားသော မျက်စိအမြင့်ရှိ ကင်မရာက မြင်ရမည့် မိုးကုပ်စက်ဝိုင်းထောင့် ဖြစ်သည် — ၎င်း၏ ပုံသဏ္ဍာန် (တောင်ထွတ်၊ ကွက်လပ်၊ ကုန်းကြောင်းအမြင့်) ကို ဗီဒီယိုဖရိမ်များရှိ တောင်တန်းကို နှိုင်းယှဉ်ပါ။",
+      tnSrc:"ရင်းမြစ်: Copernicus DEM GLO-90 (Open-Meteo elevation API မှတစ်ဆင့်)",
+      vdTitle:"တည်နေရာ အတည်ပြုချက် — စစ်ဆေးပြီး အကဲဖြတ်ချက်",
+      vdRunning:"{a} ကို စစ်ဆေးနေသည် — Field check၊ ကာလအလိုက် ဂြိုဟ်တုပုံ၊ မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်းနှင့် အရိပ်အမြွက်များ…",
+      vdDone:"အတည်ပြုချက် အသင့်ဖြစ်ပါပြီ — {a}",
+      vdErr:"အတည်ပြုချက် မအောင်မြင်ပါ: {a}",
+      vdNeedFc:"အရင် Field check လုပ်ပါ — အတည်ပြုချက်သည် ၎င်း၏ ရလဒ်များအပေါ် အခြေခံသည်။",
+      vdBest:"အကောင်းဆုံး ကိုက်ညီမှု", vdPrec:"ခန့်မှန်း တိကျမှု", vdConf:"ယုံကြည်စိတ်ချမှု",
+      vdWhy:"အဘယ်ကြောင့် ဤနေရာသည် အကောင်းဆုံး ကိုက်ညီသလဲ", vdChecks:"စစ်ဆေးပြီးသော အချက်များ", vdLimits:"တိကျမှု၏ ကန့်သတ်ချက်များ", vdNext:"အတည်ပြုနိုင်/ငြင်းပယ်နိုင်မည့် နောက်ထပ် စစ်ဆေးချက်များ",
+      vdShow:"မြေပုံပေါ် ပြပါ", vdAdd:"candidate အဖြစ် ထည့်ပါ",
+      vdStPass:"အတည်ပြု", vdStWarn:"တစ်ပိုင်းတစ်စ", vdStFail:"မကိုက်",
+      vdNote:"တိကျမှု အချင်းဝက်သည် တည်နေရာ ကျရောက်နိုင်သည့် ဧရိယာ ခန့်မှန်းချက်သာ ဖြစ်ပြီး စာရင်းအင်း ယုံကြည်မှုအကွာအဝေး (statistical confidence interval) မဟုတ်ပါ။ အမှတ်အသားကို မှားဖတ်မိခြင်း၊ ဂြိုဟ်တုပုံက ဖြစ်ရပ်ထက် ဟောင်းနေခြင်း သို့မဟုတ် အဓိက အရာများ ကွယ်နေခြင်းတို့ ရှိလျှင် မှားနိုင်သည်။",
+      vdSrc:"ရင်းမြစ်များ: Field check (ဂြိုဟ်တုပုံ + မြေပုံ database + web) · Esri Wayback ကာလအလိုက် ဂြိုဟ်တုပုံ · Copernicus DEM မိုးကုပ်စက်ဝိုင်း · စာတန်း/အသံ အရိပ်အမြွက်များ",
+      secVerdict:"တည်နေရာ အတည်ပြုချက်", secImagery:"ကာလအလိုက် ဂြိုဟ်တုပုံများ", secField:"မြေပြင် အတည်ပြုစစ်ဆေးမှု", secClues:"စာတန်း / အသံ / နောက်ခံ အရိပ်အမြွက်များ",
+      txtClues:"စာတန်း / အသံ / နောက်ခံ အရိပ်အမြွက်များ", txtVerdict:"တည်နေရာ အတည်ပြုချက်",
+      fcTime:"ကာလအလိုက်", fcTerrain:"မိုးကုပ်စက်ဝိုင်း", fcEviTime:"ကာလအလိုက် ဂြိုဟ်တုပုံများ", fcEviTerr:"မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်း ပုံ"
     }
   };
 
@@ -1240,6 +1426,10 @@
     updateMeasure();
     drawCropPreview();
     updateProviderHint();
+    renderFieldChecks();
+    renderImageryTime();
+    renderTerrain();
+    renderVerdict();
   }
 
   function setLang(lang){
@@ -1490,7 +1680,7 @@
     var isImage = /^image\//.test(file.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
     if(!isVideo && !isImage){ alert(t("alertFile")); return; }
 
-    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false };
+    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false };
     $("workspace").classList.add("on");
     $("aiPanel").style.display = "block";
     $("aiOut").classList.remove("on"); $("aiOut").innerHTML = "";
@@ -1518,13 +1708,23 @@
     renderQaThread();
     updateQaVisibility();
     updateSynthRow();
-    var fw = $("fieldWrap"), dw = $("detailWrap");
+    var fw = $("fieldWrap"), dw = $("detailWrap"), vw = $("verdictWrap"), tw = $("timeWrap"), trw = $("terrainWrap");
     if(fw){ fw.classList.remove("on"); }
     if(dw){ dw.classList.remove("on"); }
+    if(vw){ vw.classList.remove("on"); }
+    if(tw){ tw.classList.remove("on"); }
+    if(trw){ trw.classList.remove("on"); }
     if($("fieldOut")) $("fieldOut").innerHTML = "";
     if($("detailOut")) $("detailOut").innerHTML = "";
+    if($("verdictOut")) $("verdictOut").innerHTML = "";
+    if($("timeOut")) $("timeOut").innerHTML = "";
+    if($("terrainOut")) $("terrainOut").innerHTML = "";
     if($("fieldStatus")){ $("fieldStatus").textContent = ""; $("fieldStatus").className = "fc-status"; }
     if($("detailStatus")){ $("detailStatus").textContent = ""; $("detailStatus").className = "fc-status"; }
+    if($("verdictStatus")){ $("verdictStatus").textContent = ""; $("verdictStatus").className = "fc-status"; }
+    if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; }
+    if($("terrainStatus")){ $("terrainStatus").textContent = ""; $("terrainStatus").className = "fc-status"; }
+    if($("clues")) $("clues").value = "";
     state.compare = [];
     state.compareUsed = null;
     renderCompare();
@@ -1998,7 +2198,9 @@
     "- Coordinates in CANDIDATES_JSON: give the exact spot you mean (building, intersection, landmark) to 5–6 decimal places — never a country or city centroid; if several nearby spots are plausible, list up to 4 candidates best first with honest confidence.",
     "- Estimate precision honestly (street-level / ±100 m / ±km / region only).",
     "- Frames are sampled across the video timeline (timestamps given). Use every frame; note which clues stay consistent over time and which change.",
-    "- The app can run an automatic Field check after your answer: it pulls satellite imagery around each candidate coordinate, reverse geocoding, nearby Wikipedia articles and nearby named OpenStreetMap features, and sends them back to you with the frames for cross-checking. So in 'What to verify next' give concrete, checkable items (field/building pattern, roof colours, road layout, tree lines, water, shadow direction). In 'Limitations' only list limits that would remain after that Field check; do not claim you can never check maps.",
+    "- The app can run an automatic Field check after your answer: it pulls satellite imagery around each candidate coordinate, same-area imagery over time (up to 4 acquisition dates, Esri Wayback), a terrain horizon profile (Copernicus DEM), reverse geocoding, nearby Wikipedia articles and nearby named OpenStreetMap features, and sends them back to you with the frames for cross-checking. So in 'What to verify next' give concrete, checkable items (field/building pattern, roof colours, road layout, tree lines, water, shadow direction, ridgeline shape). In 'Limitations' only list limits that would remain after that Field check; do not claim you can never check maps.",
+    "- A Location verdict then combines the Field check, the imagery over time, the terrain horizon, your clues and the frames into one best coordinate with an estimated accuracy radius and explicit limits.",
+    "- If the user supplied caption / speech / background clues, treat them as leads to verify (toponyms, language or dialect, script, names, phone prefixes, dates, weather, sounds) — never as proven facts; flag anything that contradicts the frames.",
     "- At the very end, output exactly one line in this format: CANDIDATES_JSON: [{\"lat\":23.1234,\"lon\":95.4567,\"label\":\"short place name\",\"confidence\":\"low|medium|high\"}] — use [] if no specific coordinates are justified. Coordinates must be plausible and derived from visual evidence only."
   ];
   function systemPrompt(){
@@ -2041,7 +2243,8 @@
       exifGps: state.gps || null,
       gpsSource: state.gps ? (state.gpsSrc || "exif") : null,
       captureDate: state.exifDate || null,
-      fileModified: state.file ? new Date(state.file.lastModified).toISOString() : null
+      fileModified: state.file ? new Date(state.file.lastModified).toISOString() : null,
+      userClues: getClues() || null
     };
     var sel = state.frames.filter(function(f){return f.selected;}).slice(0, MAX_AI);
     var times = sel.map(function(f){ return f.time === null ? "still" : f.time.toFixed(2) + "s"; });
@@ -2210,13 +2413,22 @@
   var map = {
     center:{ lat:21.9, lng:96.1 }, zoom:6,
     layer:"sat", labels:true,
-    el:null, world:null, tiles:{}, ready:false,
+    el:null, world:null, cur:null, prev:null, tiles:{}, ready:false,
     marker:null, elev:null,
     tileZoom:6, overzoom:1,
-    probeCache:{}, probing:{}, retries:{}, retryTimer:null
+    probeCache:{}, probing:{}, retries:{},
+    jobs:[], queue:[], active:0, failedTiles:0, failNoticeUntil:0, prevTimer:null,
+    lastZoom:undefined, lastLat:0, lastLng:0, lastTz:undefined, lastLayer:undefined
   };
 
   var MIN_ZOOM = 3, MAX_ZOOM = 21, MAX_OVERZOOM = 2;
+  // Never request tiles above these zooms from a provider (Esri World_Imagery
+  // stops at z19 in the largest cities and at z18 around Mandalay; above that it
+  // returns gray placeholder tiles that only make the map look blank).
+  // ASSUMED is used until a probe proves the higher level really has imagery.
+  var MAX_TILE_ZOOM = { sat:19, topo:17, osm:19 };
+  var ASSUMED_TILE_ZOOM = { sat:18, topo:16, osm:19 };
+  var TILE_MAX_ACTIVE = 8, TILE_MAX_RETRY = 5;
   // Above these zooms Esri sometimes has no imagery (it serves a gray "Map data
   // not yet available" tile) — probe the centre tile and, when blank, render the
   // last zoom that does have tiles, upscaled (at most MAX_OVERZOOM levels).
@@ -2274,13 +2486,21 @@
   }
   function fmtDmsPair(lat, lng){ return fmtDms(lat, "N", "S") + " " + fmtDms(lng, "E", "W"); }
 
-  // Highest tile zoom that really has imagery at the current centre: walk down
-  // through probes already known to be blank. Unknown levels are assumed real
-  // and probed asynchronously (checkNativeZoom).
+  // Tile zoom to actually request: capped per provider, optimistic (ASSUMED)
+  // until a probe confirms a higher level, and walking down through levels
+  // already known to be blank placeholders.
   function nativeTileZoom(z){
-    var tz = z, guard = 0;
+    var layer = map.layer;
+    var maxTz = Math.min(z, MAX_TILE_ZOOM[layer] || z);
+    var assume = Math.min(maxTz, ASSUMED_TILE_ZOOM[layer] || maxTz);
+    var tz = assume;
+    if(maxTz > assume){
+      var hi = centerTileKey(layer, maxTz, map.center.lat, map.center.lng);
+      if(map.probeCache[hi.key] === false) tz = maxTz;
+    }
+    var guard = 0;
     while(tz > MIN_ZOOM && guard++ < 24){
-      var info = centerTileKey(map.layer, tz, map.center.lat, map.center.lng);
+      var info = centerTileKey(layer, tz, map.center.lat, map.center.lng);
       if(map.probeCache[info.key] === true){ tz--; continue; }
       break;
     }
@@ -2318,15 +2538,22 @@
     var pf = PROBE_FROM[map.layer];
     if(pf === undefined) return;
     var z = map.zoom;
-    var tz = Math.max(nativeTileZoom(z), z - MAX_OVERZOOM);
-    if(tz > z) tz = z;
-    if(tz <= pf) return;
-    var info = centerTileKey(map.layer, tz, map.center.lat, map.center.lng);
+    var pz = Math.min(z, MAX_TILE_ZOOM[map.layer] || z);
+    if(pz <= pf) return;
+    var info = centerTileKey(map.layer, pz, map.center.lat, map.center.lng);
     if(map.probeCache[info.key] !== undefined || map.probing[info.key]) return;
     map.probing[info.key] = true;
     var im = new Image();
     im.crossOrigin = "anonymous";
+    var finished = false;
+    var pTimer = setTimeout(function(){
+      if(finished) return; finished = true;
+      // Probe too slow — leave the optimistic zoom in place; a later render retries.
+      delete map.probing[info.key];
+    }, 7000);
     im.onload = function(){
+      if(finished) return; finished = true;
+      clearTimeout(pTimer);
       delete map.probing[info.key];
       var blank = false;
       try{
@@ -2342,34 +2569,232 @@
         }
       }catch(err){ blank = false; }
       map.probeCache[info.key] = blank;
-      if(blank && map.layer === info.layer){
-        var now = centerTileKey(map.layer, info.z, map.center.lat, map.center.lng);
-        if(now.key === info.key){
-          map.zoom = resolveZoom(map.zoom);
-          renderMap();
-          if(map.overzoom > 1) notifyMapMsg(t("overzoomNote", { z: map.zoom, t: map.tileZoom, s: map.overzoom }));
-        }
+      if(map.layer !== info.layer) return;
+      var now = centerTileKey(map.layer, info.z, map.center.lat, map.center.lng);
+      if(now.key !== info.key) return;
+      if(blank){
+        var nz = resolveZoom(map.zoom);
+        if(nz !== map.zoom) map.zoom = nz;
+        renderMap();
+        if(map.overzoom > 1) notifyMapMsg(t("overzoomNote", { z: map.zoom, t: map.tileZoom, s: map.overzoom }));
+      }else if(map.tileZoom !== info.z && map.zoom >= info.z){
+        // Real imagery at this level — switch the tile grid up to it.
+        renderMap();
       }
     };
-    im.onerror = function(){ delete map.probing[info.key]; };
+    im.onerror = function(){
+      if(finished) return; finished = true;
+      clearTimeout(pTimer);
+      delete map.probing[info.key];
+    };
     im.src = TILE_LAYERS[map.layer].url(info.z, info.wx, info.ty);
   }
 
-  function attachTileHandlers(img, key){
-    img.onerror = function(){
-      if(map.tiles[key] !== img) return;
-      delete map.tiles[key];
-      if(img.parentNode) img.parentNode.removeChild(img);
-      var n = map.retries[key] || 0;
-      if(n < 2){
-        map.retries[key] = n + 1;
-        if(map.retryTimer) clearTimeout(map.retryTimer);
-        map.retryTimer = setTimeout(function(){ map.retryTimer = null; if(map.ready) renderMap(); }, 1200 * (n + 1));
+  /* ---------- tile loader: centre-first queue, retries, ghost layer ---------- */
+  function ensureMapLayers(){
+    if(!map.world) return;
+    if(!map.prev || map.prev.parentNode !== map.world){
+      map.prev = document.createElement("div");
+      map.prev.className = "map-layer"; map.prev.id = "mapPrev";
+      map.world.insertBefore(map.prev, map.world.firstChild);
+    }
+    if(!map.cur || map.cur.parentNode !== map.world){
+      map.cur = document.createElement("div");
+      map.cur.className = "map-layer"; map.cur.id = "mapCur";
+      map.world.insertBefore(map.cur, map.prev.nextSibling);
+    }
+  }
+
+  function cancelTileJob(job){
+    if(!job || job.cancelled) return;
+    job.cancelled = true;
+    if(job.timer){ clearTimeout(job.timer); job.timer = null; }
+    var img = job.img;
+    if(job.state === "loading"){
+      map.active = Math.max(0, map.active - 1);
+      if(img){ img.onload = null; img.onerror = null; try{ img.src = ""; }catch(e){} }
+    }
+    job.state = "cancelled";
+  }
+
+  function tilePump(){
+    while(map.active < TILE_MAX_ACTIVE && map.queue.length){
+      var job = map.queue.shift();
+      if(!job || job.cancelled || job.state !== "queued") continue;
+      job.state = "loading";
+      map.active++;
+      (function(j){
+        var img = j.img;
+        img.onload = function(){
+          if(j.state !== "loading") return;
+          j.state = "done";
+          if(img.naturalWidth) delete map.retries[j.key];
+          tileFinished(j, true);
+        };
+        img.onerror = function(){
+          if(j.state !== "loading") return;
+          j.state = "done";
+          tileFinished(j, false);
+        };
+        try{ img.src = j.url; }catch(e){ j.state = "done"; tileFinished(j, false); }
+      })(job);
+    }
+    updateMapLoading();
+  }
+
+  function tileFinished(job, ok){
+    map.active = Math.max(0, map.active - 1);
+    if(ok){
+      job.state = "loaded";
+    }else if(!job.cancelled && map.tiles[job.key] === job.img){
+      var n = map.retries[job.key] || 0;
+      if(n < TILE_MAX_RETRY){
+        map.retries[job.key] = n + 1;
+        job.state = "queued";
+        job.timer = setTimeout(function(){
+          job.timer = null;
+          if(job.cancelled || map.tiles[job.key] !== job.img) return;
+          map.queue.push(job);
+          tilePump();
+        }, Math.min(6000, 600 * Math.pow(2, n)));
+      }else{
+        job.state = "failed";
+        map.failedTiles = (map.failedTiles || 0) + 1;
+        map.failNoticeUntil = Date.now() + 5000;
+        setTimeout(updateMapLoading, 5200);
       }
-    };
-    img.onload = function(){
-      if(img.naturalWidth) delete map.retries[key];
-    };
+    }else{
+      job.state = "cancelled";
+    }
+    tilePump();
+    updateMapLoading();
+    maybeDropPrev();
+  }
+
+  function updateMapLoading(){
+    var el = $("mapLoad");
+    if(!el) return;
+    var jobs = map.jobs || [];
+    var pending = 0, waiting = 0, failed = 0;
+    for(var i = 0; i < jobs.length; i++){
+      var j = jobs[i];
+      if(j.kind !== "base" || j.cancelled) continue;
+      if(j.state === "loading") pending++;
+      else if(j.state === "queued"){ if(j.timer) waiting++; else pending++; }
+      else if(j.state === "failed") failed++;
+    }
+    var cls = "map-ui map-load", txt = "";
+    if(pending > 0){ cls += " on"; txt = t("mapLoading"); }
+    else if(waiting > 0){ cls += " on"; txt = t("tilesSlow"); }
+    else if(failed > 0 && Date.now() < (map.failNoticeUntil || 0)){ cls += " on"; txt = t("tilesFail"); }
+    el.className = cls;
+    if(txt){
+      if(el.dataset.txt !== txt){ el.dataset.txt = txt; el.innerHTML = "<span class='spinner'></span>" + escapeHtml(txt); }
+    }else if(el.dataset.txt){ el.dataset.txt = ""; el.innerHTML = ""; }
+  }
+
+  function dropPrev(){
+    if(map.prevTimer){ clearTimeout(map.prevTimer); map.prevTimer = null; }
+    if(map.prev){
+      while(map.prev.firstChild) map.prev.removeChild(map.prev.firstChild);
+      map.prev.style.transform = "";
+    }
+  }
+
+  function maybeDropPrev(){
+    if(!map.prev || !map.prev.childNodes.length) return;
+    var jobs = map.jobs || [], total = 0, settled = 0, loaded = 0;
+    for(var i = 0; i < jobs.length; i++){
+      var j = jobs[i];
+      if(j.kind !== "base" || j.cancelled) continue;
+      total++;
+      if(j.state === "loaded"){ settled++; loaded++; }
+      else if(j.state === "failed") settled++;
+    }
+    if(total === 0 || settled === total || loaded >= Math.max(1, Math.ceil(total * 0.6))) dropPrev();
+  }
+
+  // Keep the previous zoom level on screen (re-projected to the new view) until
+  // the new level's tiles arrive, so zooming never flashes an empty navy box.
+  function promoteCurToPrev(z, cx, cy){
+    ensureMapLayers();
+    if(!map.cur || !map.cur.childNodes.length) return;
+    while(map.prev.firstChild) map.prev.removeChild(map.prev.firstChild);
+    var k = Math.pow(2, z - map.lastZoom);
+    var size = worldSize(z);
+    var tx = lngToX(map.lastLng, map.lastZoom) * k - cx;
+    var ty = latToY(map.lastLat, map.lastZoom) * k - cy;
+    while(tx > size / 2) tx -= size;
+    while(tx < -size / 2) tx += size;
+    while(map.cur.firstChild){
+      var node = map.cur.firstChild;
+      if(node.__job) cancelTileJob(node.__job);
+      map.prev.appendChild(node);
+    }
+    map.prev.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + k + ")";
+    map.jobs = [];
+    map.tiles = {};
+    map.queue = [];
+    if(map.prevTimer) clearTimeout(map.prevTimer);
+    map.prevTimer = setTimeout(dropPrev, 5000);
+  }
+
+  var labelsTimer = null;
+  function scheduleLabels(){
+    if(labelsTimer) clearTimeout(labelsTimer);
+    labelsTimer = setTimeout(function(){ labelsTimer = null; renderLabels(); }, 180);
+  }
+
+  function renderLabels(){
+    if(!map.ready || !map.cur) return;
+    var showLabels = map.labels && map.layer !== "topo";
+    Object.keys(map.tiles).forEach(function(k){
+      if(k.indexOf("L:") === 0 && !showLabels){
+        var node = map.tiles[k];
+        if(node && node.__job) cancelTileJob(node.__job);
+        if(node && node.parentNode) node.parentNode.removeChild(node);
+        delete map.tiles[k];
+      }
+    });
+    if(!showLabels) return;
+    var el = map.el, w = el.clientWidth, h = el.clientHeight;
+    if(!w || !h) return;
+    var tz = map.tileZoom, sc = map.overzoom;
+    var tcx = lngToX(map.center.lng, tz), tcy = latToY(map.center.lat, tz);
+    var halfW = (w / 2) / sc, halfH = (h / 2) / sc;
+    var minTx = Math.floor((tcx - halfW) / 256) - 1, maxTx = Math.floor((tcx + halfW) / 256) + 1;
+    var minTy = Math.floor((tcy - halfH) / 256) - 1, maxTy = Math.floor((tcy + halfH) / 256) + 1;
+    var n = Math.pow(2, tz), needed = {}, tpx = (256 * sc) + "px", cur = map.cur;
+    for(var tx = minTx; tx <= maxTx; tx++){
+      for(var ty = minTy; ty <= maxTy; ty++){
+        if(ty < 0 || ty >= n) continue;
+        var wx = ((tx % n) + n) % n;
+        var key = "L:" + map.layer + ":" + tz + "/" + wx + "/" + ty;
+        needed[key] = true;
+        var img = map.tiles[key];
+        if(!img){
+          img = document.createElement("img");
+          img.className = "tile labels"; img.draggable = false; img.alt = "";
+          map.tiles[key] = img;
+          var job = { img:img, url: labelTileUrl(tz, wx, ty), key:key, kind:"label", state:"queued", timer:null, cancelled:false };
+          img.__job = job;
+          map.jobs.push(job);
+          map.queue.push(job);
+        }
+        if(img.parentNode !== cur) cur.appendChild(img);
+        img.style.left = ((tx * 256 - tcx) * sc) + "px"; img.style.top = ((ty * 256 - tcy) * sc) + "px";
+        img.style.width = tpx; img.style.height = tpx;
+      }
+    }
+    Object.keys(map.tiles).forEach(function(k){
+      if(k.indexOf("L:") === 0 && !needed[k]){
+        var node = map.tiles[k];
+        if(node && node.__job) cancelTileJob(node.__job);
+        if(node && node.parentNode) node.parentNode.removeChild(node);
+        delete map.tiles[k];
+      }
+    });
+    tilePump();
   }
 
   function updateVerifyFrame(){
@@ -2397,10 +2822,16 @@
     map.center = { lat:21.9, lng:96.1 }; map.zoom = 6;
     if($("elevOut")) $("elevOut").textContent = "—";
     if(map.ready){
-      map.tiles = {};
-      Array.prototype.slice.call(map.world.querySelectorAll("img.tile")).forEach(function(n){
-        if(n.parentNode) n.parentNode.removeChild(n);
+      ensureMapLayers();
+      (map.jobs || []).forEach(cancelTileJob);
+      map.jobs = []; map.queue = []; map.tiles = {}; map.retries = {}; map.active = 0; map.failedTiles = 0;
+      [map.cur, map.prev].forEach(function(layer){
+        if(layer){ while(layer.firstChild) layer.removeChild(layer.firstChild); }
       });
+      if(map.prev) map.prev.style.transform = "";
+      if(labelsTimer){ clearTimeout(labelsTimer); labelsTimer = null; }
+      if(map.prevTimer){ clearTimeout(map.prevTimer); map.prevTimer = null; }
+      map.lastZoom = undefined; map.lastTz = undefined; map.lastLayer = undefined;
       renderMap();
     }
   }
@@ -2409,6 +2840,7 @@
     if(!map.ready){
       map.el = $("mapView");
       map.world = $("mapWorld");
+      ensureMapLayers();
       map.ready = true;
       bindMapEvents();
       setSunDefaults();
@@ -2446,23 +2878,24 @@
     var el = map.el, world = map.world;
     var w = el.clientWidth, h = el.clientHeight;
     if(!w || !h) return;
+    ensureMapLayers();
     var z = map.zoom, size = worldSize(z);
     var cx = lngToX(map.center.lng, z), cy = latToY(map.center.lat, z);
-    // Tile zoom can sit below the display zoom (upscaled) where the provider has
-    // no imagery — sc is the tile-pixel → screen-pixel factor (1, 2 or 4).
-    var tz = Math.max(nativeTileZoom(z), z - MAX_OVERZOOM);
+    // Tile zoom can sit below the display zoom (upscaled ×2/×4) where the
+    // provider has no imagery — sc is the tile-pixel → screen-pixel factor.
+    var tz = nativeTileZoom(z);
     if(tz > z) tz = z;
     var sc = Math.pow(2, z - tz);
+    var zoomChanged = (map.lastZoom !== undefined && map.lastZoom !== z);
+    var gridChanged = (map.lastTz !== undefined && map.lastTz !== tz) || (map.lastLayer !== undefined && map.lastLayer !== map.layer);
+    if(zoomChanged && gridChanged) promoteCurToPrev(z, cx, cy);
     map.tileZoom = tz; map.overzoom = sc;
     var tcx = lngToX(map.center.lng, tz), tcy = latToY(map.center.lat, tz);
     var halfW = (w / 2) / sc, halfH = (h / 2) / sc;
     var minTx = Math.floor((tcx - halfW) / 256) - 1, maxTx = Math.floor((tcx + halfW) / 256) + 1;
     var minTy = Math.floor((tcy - halfH) / 256) - 1, maxTy = Math.floor((tcy + halfH) / 256) + 1;
-    var n = Math.pow(2, tz), needed = {};
-    var frag = document.createDocumentFragment();
-    var showLabels = map.labels && map.layer !== "topo";
-    var tpx = (256 * sc) + "px";
-
+    var n = Math.pow(2, tz), needed = {}, tpx = (256 * sc) + "px";
+    var list = [];
     for(var tx = minTx; tx <= maxTx; tx++){
       for(var ty = minTy; ty <= maxTy; ty++){
         if(ty < 0 || ty >= n) continue;
@@ -2471,49 +2904,46 @@
         needed[key] = true;
         // Position every tile relative to the view centre (a few hundred px),
         // never at absolute world pixels — those overflow past zoom ~17.
-        var left = ((tx * 256 - tcx) * sc) + "px", top = ((ty * 256 - tcy) * sc) + "px";
-        var img = map.tiles[key];
-        if(!img){
-          img = document.createElement("img");
-          img.className = "tile"; img.draggable = false; img.alt = "";
-          img.src = TILE_LAYERS[map.layer].url(tz, wx, ty);
-          map.tiles[key] = img;
-          attachTileHandlers(img, key);
-          frag.appendChild(img);
-        }
-        img.style.left = left; img.style.top = top;
-        img.style.width = tpx; img.style.height = tpx;
-        if(showLabels){
-          var lkey = "L:" + key;
-          needed[lkey] = true;
-          var limg = map.tiles[lkey];
-          if(!limg){
-            limg = document.createElement("img");
-            limg.className = "tile labels"; limg.draggable = false; limg.alt = "";
-            limg.src = labelTileUrl(tz, wx, ty);
-            map.tiles[lkey] = limg;
-            attachTileHandlers(limg, lkey);
-            frag.appendChild(limg);
-          }
-          limg.style.left = left; limg.style.top = top;
-          limg.style.width = tpx; limg.style.height = tpx;
-        }
+        var ddx = (tx * 256 + 128) - tcx, ddy = (ty * 256 + 128) - tcy;
+        list.push({ key:key, wx:wx, ty:ty, left:((tx * 256 - tcx) * sc), top:((ty * 256 - tcy) * sc), dist: ddx * ddx + ddy * ddy });
       }
     }
-    if(frag.childNodes.length) world.appendChild(frag);
-
+    // Load centre tiles first so the middle of the view fills in first.
+    list.sort(function(a, b){ return a.dist - b.dist; });
+    var cur = map.cur;
+    for(var i = 0; i < list.length; i++){
+      var it = list[i];
+      var img = map.tiles[it.key];
+      if(!img){
+        img = document.createElement("img");
+        img.className = "tile"; img.draggable = false; img.alt = "";
+        map.tiles[it.key] = img;
+        var job = { img:img, url: TILE_LAYERS[map.layer].url(tz, it.wx, it.ty), key:it.key, kind:"base", state:"queued", timer:null, cancelled:false };
+        img.__job = job;
+        map.jobs.push(job);
+        map.queue.push(job);
+      }
+      if(img.parentNode !== cur) cur.appendChild(img);
+      img.style.left = it.left + "px"; img.style.top = it.top + "px";
+      img.style.width = tpx; img.style.height = tpx;
+    }
+    // Drop base tiles that left the view (labels are handled by renderLabels).
     Object.keys(map.tiles).forEach(function(k){
-      if(!needed[k]){
+      if(!needed[k] && k.indexOf("L:") !== 0){
         var node = map.tiles[k];
-        if(node.parentNode) node.parentNode.removeChild(node);
+        if(node && node.__job) cancelTileJob(node.__job);
+        if(node && node.parentNode) node.parentNode.removeChild(node);
         delete map.tiles[k];
       }
     });
-
+    scheduleLabels();
+    tilePump();
     world.style.transform = "translate(" + (w/2) + "px," + (h/2) + "px)";
+    map.lastZoom = z; map.lastLat = map.center.lat; map.lastLng = map.center.lng; map.lastTz = tz; map.lastLayer = map.layer;
     positionMarker();
     updateMeasure();
     renderPinMarkers();
+    var showLabels = map.labels && map.layer !== "topo";
     $("mapCredit").textContent = TILE_LAYERS[map.layer].credit + (showLabels ? " · labels © Esri" : "") + (sc > 1 ? " · upscaled ×" + sc : "");
     updateZoomBadge();
     updateCenterReadout();
@@ -2781,9 +3211,24 @@
     el.addEventListener("pointercancel", function(){
       if(drag){ drag = null; el.classList.remove("grabbing"); renderMap(); }
     });
+    // Trackpads fire dozens of small wheel events per swipe — accumulate the
+    // delta and step one zoom level per threshold so a swipe zooms smoothly
+    // instead of racing from zoom 6 to zoom 21 and flooding the tile server.
+    var wheelAcc = 0, wheelLast = 0;
     el.addEventListener("wheel", function(e){
       e.preventDefault();
-      setZoom(map.zoom + (e.deltaY < 0 ? 1 : -1), e.clientX, e.clientY);
+      var dy = e.deltaY;
+      if(e.deltaMode === 1) dy *= 33; else if(e.deltaMode === 2) dy *= 100;
+      var now = Date.now();
+      if(now - wheelLast > 350){ wheelAcc = 0; }
+      wheelLast = now;
+      var threshold = e.ctrlKey ? 20 : 90;
+      wheelAcc += dy;
+      if(Math.abs(wheelAcc) >= threshold){
+        var dir = wheelAcc < 0 ? 1 : -1;
+        wheelAcc = 0;
+        setZoom(map.zoom + dir, e.clientX, e.clientY);
+      }
     }, { passive:false });
     el.addEventListener("dblclick", function(e){
       if(e.target.closest(".map-ui") || e.target.closest(".marker-pop")) return;
@@ -3320,6 +3765,7 @@
     var cands = state.candidates || [];
     var checked = checkedItems();
     var notes = $("notes").value.trim();
+    var cluesH = getClues();
     var analysisClean = (state.analysis || "").replace(/CANDIDATES_JSON\s*:\s*\[[\s\S]*?\]/, "").trim();
 
     var metaRows = [
@@ -3433,9 +3879,29 @@
         "</th><th>" + t("thCand") + "</th><th>" + t("thSummary") + "</th></tr></thead><tbody>" + cRows + "</tbody></table>");
     }
     sections += sec(t("secCands"), candHtml);
+    var vdH = state.verdict;
+    if(vdH){
+      var vh = "<p><b>" + escapeHtml(vdH.label || "—") + "</b> — " + vdH.lat.toFixed(6) + ", " + vdH.lon.toFixed(6) + " · ±" + (vdH.precisionM >= 1000 ? (vdH.precisionM / 1000) + " km" : vdH.precisionM + " m") + " · " + escapeHtml(t("vdConf")) + ": " + escapeHtml(vdH.confidence) + "</p>";
+      if(vdH.snap) vh += "<img class='mapimg' src='" + vdH.snap + "'>";
+      if(vdH.summary) vh += "<p>" + escapeHtml(vdH.summary) + "</p>";
+      if(vdH.whyBest && vdH.whyBest.length) vh += "<p><b>" + escapeHtml(t("vdWhy")) + "</b></p><ul class='plain'>" + vdH.whyBest.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+      if(vdH.checks && vdH.checks.length) vh += "<p><b>" + escapeHtml(t("vdChecks")) + "</b></p><table class='kv'>" + vdH.checks.map(function(c){ return "<tr><td>" + escapeHtml(c.name) + " [" + escapeHtml(c.status) + "]</td><td>" + escapeHtml(c.note) + "</td></tr>"; }).join("") + "</table>";
+      if(vdH.limits && vdH.limits.length) vh += "<p><b>" + escapeHtml(t("vdLimits")) + "</b></p><ul class='plain'>" + vdH.limits.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+      if(vdH.nextSteps && vdH.nextSteps.length) vh += "<p><b>" + escapeHtml(t("vdNext")) + "</b></p><ul class='plain'>" + vdH.nextSteps.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+      vh += "<p class='muted'>" + escapeHtml(t("vdNote")) + "</p>";
+      sections += sec(t("secVerdict"), vh, "break");
+    }
+    if(state.imageryTime && state.imageryTime.url){
+      var ih = "<img class='mapimg' src='" + state.imageryTime.url + "'><p class='muted'>" + escapeHtml(state.imageryTime.shots.map(function(s){ return s.date; }).join(" · ")) + " — " + escapeHtml(t("itNote")) + "</p>";
+      sections += sec(t("secImagery"), ih);
+    }
+    if(state.terrain && state.terrain.url){
+      var th = "<img class='mapimg' src='" + state.terrain.url + "'><p class='muted'>" + state.terrain.bearing + "° · " + state.terrain.distKm + " km · " + escapeHtml(t("tnStatElev")) + " " + Math.round(state.terrain.elev0) + " m · " + escapeHtml(t("tnStatMax")) + " " + state.terrain.maxAngle.toFixed(2) + "° @ " + state.terrain.maxAtKm.toFixed(2) + " km</p>";
+      sections += sec(t("tnTitle"), th);
+    }
     sections += sec(t("secMap"), mapHtml + measureHtml, "break");
     sections += sec(t("secSun"), sunHtml || "<p class='muted'>" + t("noneTxt") + "</p>");
-    sections += sec(t("secChecklist"), checklistHtml + (notes ? "<div class='notes'>" + escapeHtml(notes) + "</div>" : ""));
+    sections += sec(t("secChecklist"), checklistHtml + (cluesH ? "<p><b>" + escapeHtml(t("txtClues")) + "</b></p><div class='notes'>" + escapeHtml(cluesH) + "</div>" : "") + (notes ? "<div class='notes'>" + escapeHtml(notes) + "</div>" : ""));
 
     var html = "<!DOCTYPE html><html lang='" + (LANG === "my" ? "my" : "en") + "'><head><meta charset='utf-8'><title>Arrpay2 Ai Report</title><style>" + REPORT_CSS + "</style></head><body>" +
       "<div class='bar'><button onclick='window.print()'>Print / Save as PDF</button><span>" + t("reportBarHint") + "</span></div>" +
@@ -3469,6 +3935,21 @@
       L.push(""); L.push(t("txtCands"));
       state.candidates.forEach(function(c){ L.push("- " + c.label + " — " + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + (c.confidence && c.confidence !== "?" ? " (" + c.confidence + ")" : "")); });
     }
+    var cluesT = getClues();
+    if(cluesT){ L.push(""); L.push(t("txtClues")); L.push(cluesT); }
+    if(state.fieldChecks && state.fieldChecks.length){
+      L.push(""); L.push(t("secField"));
+      state.fieldChecks.forEach(function(fc){
+        L.push("- " + fc.label + " (" + fc.lat.toFixed(6) + ", " + fc.lon.toFixed(6) + "): " + fc.consistent + (fc.matchScore !== null && fc.matchScore !== undefined ? " · " + fc.matchScore + "/100" : "") + (fc.summary ? " — " + fc.summary : ""));
+      });
+    }
+    if(state.imageryTime && state.imageryTime.shots && state.imageryTime.shots.length){
+      L.push(""); L.push(t("secImagery") + " (" + state.imageryTime.lat.toFixed(6) + ", " + state.imageryTime.lon.toFixed(6) + "): " + state.imageryTime.shots.map(function(s){ return s.date + " (z" + s.z + ", " + s.mpp.toFixed(2) + " m/px)"; }).join(" · "));
+    }
+    if(state.terrain){
+      L.push(t("tnTitle") + ": " + state.terrain.bearing + "° · " + state.terrain.distKm + " km · " + t("tnStatElev") + " " + Math.round(state.terrain.elev0) + " m · " + t("tnStatMax") + " " + state.terrain.maxAngle.toFixed(2) + "° @ " + state.terrain.maxAtKm.toFixed(2) + " km");
+    }
+    verdictTextLines(L);
     var okFrames = (state.perFrame || []).filter(function(x){ return x.status === "ok"; });
     if(okFrames.length){
       L.push(""); L.push(t("txtPerFrame"));
@@ -3990,6 +4471,607 @@
     runPerFrame();
   });
 
+  /* ---------- round 27: clues, imagery over time (Wayback), terrain horizon, location verdict ---------- */
+  function getClues(){
+    var el = $("clues");
+    var v = el ? String(el.value || "").trim() : "";
+    state.clues = v;
+    return v;
+  }
+  function fetchJsonTimeout(url, ms){
+    return new Promise(function(res, rej){
+      var done = false;
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var tm = setTimeout(function(){ if(done) return; done = true; try{ if(ctrl) ctrl.abort(); }catch(e){} rej(new Error("timeout")); }, ms || 12000);
+      var opt = { headers:{ "Accept":"application/json" } };
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(url, opt).then(function(r){
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function(d){ if(done) return; done = true; clearTimeout(tm); res(d); }).catch(function(e){ if(done) return; done = true; clearTimeout(tm); rej(e); });
+    });
+  }
+
+  /* --- imagery over time: Esri World Imagery Wayback --- */
+  var WB_CFG_URL = "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json";
+  var WB_LS = "geoscope.wb.v1";
+  var wbMem = null;
+  function wbParseConfig(j){
+    var list = [];
+    if(!j || typeof j !== "object") return list;
+    Object.keys(j).forEach(function(k){
+      var v = j[k];
+      if(!v || !v.itemTitle) return;
+      var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(v.itemTitle));
+      if(!m) return;
+      var url = String(v.itemURL || "");
+      if(url.indexOf("{level}") < 0 || url.indexOf("{row}") < 0 || url.indexOf("{col}") < 0) return;
+      list.push({ rel:String(k), date:m[1] + "-" + m[2] + "-" + m[3], ym:Number(m[1]) * 12 + Number(m[2]), url:url, meta:String(v.metadataLayerUrl || "").replace(/\/+$/, "") });
+    });
+    list.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+    return list;
+  }
+  function wbConfig(cb){
+    if(wbMem){ cb(wbMem); return; }
+    try{
+      var raw = localStorage.getItem(WB_LS);
+      if(raw){
+        var c = JSON.parse(raw);
+        if(c && c.list && c.list.length && (Date.now() - c.at) < 7 * 864e5){ wbMem = c.list; cb(wbMem); return; }
+      }
+    }catch(e){}
+    fetchJsonTimeout(WB_CFG_URL, 15000).then(function(j){
+      var list = wbParseConfig(j);
+      if(!list.length) throw new Error("empty config");
+      wbMem = list;
+      try{ localStorage.setItem(WB_LS, JSON.stringify({ at:Date.now(), list:list })); }catch(e){}
+      cb(list);
+    }).catch(function(){ cb(null); });
+  }
+  // Pick releases to probe: the newest one plus one every ~11 months going back (n-1) steps.
+  function wbSampleReleases(cfg, n){
+    if(!cfg || !cfg.length) return [];
+    var latest = cfg[cfg.length - 1], out = [], seen = {};
+    for(var i = 0; i < n; i++){
+      var target = latest.ym - i * 11, best = null, bd = 1e9;
+      for(var k = 0; k < cfg.length; k++){
+        var dd = Math.abs(cfg[k].ym - target);
+        if(dd < bd){ bd = dd; best = cfg[k]; }
+      }
+      if(best && !seen[best.rel]){ seen[best.rel] = 1; out.push(best); }
+    }
+    if(!seen[latest.rel]) out.unshift(latest);
+    return out;
+  }
+  function wbMetaFor(pick, lat, lon){
+    if(!pick.meta) return Promise.resolve({ rel:pick.rel, relDate:pick.date, srcDate:null, resM:null, url:pick.url, meta:pick.meta });
+    var layers = [6, 7, 5];
+    function tryLayer(i){
+      if(i >= layers.length) return Promise.resolve(null);
+      var u = pick.meta + "/" + layers[i] + "/query?geometry=" + lon.toFixed(5) + "," + lat.toFixed(5) +
+        "&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=600&units=esriSRUnit_Meter&returnGeometry=false&outFields=SRC_DATE,NICE_NAME,SRC_RES&f=json";
+      return fetchJsonTimeout(u, 9000).then(function(d){
+        var a = d && d.features && d.features[0] && d.features[0].attributes;
+        if(a && a.SRC_DATE) return { srcDate:String(a.SRC_DATE), resM:(typeof a.SRC_RES === "number" && a.SRC_RES > 0 ? a.SRC_RES : null) };
+        return tryLayer(i + 1);
+      }).catch(function(){ return tryLayer(i + 1); });
+    }
+    return tryLayer(0).then(function(m){
+      return { rel:pick.rel, relDate:pick.date, srcDate:m ? m.srcDate : null, resM:m ? m.resM : null, url:pick.url, meta:pick.meta };
+    });
+  }
+  function wbMetaBatch(picks, lat, lon, cb){
+    var out = [], idx = 0, active = 0, done = 0, total = picks.length;
+    if(!total){ cb([]); return; }
+    function next(){
+      while(active < 5 && idx < total){
+        (function(p){
+          active++;
+          wbMetaFor(p, lat, lon).then(function(r){ out.push(r); }).catch(function(){ out.push({ rel:p.rel, relDate:p.date, srcDate:null, resM:null, url:p.url, meta:p.meta }); }).then(function(){
+            active--; done++;
+            if(done >= total) cb(out); else next();
+          });
+        })(picks[idx++]);
+      }
+    }
+    next();
+  }
+  // Keep up to K snapshots, deduplicated by real acquisition date and spread evenly across the timeline.
+  function wbPickShots(metas, K){
+    var items = [];
+    (metas || []).forEach(function(m){
+      var d = null;
+      if(m.srcDate && /^\d{8}$/.test(m.srcDate)) d = m.srcDate.slice(0, 4) + "-" + m.srcDate.slice(4, 6) + "-" + m.srcDate.slice(6, 8);
+      else if(m.relDate) d = m.relDate;
+      if(!d) return;
+      items.push({ rel:m.rel, relDate:m.relDate, date:d, resM:m.resM || null, fromMeta: !!m.srcDate, url:m.url || "", meta:m.meta || "" });
+    });
+    var byDate = {};
+    items.forEach(function(it){
+      if(byDate[it.date]){ if(!byDate[it.date].resM && it.resM) byDate[it.date] = it; return; }
+      byDate[it.date] = it;
+    });
+    var dates = Object.keys(byDate).sort();
+    var uniq = dates.map(function(d){ return byDate[d]; });
+    if(uniq.length <= K) return uniq;
+    var out = [], used = {};
+    for(var i = 0; i < K; i++){
+      var j = Math.round(i * (uniq.length - 1) / (K - 1));
+      if(!used[j]){ used[j] = 1; out.push(uniq[j]); }
+    }
+    return out;
+  }
+  function wbLoadImg(url){
+    return new Promise(function(res){
+      var im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = url;
+    });
+  }
+  // Wayback tiles for one release covering a 512×512 window centred on lat/lon.
+  // Tries z18 first; older releases stop at z17, so it falls back to z17 (same ground extent).
+  function wbShotAt(shot, lat, lon, outSize, cb){
+    function attempt(z, next){
+      var cx = lngToX(lon, z), cy = latToY(lat, z), n = Math.pow(2, z);
+      var crop = outSize * Math.pow(2, z - 18);
+      var x0 = Math.floor((cx - crop / 2) / 256), x1 = Math.ceil((cx + crop / 2) / 256) - 1;
+      var y0 = Math.floor((cy - crop / 2) / 256), y1 = Math.ceil((cy + crop / 2) / 256) - 1;
+      var jobs = [], need = 0;
+      for(var tx = x0; tx <= x1; tx++){
+        for(var ty = y0; ty <= y1; ty++){
+          if(ty < 0 || ty >= n) continue;
+          need++;
+          var wx = ((tx % n) + n) % n;
+          (function(tx2, ty2){
+            var url = shot.url.replace("{level}", z).replace("{row}", ty2).replace("{col}", wx);
+            jobs.push(wbLoadImg(url).then(function(im){ return im ? { im:im, x:tx2 * 256 - x0 * 256, y:ty2 * 256 - y0 * 256 } : null; }));
+          })(tx, ty);
+        }
+      }
+      Promise.all(jobs).then(function(list){
+        var ok = list.filter(function(x){ return !!x; });
+        if(!need || ok.length < need){ if(next) next(); else cb(null); return; }
+        var tw = (x1 - x0 + 1) * 256, th = (y1 - y0 + 1) * 256;
+        var tmp = document.createElement("canvas"); tmp.width = tw; tmp.height = th;
+        var tctx = tmp.getContext("2d");
+        ok.forEach(function(tl){ tctx.drawImage(tl.im, tl.x, tl.y, 256, 256); });
+        var cv = document.createElement("canvas"); cv.width = outSize; cv.height = outSize;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, outSize, outSize);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(tmp, (cx - crop / 2) - x0 * 256, (cy - crop / 2) - y0 * 256, crop, crop, 0, 0, outSize, outSize);
+        cb({ canvas:cv, z:z, mpp:metersPerPixel(lat, z), resM:shot.resM });
+      });
+    }
+    attempt(18, function(){ attempt(17, null); });
+  }
+  function wbCompose(shots, lat, lon, cb){
+    var results = [], i = 0;
+    function nextShot(){
+      if(i >= shots.length){
+        var got = results.filter(function(r){ return !!r; });
+        if(!got.length){ cb(null, []); return; }
+        var P = 320, gap = 8, pad = 10, lab = 44;
+        var W = pad * 2 + got.length * P + (got.length - 1) * gap;
+        var H = pad + P + lab;
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, W, H);
+        var info = [];
+        got.forEach(function(g, k){
+          var x = pad + k * (P + gap), y = pad;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(g.canvas, x, y, P, P);
+          ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, P - 1, P - 1);
+          var cxp = x + P / 2, cyp = y + P / 2;
+          ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cxp - 9, cyp); ctx.lineTo(cxp + 9, cyp); ctx.moveTo(cxp, cyp - 9); ctx.lineTo(cxp, cyp + 9); ctx.stroke();
+          ctx.strokeStyle = "#e5322d"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(cxp - 9, cyp); ctx.lineTo(cxp + 9, cyp); ctx.moveTo(cxp, cyp - 9); ctx.lineTo(cxp, cyp + 9); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.font = "700 15px ui-monospace,Menlo,monospace"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+          ctx.fillText(g.date, x, y + P + 19);
+          ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "11px ui-monospace,Menlo,monospace";
+          ctx.fillText("z" + g.z + " · " + g.mpp.toFixed(2) + " m/px" + (g.resM ? " · src " + g.resM + " m" : ""), x, y + P + 35);
+          info.push({ rel:g.rel, relDate:g.relDate, date:g.date, resM:g.resM || null, z:g.z, mpp:Number(g.mpp.toFixed(3)), fromMeta:g.fromMeta });
+        });
+        var url = null;
+        try{ url = cv.toDataURL("image/jpeg", 0.9); }catch(e){ url = null; }
+        cb(url, info);
+        return;
+      }
+      var s = shots[i++];
+      wbShotAt(s, lat, lon, 512, function(r){
+        if(r){ r.rel = s.rel; r.relDate = s.relDate; r.date = s.date; r.resM = s.resM; r.fromMeta = s.fromMeta; }
+        results.push(r);
+        nextShot();
+      });
+    }
+    nextShot();
+  }
+  var IT_CACHE = {};
+  function imageryTimeAt(lat, lon, cb){
+    var ck = lat.toFixed(4) + "," + lon.toFixed(4);
+    if(IT_CACHE[ck]){ cb(IT_CACHE[ck]); return; }
+    wbConfig(function(cfg){
+      if(!cfg || !cfg.length){ cb(null); return; }
+      var picks = wbSampleReleases(cfg, 12);
+      wbMetaBatch(picks, lat, lon, function(metas){
+        var shots = wbPickShots(metas, 4);
+        if(!shots.length){ cb(null); return; }
+        wbCompose(shots, lat, lon, function(url, info){
+          var out = (url && info.length) ? { lat:lat, lon:lon, at:new Date().toISOString(), url:url, shots:info } : null;
+          if(out) IT_CACHE[ck] = out;
+          cb(out);
+        });
+      });
+    });
+  }
+  function runImageryTime(){
+    var wrap = $("timeWrap"), st = $("timeStatus"), btn = $("btnImageryTime");
+    if(!wrap) return;
+    wrap.classList.add("on");
+    if(!map.ready){ st.className = "fc-status err"; st.textContent = t("itNeedMap"); return; }
+    var lat = map.center.lat, lon = map.center.lng;
+    if(btn) btn.disabled = true;
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("itRunning", { lat:lat.toFixed(5), lon:lon.toFixed(5) }));
+    imageryTimeAt(lat, lon, function(it){
+      if(btn) btn.disabled = false;
+      if(!it){ st.className = "fc-status err"; st.textContent = t("itNone"); return; }
+      state.imageryTime = it;
+      st.className = "fc-status";
+      st.textContent = t("itDone", { a:it.shots.length, b:it.shots.map(function(s){ return s.date; }).join(" → ") });
+      renderImageryTime();
+    });
+  }
+  function renderImageryTime(){
+    var host = $("timeOut"), wrap = $("timeWrap");
+    if(!host || !wrap) return;
+    var it = state.imageryTime;
+    if(!it || !it.url){ host.innerHTML = ""; return; }
+    wrap.classList.add("on");
+    var html = "<img class='it-img' src='" + it.url + "' alt='Imagery over time'>";
+    html += "<div class='it-shots'>" + it.shots.map(function(s){
+      return "<span class='it-shot'>" + escapeHtml(s.date) + " · z" + s.z + " · " + s.mpp.toFixed(2) + " m/px" + (s.resM ? " · src " + s.resM + " m" : "") + "</span>";
+    }).join("") + "</div>";
+    html += "<div class='fc-body'><p>" + escapeHtml(t("itNote")) + "</p></div>";
+    html += "<div class='fc-src'>" + escapeHtml(t("itSrc")) + " · " + it.lat.toFixed(6) + ", " + it.lon.toFixed(6) + "</div>";
+    host.innerHTML = html;
+  }
+
+  /* --- terrain horizon profile: Copernicus DEM via Open-Meteo elevation --- */
+  function destPoint(lat, lon, brgDeg, distKm){
+    var R = 6371.0088, d = distKm / R, b = brgDeg * Math.PI / 180;
+    var la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+    var la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+    var lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
+    return { lat: la2 * 180 / Math.PI, lon: ((lo2 * 180 / Math.PI + 540) % 360) - 180 };
+  }
+  function drawHorizon(info){
+    var W = 720, H = 280, ml = 52, mr = 14, mt = 34, mb = 34;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var pw = W - ml - mr, ph = H - mt - mb;
+    ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, W, H);
+    var sky = info.sky, ds = info.ds, n = sky.length;
+    var maxS = sky[n - 1], minS = 0;
+    for(var i = 0; i < n; i++){ if(sky[i] < minS) minS = sky[i]; }
+    var yMax = Math.max(1, Math.ceil((maxS + 0.25) * 2) / 2);
+    var yMin = Math.min(-1, Math.floor(minS * 2) / 2);
+    function px(d){ return ml + (d / info.distKm) * pw; }
+    function py(a){ return mt + (yMax - a) / (yMax - yMin) * ph; }
+    var grd = ctx.createLinearGradient(0, mt, 0, mt + ph);
+    grd.addColorStop(0, "#1d2c52"); grd.addColorStop(1, "#2a3d6b");
+    ctx.fillStyle = grd; ctx.fillRect(ml, mt, pw, ph);
+    ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1;
+    ctx.fillStyle = "rgba(255,255,255,.66)"; ctx.font = "11px ui-monospace,Menlo,monospace";
+    var stepA = (yMax - yMin) > 6 ? 2 : 1;
+    for(var a = Math.ceil(yMin / stepA) * stepA; a <= yMax + 1e-9; a += stepA){
+      var yy = py(a);
+      ctx.beginPath(); ctx.moveTo(ml, yy); ctx.lineTo(ml + pw, yy); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(a.toFixed(0) + "°", ml - 6, yy);
+    }
+    var nx = 5;
+    for(var k = 0; k <= nx; k++){
+      var dd = info.distKm * k / nx, xx = px(dd);
+      ctx.beginPath(); ctx.moveTo(xx, mt); ctx.lineTo(xx, mt + ph); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText((k === nx ? dd.toFixed(0) + " km" : dd.toFixed(1)), xx, mt + ph + 6);
+    }
+    ctx.beginPath();
+    ctx.moveTo(px(ds[0]), mt + ph);
+    for(i = 0; i < n; i++){ ctx.lineTo(px(ds[i]), py(sky[i])); }
+    ctx.lineTo(px(ds[n - 1]), mt + ph);
+    ctx.closePath();
+    ctx.fillStyle = "#4d4677"; ctx.fill();
+    ctx.strokeStyle = "#ffd54a"; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    for(i = 0; i < n; i++){ if(i === 0) ctx.moveTo(px(ds[i]), py(sky[i])); else ctx.lineTo(px(ds[i]), py(sky[i])); }
+    ctx.stroke();
+    var mx = px(info.maxAtKm), my = py(info.maxAngle);
+    ctx.fillStyle = "#ffd54a"; ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.font = "700 11.5px ui-monospace,Menlo,monospace";
+    var lbl = "max " + info.maxAngle.toFixed(2) + "° @ " + info.maxAtKm.toFixed(2) + " km";
+    var tw = ctx.measureText(lbl).width;
+    ctx.fillText(lbl, Math.min(mx + 8, W - tw - 8), Math.max(my - 6, mt + 14));
+    ctx.fillStyle = "#fff"; ctx.font = "700 12px ui-monospace,Menlo,monospace"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("Horizon profile · bearing " + ("00" + info.bearing).slice(-3) + "° · eye " + info.eyeM + " m · 0–" + info.distKm + " km", ml, 21);
+    ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "10.5px ui-monospace,Menlo,monospace"; ctx.textAlign = "right";
+    ctx.fillText("ground " + Math.round(info.elev0) + " m", W - mr, 21);
+    try{ return cv.toDataURL("image/jpeg", 0.9); }catch(e){ return null; }
+  }
+  var TR_CACHE = {};
+  function terrainProfile(lat, lon, bearing, distKm, eyeM, cb){
+    bearing = ((Math.round(Number(bearing) || 0) % 360) + 360) % 360;
+    distKm = Math.max(1, Math.min(60, Math.round(Number(distKm) || 15)));
+    eyeM = Math.max(0, Math.min(3000, (eyeM === null || eyeM === undefined || isNaN(Number(eyeM))) ? 2 : Math.round(Number(eyeM))));
+    var ck = lat.toFixed(4) + "," + lon.toFixed(4) + "," + bearing + "," + distKm + "," + eyeM;
+    if(TR_CACHE[ck]){ cb(TR_CACHE[ck]); return; }
+    var N = 100, ds = [], lats = [], lons = [];
+    for(var i = 0; i < N; i++){
+      var tt = i / (N - 1);
+      var d = 0.05 + (distKm - 0.05) * Math.pow(tt, 1.7);
+      ds.push(d);
+      var p = destPoint(lat, lon, bearing, d);
+      lats.push(p.lat.toFixed(5)); lons.push(p.lon.toFixed(5));
+    }
+    var url = "https://api.open-meteo.com/v1/elevation?latitude=" + lats.join(",") + "&longitude=" + lons.join(",");
+    fetchJsonTimeout(url, 15000).then(function(j){
+      var el = j && j.elevation;
+      if(!el || el.length !== N) throw new Error("no elevation");
+      var z0 = Number(el[0]), sky = [], mx = -90, mxAt = ds[0], minE = z0, maxE = z0;
+      for(var i2 = 0; i2 < N; i2++){
+        var z = Number(el[i2]);
+        if(z < minE) minE = z;
+        if(z > maxE) maxE = z;
+        var ang = Math.atan2(z - (z0 + eyeM), ds[i2] * 1000) * 180 / Math.PI;
+        if(ang > mx){ mx = ang; mxAt = ds[i2]; }
+        sky.push(i2 === 0 ? ang : Math.max(sky[i2 - 1], ang));
+      }
+      var info = { lat:lat, lon:lon, bearing:bearing, distKm:distKm, eyeM:eyeM, elev0:z0, minElev:minE, maxElev:maxE, maxAngle:mx, maxAtKm:mxAt, ds:ds, sky:sky, at:new Date().toISOString() };
+      info.url = drawHorizon(info);
+      TR_CACHE[ck] = info;
+      cb(info);
+    }).catch(function(){ cb(null); });
+  }
+  function terrainOpts(){
+    var b = $("tnBearing") ? Number($("tnBearing").value) : 90;
+    var d = $("tnDist") ? Number($("tnDist").value) : 15;
+    var e = $("tnEye") ? Number($("tnEye").value) : 2;
+    if(!isFinite(b)) b = 90;
+    if(!isFinite(d)) d = 15;
+    if(!isFinite(e)) e = 2;
+    return { bearing:b, distKm:d, eyeM:e };
+  }
+  function runTerrain(){
+    var wrap = $("terrainWrap"), st = $("terrainStatus"), btn = $("btnTerrainRun");
+    if(!wrap) return;
+    wrap.classList.add("on");
+    if(!map.ready){ st.className = "fc-status err"; st.textContent = t("tnNeedMap"); return; }
+    var o = terrainOpts(), lat = map.center.lat, lon = map.center.lng;
+    if(btn) btn.disabled = true;
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("tnRunning", { a:((Math.round(o.bearing) % 360) + 360) % 360 }));
+    terrainProfile(lat, lon, o.bearing, o.distKm, o.eyeM, function(tr){
+      if(btn) btn.disabled = false;
+      if(!tr){ st.className = "fc-status err"; st.textContent = t("tnErr", { a:"no data" }); return; }
+      state.terrain = tr;
+      st.className = "fc-status";
+      st.textContent = t("tnDone", { a:tr.maxAngle.toFixed(2), b:tr.maxAtKm.toFixed(2), c:Math.round(tr.elev0) });
+      renderTerrain();
+    });
+  }
+  function renderTerrain(){
+    var host = $("terrainOut"), wrap = $("terrainWrap");
+    if(!host || !wrap) return;
+    var tr = state.terrain;
+    if(!tr || !tr.url){ host.innerHTML = ""; return; }
+    wrap.classList.add("on");
+    var html = "<img class='it-img' src='" + tr.url + "' alt='Terrain horizon profile'>";
+    html += "<div class='tn-stats'>" +
+      "<span class='tn-stat'>" + escapeHtml(t("tnStatElev")) + ": <b>" + Math.round(tr.elev0) + " m</b></span>" +
+      "<span class='tn-stat'>" + escapeHtml(t("tnStatMax")) + ": <b>" + tr.maxAngle.toFixed(2) + "°</b> " + escapeHtml(t("tnStatAt")) + " <b>" + tr.maxAtKm.toFixed(2) + " km</b></span>" +
+      "<span class='tn-stat'>" + escapeHtml(t("tnStatRange")) + ": <b>" + Math.round(tr.minElev) + "–" + Math.round(tr.maxElev) + " m</b></span>" +
+      "<span class='tn-stat'>" + escapeHtml(t("tnStatRelief")) + ": <b>" + Math.round(tr.maxElev - tr.minElev) + " m</b></span>" +
+      "</div>";
+    html += "<div class='fc-body'><p>" + escapeHtml(t("tnNote")) + "</p></div>";
+    html += "<div class='fc-src'>" + escapeHtml(t("tnSrc")) + " · " + tr.lat.toFixed(6) + ", " + tr.lon.toFixed(6) + " · " + tr.bearing + "° " + compassDir(tr.bearing) + "</div>";
+    host.innerHTML = html;
+  }
+
+  /* --- location verdict --- */
+  function verdictSystem(){
+    var lang = (LANG === "my") ? "Burmese (မြန်မာဘာသာ), keeping technical terms in English" : "English";
+    return [
+      "You are the lead OSINT geolocation analyst writing the FINAL LOCATION VERDICT for a video or photo, like a careful verification report.",
+      "You receive: (1) a north-up satellite image around the best candidate with a red/white crosshair; (2) field-check results for every candidate (consistency, match score, evidence, mismatches, refined coordinates, reverse-geocoded place, nearby features); (3) same-area imagery over time (up to 4 acquisition dates, Esri Wayback) and a terrain horizon profile (Copernicus DEM 90 m); (4) caption / speech / background clues supplied by the user (leads, not facts); (5) original frames; (6) the earlier analysis.",
+      "Decide the single best location. Be strict: if the evidence is weak, say so, lower the confidence, widen the radius, and never pretend the spot is exact. Estimate an accuracy radius in metres that honestly covers the uncertainty (e.g. 25, 50, 100, 300, 1000, 5000).",
+      "The radius is an approximate estimated area, NOT a statistical confidence interval — say this in the limits. Say explicitly if the filming date is unverified, if the imagery is older than the event, if there are no readable GPS coordinates, or if key features are obscured.",
+      "Write in " + lang + ": a short intro, then sections: Why this is the best match; Checks performed (one bullet per check — field check, imagery over time, terrain horizon, map database, caption/speech clues — each marked pass / partial / fail with a reason); Limits on accuracy; What would confirm or reject it. End with exactly one line:",
+      "VERDICT_JSON: {\"lat\":0.0,\"lon\":0.0,\"label\":\"short place name\",\"precisionM\":50,\"confidence\":\"high|medium|low\",\"whyBest\":[\"...\"],\"checks\":[{\"name\":\"field check\",\"status\":\"pass|partial|fail\",\"note\":\"...\"}],\"limits\":[\"...\"],\"nextSteps\":[\"...\"],\"summary\":\"one sentence\"}"
+    ].join("\n");
+  }
+  function runVerdict(){
+    var btn = $("btnVerdict"), st = $("verdictStatus"), wrap = $("verdictWrap");
+    if(state.verdictBusy) return;
+    var key = $("aiKey").value.trim();
+    if(!state.file){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedFile"); return; }
+    if(!key){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("fcNeedKey"); return; }
+    var fcs = (state.fieldChecks || []).slice();
+    if(!fcs.length){ wrap.classList.add("on"); st.className = "fc-status err"; st.textContent = t("vdNeedFc"); return; }
+    fcs.sort(function(a, b){
+      var ra = (a.consistent === "yes" ? 0 : (a.consistent === "uncertain" ? 1 : 2)) * 1000 - (a.matchScore || 0);
+      var rb = (b.consistent === "yes" ? 0 : (b.consistent === "uncertain" ? 1 : 2)) * 1000 - (b.matchScore || 0);
+      return ra - rb;
+    });
+    var best = fcs[0];
+    var base = $("aiBase").value.trim().replace(/\/+$/, "");
+    var model = $("aiModel").value.trim();
+    saveSettings();
+    state.verdictBusy = true;
+    if(btn) btn.disabled = true;
+    wrap.classList.add("on");
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("vdRunning", { a:best.label }));
+    var clues = getClues();
+    var to = terrainOpts();
+    var selFrames = state.frames.filter(function(f){ return f.selected && f.dataUrl; });
+    var refFrames = [];
+    if(selFrames.length){
+      refFrames.push(selFrames[0]);
+      if(selFrames.length > 2) refFrames.push(selFrames[Math.floor(selFrames.length / 2)]);
+      else if(selFrames.length === 2) refFrames.push(selFrames[1]);
+    }
+    Promise.all([
+      new Promise(function(res){ if(state.imageryTime && Math.abs(state.imageryTime.lat - best.lat) < 1e-4 && Math.abs(state.imageryTime.lon - best.lon) < 1e-4) res(state.imageryTime); else imageryTimeAt(best.lat, best.lon, res); }),
+      new Promise(function(res){ if(state.terrain && Math.abs(state.terrain.lat - best.lat) < 1e-4 && Math.abs(state.terrain.lon - best.lon) < 1e-4) res(state.terrain); else terrainProfile(best.lat, best.lon, to.bearing, to.distKm, to.eyeM, res); }),
+      new Promise(function(res){ snapshotAround(best.lat, best.lon, 17, 640, 480, false, function(url, info){ res({ url:url, info:info }); }); })
+    ]).then(function(r){
+      var it = r[0], tr = r[1], snap = r[2];
+      var lines = [];
+      lines.push("FINAL LOCATION VERDICT REQUEST");
+      lines.push("");
+      lines.push("CANDIDATES CHECKED (best first):");
+      fcs.slice(0, 3).forEach(function(fc, i){
+        lines.push((i + 1) + ". \"" + fc.label + "\" at " + fc.lat.toFixed(6) + ", " + fc.lon.toFixed(6) + " — field check: " + fc.consistent + (fc.matchScore !== null && fc.matchScore !== undefined ? ", match " + fc.matchScore + "/100" : "") + ", confidence " + (fc.verdictConfidence || "?") + (fc.place ? ", place: " + fc.place : "") + (fc.refined ? "; suggested refinement: " + fc.refined.lat.toFixed(6) + ", " + fc.refined.lon.toFixed(6) : ""));
+        if(fc.evidence && fc.evidence.length) lines.push("   evidence: " + fc.evidence.slice(0, 6).join(" | "));
+        if(fc.mismatches && fc.mismatches.length) lines.push("   mismatches: " + fc.mismatches.slice(0, 6).join(" | "));
+        if(fc.summary) lines.push("   summary: " + fc.summary);
+      });
+      lines.push("");
+      if(it && it.shots && it.shots.length) lines.push("IMAGERY OVER TIME at the best candidate (" + best.lat.toFixed(6) + ", " + best.lon.toFixed(6) + "): acquisition dates " + it.shots.map(function(s){ return s.date + " (z" + s.z + ", " + s.mpp.toFixed(2) + " m/px)"; }).join("; ") + ".");
+      else lines.push("IMAGERY OVER TIME: unavailable.");
+      if(tr) lines.push("TERRAIN HORIZON at the best candidate: bearing " + tr.bearing + "° (" + compassDir(tr.bearing) + "), eye " + tr.eyeM + " m, " + tr.distKm + " km; ground elevation " + Math.round(tr.elev0) + " m; skyline maximum " + tr.maxAngle.toFixed(2) + "° at " + tr.maxAtKm.toFixed(2) + " km; elevation range " + Math.round(tr.minElev) + "–" + Math.round(tr.maxElev) + " m.");
+      else lines.push("TERRAIN HORIZON: unavailable.");
+      if(clues) lines.push("USER-PROVIDED CLUES (caption / speech / background — leads to verify, not facts):\n" + clues.slice(0, 1500));
+      var clean = stripCandidates(state.analysis || "").slice(0, 1800);
+      if(clean) lines.push("PREVIOUS ANALYSIS SUMMARY:\n" + clean);
+      lines.push("");
+      lines.push("Give the final location verdict now. Answer in " + (LANG === "my" ? "Burmese" : "English") + " and end with the VERDICT_JSON line.");
+      var imgs = [];
+      if(snap && snap.url) imgs.push({ url:snap.url, caption:"Satellite image around the best candidate (" + best.lat.toFixed(6) + ", " + best.lon.toFixed(6) + "), north-up, crosshair = candidate, " + snap.info.widthM + " m × " + snap.info.heightM + " m, " + snap.info.mpp.toFixed(2) + " m/px." });
+      if(it && it.url) imgs.push({ url:it.url, caption:"Imagery over time at the best candidate — same extent, left to right oldest to newest: " + it.shots.map(function(s){ return s.date; }).join(", ") + "." });
+      if(tr && tr.url) imgs.push({ url:tr.url, caption:"Terrain horizon profile from the best candidate towards bearing " + tr.bearing + "° (Copernicus DEM 90 m), eye " + tr.eyeM + " m." });
+      refFrames.forEach(function(f, k){ imgs.push({ url:f.dataUrl, caption:"Video/photo frame " + (k + 1) + (f.time === null || f.time === undefined ? "" : " at " + fmtTime(f.time)) + "." }); });
+      lines.push("");
+      lines.push("ATTACHED IMAGES:");
+      imgs.forEach(function(im, k){ lines.push("Image " + (k + 1) + ": " + im.caption); });
+      var content = [{ type:"text", text: lines.join("\n") }];
+      imgs.forEach(function(im){ content.push({ type:"image_url", image_url:{ url:im.url, detail:"high" } }); });
+      return aiPost(base, key, { model: model, temperature: 0.15, messages: [ { role:"system", content: verdictSystem() }, { role:"user", content: content } ] }, {}).then(function(d){
+        var text = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+        if(!text) throw new Error("Empty response");
+        var j = extractJsonAfter(text, "VERDICT_JSON:") || extractJsonAfter(text, "VERDICT_JSON") || {};
+        var lat = Number(j.lat), lon = Number(j.lon);
+        if(!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180){ lat = best.lat; lon = best.lon; }
+        var pm = Number(j.precisionM);
+        if(!isFinite(pm) || pm <= 0) pm = 100;
+        pm = Math.max(5, Math.min(200000, Math.round(pm)));
+        var conf = String(j.confidence || "low").toLowerCase();
+        if(conf !== "high" && conf !== "medium" && conf !== "low") conf = "low";
+        function strArr(x, n){ return Array.isArray(x) ? x.map(function(v){ return String(v); }).filter(function(v){ return v.length > 0; }).slice(0, n || 8) : []; }
+        var checks = [];
+        if(Array.isArray(j.checks)){
+          j.checks.slice(0, 8).forEach(function(c){
+            if(!c || typeof c !== "object") return;
+            var s = String(c.status || "").toLowerCase();
+            if(s !== "pass" && s !== "partial" && s !== "fail") s = "partial";
+            checks.push({ name:String(c.name || ""), status:s, note:String(c.note || "") });
+          });
+        }
+        var rec = {
+          lat:Number(lat.toFixed(6)), lon:Number(lon.toFixed(6)), label:String(j.label || best.label || ""),
+          precisionM:pm, confidence:conf, whyBest:strArr(j.whyBest, 8), checks:checks, limits:strArr(j.limits, 8), nextSteps:strArr(j.nextSteps, 8),
+          summary:String(j.summary || ""), text:stripFieldJson(text, "VERDICT_JSON"), at:new Date().toISOString(),
+          snap:null, snapBusy:false, snapTried:false,
+          evidence: { fieldCheck:{ label:best.label, consistent:best.consistent, matchScore:best.matchScore }, imageryDates: (it && it.shots) ? it.shots.map(function(s){ return s.date; }) : [], horizon: tr ? { bearing:tr.bearing, maxAngle:Number(tr.maxAngle.toFixed(2)), maxAtKm:Number(tr.maxAtKm.toFixed(2)), elev0:Number(tr.elev0.toFixed(1)) } : null, clues: clues ? true : false }
+        };
+        state.verdict = rec;
+        var dup = (state.candidates || []).some(function(x){ return Math.abs(x.lat - rec.lat) < 1e-5 && Math.abs(x.lon - rec.lon) < 1e-5; });
+        if(!dup){ state.candidates.unshift({ lat:rec.lat, lon:rec.lon, label:rec.label || best.label, confidence:rec.confidence }); renderCandidates(state.candidates); }
+        st.className = "fc-status";
+        st.textContent = t("vdDone", { a:rec.label + " · " + rec.lat.toFixed(6) + ", " + rec.lon.toFixed(6) });
+        renderVerdict();
+      });
+    }).catch(function(err){
+      st.className = "fc-status err";
+      st.textContent = t("vdErr", { a: err && err.message ? err.message : String(err) });
+    }).then(function(){
+      state.verdictBusy = false;
+      if(btn) btn.disabled = false;
+    });
+  }
+  function renderVerdict(){
+    var host = $("verdictOut"), wrap = $("verdictWrap");
+    if(!host || !wrap) return;
+    var v = state.verdict;
+    if(!v){ host.innerHTML = ""; return; }
+    wrap.classList.add("on");
+    var conf = (v.confidence === "high" || v.confidence === "medium") ? v.confidence : "low";
+    var html = "<div class='fc-card'>";
+    html += "<div class='vd-head'><b>" + escapeHtml(v.label || "—") + "</b><span class='vd-coord'>" + v.lat.toFixed(6) + ", " + v.lon.toFixed(6) + "</span>" +
+      "<span class='vd-chip prec'>±" + (v.precisionM >= 1000 ? (v.precisionM / 1000) + " km" : v.precisionM + " m") + "</span>" +
+      "<span class='vd-chip " + conf + "'>" + escapeHtml(t("vdConf")) + ": " + escapeHtml(conf) + "</span></div>";
+    if(v.snap) html += "<img class='vd-snap' src='" + v.snap + "' alt='Estimated location'>";
+    else if(v.snapBusy) html += "<div class='fc-status'><span class='spinner'></span>" + escapeHtml(t("mapLoading")) + "</div>";
+    if(v.summary) html += "<div class='vd-sum'>" + escapeHtml(v.summary) + "</div>";
+    if(v.whyBest && v.whyBest.length) html += "<div class='vd-sec'>" + escapeHtml(t("vdWhy")) + "</div><ul class='vd-list'>" + v.whyBest.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+    if(v.checks && v.checks.length){
+      html += "<div class='vd-sec'>" + escapeHtml(t("vdChecks")) + "</div><ul class='vd-checks'>" + v.checks.map(function(c){
+        var s = (c.status === "pass" || c.status === "fail") ? c.status : "partial";
+        var lab = s === "pass" ? t("vdStPass") : (s === "fail" ? t("vdStFail") : t("vdStWarn"));
+        return "<li><span class='vd-st " + s + "'>" + escapeHtml(lab) + "</span><span><span class='vd-cn'>" + escapeHtml(c.name) + "</span>" + escapeHtml(c.note) + "</span></li>";
+      }).join("") + "</ul>";
+    }
+    if(v.limits && v.limits.length) html += "<div class='vd-sec'>" + escapeHtml(t("vdLimits")) + "</div><ul class='vd-list lim'>" + v.limits.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+    if(v.nextSteps && v.nextSteps.length) html += "<div class='vd-sec'>" + escapeHtml(t("vdNext")) + "</div><ul class='vd-list next'>" + v.nextSteps.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+    if(v.text) html += "<details class='fc-more'><summary>" + escapeHtml(t("fcRead")) + "</summary><div class='fc-body report'>" + renderReport(v.text) + "</div></details>";
+    html += "<div class='fc-actions'>" +
+      "<button type='button' class='btn small primary vd-show'>" + escapeHtml(t("vdShow")) + "</button>" +
+      "<button type='button' class='btn small vd-add'>" + escapeHtml(t("vdAdd")) + "</button>" +
+      "</div>";
+    html += "<div class='vd-note'>" + escapeHtml(t("vdNote")) + "</div>";
+    html += "<div class='fc-src'>" + escapeHtml(t("vdSrc")) + "</div>";
+    html += "</div>";
+    host.innerHTML = html;
+    var sb = host.querySelector(".vd-show");
+    if(sb) sb.addEventListener("click", function(){ flyTo(v.lat, v.lon, 17, v.label || "Verdict"); });
+    var ab = host.querySelector(".vd-add");
+    if(ab) ab.addEventListener("click", function(){
+      var dup = (state.candidates || []).some(function(x){ return Math.abs(x.lat - v.lat) < 1e-5 && Math.abs(x.lon - v.lon) < 1e-5; });
+      if(!dup){ state.candidates.push({ lat:v.lat, lon:v.lon, label:v.label || "Verdict", confidence:v.confidence }); renderCandidates(state.candidates); }
+      flyTo(v.lat, v.lon, 17, v.label || "Verdict");
+    });
+    if(!v.snap && !v.snapBusy && !v.snapTried){
+      v.snapBusy = true; v.snapTried = true;
+      snapshotAround(v.lat, v.lon, 17, 640, 480, false, function(url){ v.snap = url || null; v.snapBusy = false; if(state.verdict === v) renderVerdict(); }, v.precisionM);
+    }
+  }
+  function verdictTextLines(L){
+    var v = state.verdict;
+    if(!v) return;
+    L.push(""); L.push(t("txtVerdict"));
+    L.push((v.label || "—") + " — " + v.lat.toFixed(6) + ", " + v.lon.toFixed(6) + " · ±" + (v.precisionM >= 1000 ? (v.precisionM / 1000) + " km" : v.precisionM + " m") + " · " + t("vdConf") + ": " + v.confidence);
+    if(v.summary) L.push(v.summary);
+    if(v.whyBest && v.whyBest.length){ L.push(t("vdWhy") + ":"); v.whyBest.forEach(function(x){ L.push("- " + x); }); }
+    if(v.checks && v.checks.length){ L.push(t("vdChecks") + ":"); v.checks.forEach(function(c){ L.push("- [" + c.status + "] " + c.name + ": " + c.note); }); }
+    if(v.limits && v.limits.length){ L.push(t("vdLimits") + ":"); v.limits.forEach(function(x){ L.push("- " + x); }); }
+    if(v.nextSteps && v.nextSteps.length){ L.push(t("vdNext") + ":"); v.nextSteps.forEach(function(x){ L.push("- " + x); }); }
+  }
+  if($("clues")) $("clues").addEventListener("input", function(){ state.clues = getClues(); });
+  if($("btnImageryTime")) $("btnImageryTime").addEventListener("click", runImageryTime);
+  if($("btnTimeClear")) $("btnTimeClear").addEventListener("click", function(){ state.imageryTime = null; if($("timeOut")) $("timeOut").innerHTML = ""; if($("timeWrap")) $("timeWrap").classList.remove("on"); if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; } });
+  if($("btnTerrain")) $("btnTerrain").addEventListener("click", function(){ if($("terrainWrap")) $("terrainWrap").classList.add("on"); runTerrain(); });
+  if($("btnTerrainRun")) $("btnTerrainRun").addEventListener("click", runTerrain);
+  if($("btnTerrainClear")) $("btnTerrainClear").addEventListener("click", function(){ state.terrain = null; if($("terrainOut")) $("terrainOut").innerHTML = ""; if($("terrainWrap")) $("terrainWrap").classList.remove("on"); if($("terrainStatus")){ $("terrainStatus").textContent = ""; $("terrainStatus").className = "fc-status"; } });
+  if($("btnVerdict")) $("btnVerdict").addEventListener("click", runVerdict);
+  if($("btnVerdictClear")) $("btnVerdictClear").addEventListener("click", function(){ state.verdict = null; if($("verdictOut")) $("verdictOut").innerHTML = ""; if($("verdictWrap")) $("verdictWrap").classList.remove("on"); if($("verdictStatus")){ $("verdictStatus").textContent = ""; $("verdictStatus").className = "fc-status"; } });
+
   /* ---------- field check: map database + web + satellite cross-check ---------- */
   function geoQuery(params){
     var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
@@ -4043,7 +5125,7 @@
 
   // Compose a north-up Esri World Imagery snapshot around any point, with a
   // centre crosshair, a round scale bar and m/px so the model can judge sizes.
-  function snapshotAround(lat, lon, z, W, H, withLabels, cb){
+  function snapshotAround(lat, lon, z, W, H, withLabels, cb, circleM){
     z = Math.max(3, Math.min(18, Math.round(z)));
     var cx = lngToX(lon, z), cy = latToY(lat, z);
     var canvas = document.createElement("canvas");
@@ -4078,6 +5160,25 @@
       ctx.strokeStyle = "#e5322d"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(W/2 - 18, H/2); ctx.lineTo(W/2 + 18, H/2); ctx.moveTo(W/2, H/2 - 18); ctx.lineTo(W/2, H/2 + 18); ctx.stroke();
       var mpp = metersPerPixel(lat, z);
+      if(circleM && circleM > 0){
+        var rpx = Math.max(6, Math.min(circleM / mpp, Math.min(W, H) / 2 - 14));
+        ctx.save();
+        ctx.strokeStyle = "rgba(20,17,43,.55)"; ctx.lineWidth = 6; ctx.setLineDash([11, 8]);
+        ctx.beginPath(); ctx.arc(W/2, H/2, rpx, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#ffd54a"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(W/2, H/2, rpx, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        var cl = "±" + (circleM >= 1000 ? (circleM / 1000) + " km" : circleM + " m");
+        ctx.font = "700 12px ui-monospace,Menlo,monospace";
+        var cw = ctx.measureText(cl).width + 14;
+        var lx = W/2 + rpx * 0.72, ly = H/2 - rpx * 0.72 - 12;
+        if(lx + cw > W - 8) lx = W - 8 - cw;
+        if(ly < 8) ly = 8;
+        ctx.fillStyle = "rgba(15,12,40,.78)"; ctx.fillRect(lx, ly, cw, 20);
+        ctx.fillStyle = "#ffd54a"; ctx.textBaseline = "middle";
+        ctx.fillText(cl, lx + 7, ly + 10);
+        ctx.restore();
+      }
       var target = mpp * 90, pow = Math.pow(10, Math.floor(Math.log(target) / Math.LN10)), nice = pow;
       [1, 2, 5, 10].forEach(function(k){ if(pow * k <= target) nice = pow * k; });
       var barPx = nice / mpp;
@@ -4121,9 +5222,9 @@
     var lang = (LANG === "my") ? "Burmese (မြန်မာဘာသာ), keeping technical terms in English" : "English";
     return [
       "You are an expert OSINT imagery analyst performing a FIELD CHECK of one candidate location for a video or photo.",
-      "You receive: (1) satellite imagery around the candidate — a wide context image and a detail image, both north-up, with a red/white crosshair on the candidate point, a scale bar and metres-per-pixel; (2) map-database facts (reverse geocoding, nearby Wikipedia articles, nearby named OpenStreetMap features); (3) original frames from the video/photo; (4) the previous analysis summary.",
-      "Your job: judge strictly whether the candidate location is consistent with what the frames show. Compare: terrain and slope, field/crop patterns and vegetation, buildings and roof colours/shapes, roads/paths/intersections, tree lines, water, distance and direction to the named features, and whether the sun/shadow direction is plausible.",
-      "Do not hand-wave and do not invent features you cannot see in the imagery. If the satellite detail is too blurry or the frames lack matching features, say 'uncertain'.",
+      "You receive: (1) satellite imagery around the candidate — a wide context image and a detail image, both north-up, with a red/white crosshair on the candidate point, a scale bar and metres-per-pixel; (2) a same-area IMAGERY OVER TIME strip — up to 4 satellite snapshots of the same extent at different acquisition dates (Esri Wayback), left to right oldest to newest; (3) a TERRAIN HORIZON PROFILE from the Copernicus DEM (90 m) looking from the candidate towards a given bearing, where the filled silhouette is the skyline/ridgeline a camera at that spot would see; (4) map-database facts (reverse geocoding, nearby Wikipedia articles, nearby named OpenStreetMap features); (5) original frames from the video/photo; (6) optional user-supplied caption / speech / background clues (leads to verify, never facts); (7) the previous analysis summary.",
+      "Your job: judge strictly whether the candidate location is consistent with what the frames show. Compare: terrain and slope, the horizon/ridgeline shape against the skyline in the frames, field/crop patterns and vegetation, buildings and roof colours/shapes — and whether the buildings visible in the frames existed on the imagery dates or changed between them — roads/paths/intersections, tree lines, water, distance and direction to the named features, and whether the sun/shadow direction is plausible.",
+      "Do not hand-wave and do not invent features you cannot see in the imagery. If the satellite detail is too blurry or the frames lack matching features, say 'uncertain'. In 'evidence' say which image or date supports each point (e.g. 'the 2024-01-18 snapshot shows the same three-roof cluster north of the track'). In 'mismatches' list everything that does not fit, including clues that contradict the imagery.",
       "If the evidence points to a slightly different spot nearby (same field, adjacent building, next junction), give refined coordinates.",
       "Write your answer in " + lang + ": a short intro, then bullet lists of evidence and mismatches. End with exactly one line:",
       "FIELD_JSON: {\"consistent\":\"yes|no|uncertain\",\"matchScore\":0-100,\"evidence\":[\"...\"],\"mismatches\":[\"...\"],\"refined\":{\"lat\":0.0,\"lon\":0.0,\"label\":\"short place name\"}|null,\"confidence\":\"high|medium|low\",\"summary\":\"one sentence\"}"
@@ -4147,7 +5248,15 @@
       html += "<span class='fc-fact" + (fc.wiki && fc.wiki.length ? "" : " dim") + "'>" + escapeHtml(t("fcWiki")) + ": " + (fc.wiki && fc.wiki.length ? fc.wiki.length + " · " + escapeHtml(fc.wiki[0].title + " (" + fc.wiki[0].distM + " m)") : escapeHtml(t("fcNoWiki"))) + "</span>";
       html += "<span class='fc-fact" + (fc.poi && fc.poi.length ? "" : " dim") + "'>" + escapeHtml(t("fcPoi")) + ": " + (fc.poi && fc.poi.length ? fc.poi.length + " · " + escapeHtml(fc.poi[0].name + " (" + fc.poi[0].distM + " m)") : escapeHtml(t("fcNoPoi"))) + "</span>";
       html += "<span class='fc-fact" + ((fc.sat && fc.sat.detail) ? "" : " dim") + "'>" + escapeHtml(t("fcSat")) + ": " + ((fc.sat && fc.sat.detail) ? ("z18 · " + fc.sat.detail.widthM + " m") : "—") + "</span>";
+      html += "<span class='fc-fact" + ((fc.imagery && fc.imagery.shots && fc.imagery.shots.length) ? "" : " dim") + "'>" + escapeHtml(t("fcTime")) + ": " + ((fc.imagery && fc.imagery.shots && fc.imagery.shots.length) ? escapeHtml(fc.imagery.shots.length + " · " + fc.imagery.shots[0].date + " → " + fc.imagery.shots[fc.imagery.shots.length - 1].date) : "—") + "</span>";
+      html += "<span class='fc-fact" + (fc.terrain ? "" : " dim") + "'>" + escapeHtml(t("fcTerrain")) + ": " + (fc.terrain ? escapeHtml(fc.terrain.maxAngle.toFixed(2) + "° @ " + fc.terrain.maxAtKm.toFixed(2) + " km · " + fc.terrain.bearing + "°") : "—") + "</span>";
       html += "</div>";
+      if((fc.imagery && fc.imagery.url) || (fc.terrain && fc.terrain.url)){
+        html += "<div class='fc-evi'>";
+        if(fc.imagery && fc.imagery.url) html += "<figure><img src='" + fc.imagery.url + "' alt=''><figcaption>" + escapeHtml(t("fcEviTime")) + " · " + escapeHtml(fc.imagery.shots.map(function(s){ return s.date; }).join(" · ")) + "</figcaption></figure>";
+        if(fc.terrain && fc.terrain.url) html += "<figure><img src='" + fc.terrain.url + "' alt=''><figcaption>" + escapeHtml(t("fcEviTerr")) + " · " + fc.terrain.bearing + "° " + escapeHtml(compassDir(fc.terrain.bearing)) + " · " + fc.terrain.eyeM + " m · " + fc.terrain.distKm + " km</figcaption></figure>";
+        html += "</div>";
+      }
       if(fc.summary) html += "<div class='fc-body'><p>" + escapeHtml(fc.summary) + "</p></div>";
       if(fc.evidence && fc.evidence.length){
         html += "<div class='fc-ev-lbl'>" + escapeHtml(t("fcEvidence")) + "</div><ul class='fc-ev'>" + fc.evidence.map(function(e){ return "<li>" + escapeHtml(e) + "</li>"; }).join("") + "</ul>";
@@ -4164,7 +5273,7 @@
       }
       html += "<button type='button' class='btn small fc-fly' data-idx='" + idx + "'>" + escapeHtml(t("mpZoom")) + "</button>";
       html += "</div>";
-      html += "<div class='fc-src'>" + escapeHtml(t("fcSatCap")) + ": z13 · " + escapeHtml(t("fcSatDetail")) + ": z18 · " + escapeHtml(t("fcGeo")) + ": Nominatim · " + escapeHtml(t("fcWiki")) + ": Wikipedia · " + escapeHtml(t("fcPoi")) + ": OpenStreetMap</div>";
+      html += "<div class='fc-src'>" + escapeHtml(t("fcSrc")) + "</div>";
       html += "</div>";
     });
     host.innerHTML = html;
@@ -4211,6 +5320,8 @@
       else if(selFrames.length === 2) refFrames.push(selFrames[1]);
     }
     var clean = stripCandidates(state.analysis || "").slice(0, 2200);
+    var clues = getClues();
+    var to = terrainOpts();
     var chain = Promise.resolve();
     var doneCount = 0;
     cands.forEach(function(c, ci){
@@ -4221,9 +5332,11 @@
           geoWiki(c.lat, c.lon, 5000),
           geoPoi(c.lat, c.lon, 1500),
           new Promise(function(res){ snapshotAround(c.lat, c.lon, 13, 512, 384, true, function(url, info){ res({ url:url, info:info }); }); }),
-          new Promise(function(res){ snapshotAround(c.lat, c.lon, 18, 512, 512, false, function(url, info){ res({ url:url, info:info }); }); })
+          new Promise(function(res){ snapshotAround(c.lat, c.lon, 18, 512, 512, false, function(url, info){ res({ url:url, info:info }); }); }),
+          new Promise(function(res){ imageryTimeAt(c.lat, c.lon, function(it){ res(it); }); }),
+          new Promise(function(res){ terrainProfile(c.lat, c.lon, to.bearing, to.distKm, to.eyeM, function(tr){ res(tr); }); })
         ]).then(function(r){
-          var geo = r[0], wiki = r[1], poi = r[2], satCap = r[3], satDet = r[4];
+          var geo = r[0], wiki = r[1], poi = r[2], satCap = r[3], satDet = r[4], it = r[5], tr = r[6];
           var place = geoPlaceText(geo);
           var lines = [];
           lines.push("CANDIDATE " + (ci + 1) + ": \"" + c.label + "\" at " + c.lat.toFixed(6) + ", " + c.lon.toFixed(6) + " (AI confidence: " + (c.confidence || "?") + ")");
@@ -4237,10 +5350,19 @@
             lines.push("NEARBY NAMED OPENSTREETMAP FEATURES (within ~1.5 km, nearest first):");
             poi.slice(0, 25).forEach(function(p2){ lines.push("- " + p2.name + (p2.nameEn && p2.nameEn !== p2.name ? " / " + p2.nameEn : "") + " [" + (p2.category || "feature") + "] " + p2.distM + " m"); });
           }else lines.push("NEARBY NAMED OPENSTREETMAP FEATURES: none found");
+          if(it && it.shots && it.shots.length){
+            lines.push("SAME-AREA IMAGERY OVER TIME (Esri Wayback; acquisition dates from Esri metadata): " + it.shots.map(function(s){ return s.date + " (z" + s.z + ", " + s.mpp.toFixed(2) + " m/px" + (s.resM ? ", source resolution " + s.resM + " m" : "") + ")"; }).join("; "));
+          }else lines.push("SAME-AREA IMAGERY OVER TIME: unavailable for this spot");
+          if(tr){
+            lines.push("TERRAIN HORIZON PROFILE (Copernicus DEM 90 m, Open-Meteo): observer at the candidate, bearing " + tr.bearing + "° (" + compassDir(tr.bearing) + "), eye height " + tr.eyeM + " m, sampled to " + tr.distKm + " km. Ground elevation at candidate " + tr.elev0.toFixed(1) + " m; skyline maximum " + tr.maxAngle.toFixed(2) + "° at " + tr.maxAtKm.toFixed(2) + " km; elevation range along the profile " + Math.round(tr.minElev) + "–" + Math.round(tr.maxElev) + " m.");
+          }else lines.push("TERRAIN HORIZON PROFILE: unavailable for this spot");
+          if(clues) lines.push("USER-PROVIDED CLUES (caption / speech / background — leads to verify, not facts):\n" + clues.slice(0, 1200));
           lines.push("");
           var imgs = [];
           if(satCap.url){ imgs.push({ url:satCap.url, caption:"Satellite CONTEXT image around the candidate: Esri World Imagery zoom 13, north-up, " + satCap.info.widthM + " m × " + satCap.info.heightM + " m, " + satCap.info.mpp.toFixed(2) + " m/px, crosshair = candidate." }); }
           if(satDet.url){ imgs.push({ url:satDet.url, caption:"Satellite DETAIL image around the candidate: Esri World Imagery zoom 18, north-up, " + satDet.info.widthM + " m × " + satDet.info.heightM + " m, " + satDet.info.mpp.toFixed(2) + " m/px, crosshair = candidate." }); }
+          if(it && it.url){ imgs.push({ url:it.url, caption:"IMAGERY OVER TIME around the candidate — " + it.shots.length + " satellite snapshots of the same extent, left to right oldest to newest: " + it.shots.map(function(s){ return s.date; }).join(", ") + " (Esri Wayback; dates are acquisition dates). Compare buildings, roofs, roads, tracks, trees and field boundaries across dates and with the frames." }); }
+          if(tr && tr.url){ imgs.push({ url:tr.url, caption:"TERRAIN HORIZON PROFILE from Copernicus DEM (90 m): looking from the candidate towards bearing " + tr.bearing + "° (" + compassDir(tr.bearing) + "), eye " + tr.eyeM + " m, 0–" + tr.distKm + " km. The filled silhouette is the skyline/ridgeline a camera at the candidate would see in that direction — compare its shape with the ridgeline in the video." }); }
           refFrames.forEach(function(f, k){ imgs.push({ url:f.dataUrl, caption:"Video/photo frame " + (k + 1) + (f.time === null || f.time === undefined ? "" : " at " + fmtTime(f.time)) + "." }); });
           lines.push("ATTACHED IMAGES:");
           imgs.forEach(function(im, k){ lines.push("Image " + (k + 1) + ": " + im.caption); });
@@ -4260,6 +5382,8 @@
               place: place, geo: geo ? { displayName: geo.displayName, category: geo.category, type: geo.type, address: geo.address } : null,
               wiki: wiki.slice(0, 5), poi: poi.slice(0, 25),
               sat: { context: satCap.url ? { z:13, widthM: satCap.info.widthM, mpp: Number(satCap.info.mpp.toFixed(3)) } : null, detail: satDet.url ? { z:18, widthM: satDet.info.widthM, mpp: Number(satDet.info.mpp.toFixed(3)) } : null },
+              imagery: (it && it.url) ? { url:it.url, shots:it.shots } : null,
+              terrain: (tr && tr.url) ? { url:tr.url, bearing:tr.bearing, distKm:tr.distKm, eyeM:tr.eyeM, elev0:Number(tr.elev0.toFixed(1)), maxAngle:Number(tr.maxAngle.toFixed(2)), maxAtKm:Number(tr.maxAtKm.toFixed(2)) } : null,
               consistent: String(j.consistent || "uncertain").toLowerCase(),
               matchScore: (typeof j.matchScore === "number" && isFinite(j.matchScore)) ? Math.max(0, Math.min(100, Math.round(j.matchScore))) : null,
               evidence: Array.isArray(j.evidence) ? j.evidence.map(String).slice(0, 8) : [],
@@ -5799,9 +6923,13 @@
         return { spread: compareSpreadText(), consensus: compareClusters(), models: ok.map(function(c){ return { model:c.model, ms:c.ms, candidates:c.candidates || [], text: stripCandidates(c.text || "") }; }) };
       })(),
       fieldChecks: (state.fieldChecks || []).map(function(fc){
-        return { lat:Number(fc.lat.toFixed(6)), lon:Number(fc.lon.toFixed(6)), label:fc.label, consistent:fc.consistent, matchScore:fc.matchScore, confidence:fc.verdictConfidence || null, evidence:fc.evidence || [], mismatches:fc.mismatches || [], refined:fc.refined || null, place:fc.place || "", summary:fc.summary || "", wiki:(fc.wiki || []).map(function(w){ return { title:w.title, lang:w.lang, distM:w.distM }; }), poi:(fc.poi || []).slice(0, 15).map(function(p2){ return { name:p2.name, category:p2.category, distM:p2.distM }; }), sat:fc.sat || null };
+        return { lat:Number(fc.lat.toFixed(6)), lon:Number(fc.lon.toFixed(6)), label:fc.label, consistent:fc.consistent, matchScore:fc.matchScore, confidence:fc.verdictConfidence || null, evidence:fc.evidence || [], mismatches:fc.mismatches || [], refined:fc.refined || null, place:fc.place || "", summary:fc.summary || "", wiki:(fc.wiki || []).map(function(w){ return { title:w.title, lang:w.lang, distM:w.distM }; }), poi:(fc.poi || []).slice(0, 15).map(function(p2){ return { name:p2.name, category:p2.category, distM:p2.distM }; }), sat:fc.sat || null, imagery:(fc.imagery && fc.imagery.shots) ? fc.imagery.shots.map(function(s){ return { date:s.date, rel:s.rel, relDate:s.relDate, z:s.z, mpp:s.mpp, resM:s.resM }; }) : null, terrain:fc.terrain || null };
       }),
       detailPass: state.detailPass ? { time: state.detailPass.time, readable: state.detailPass.readable, signs: state.detailPass.signs, plates: state.detailPass.plates, landmarks: state.detailPass.landmarks, clothing: state.detailPass.clothing, otherClues: state.detailPass.otherClues, note: state.detailPass.note } : null,
+      clues: getClues() || null,
+      imageryTime: state.imageryTime ? { lat:Number(state.imageryTime.lat.toFixed(6)), lon:Number(state.imageryTime.lon.toFixed(6)), shots: state.imageryTime.shots.map(function(s){ return { date:s.date, rel:s.rel, relDate:s.relDate, z:s.z, mpp:s.mpp, resM:s.resM }; }) } : null,
+      terrain: state.terrain ? { lat:Number(state.terrain.lat.toFixed(6)), lon:Number(state.terrain.lon.toFixed(6)), bearing:state.terrain.bearing, distKm:state.terrain.distKm, eyeM:state.terrain.eyeM, elev0:Number(state.terrain.elev0.toFixed(1)), minElev:state.terrain.minElev, maxElev:state.terrain.maxElev, maxAngle:Number(state.terrain.maxAngle.toFixed(2)), maxAtKm:Number(state.terrain.maxAtKm.toFixed(2)) } : null,
+      verdict: state.verdict ? { lat:state.verdict.lat, lon:state.verdict.lon, label:state.verdict.label, precisionM:state.verdict.precisionM, confidence:state.verdict.confidence, whyBest:state.verdict.whyBest, checks:state.verdict.checks, limits:state.verdict.limits, nextSteps:state.verdict.nextSteps, summary:state.verdict.summary, evidence:state.verdict.evidence || null } : null,
       checklist: checked,
       notes: $("notes").value.trim(),
       analysis: state.analysis || null

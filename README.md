@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-22 (round 25) · deployment `bfa8d540` · `index.html` = 374,592 bytes · 5,827 lines · 399 i18n keys per language
+**Latest snapshot:** 2026-12-22 (round 27) · deployment `0cf3d777` · `index.html` = 462,665 bytes · 6,955 lines · 466 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -30,7 +30,8 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 | Compare | Multi-model comparison with consensus and "use this result" |
 | Follow-up Q&A | Ask the model about the frames, answers with optional coordinates |
 | History | Analyses saved in `localStorage`, restore / delete / export / import |
-| Map | Esri World Imagery / Topo / OSM tiles, place search (Nominatim), elevation (Open-Meteo), fit bounds, zoom, labels overlay, satellite snapshot to canvas · **stays sharp at any zoom** (view-relative tile layout; auto-caps zoom where Esri has no sharper imagery and says so; failed tiles retry) |
+| Map | Esri World Imagery / Topo / OSM tiles, place search (Nominatim), elevation (Open-Meteo), fit bounds, zoom, labels overlay, satellite snapshot to canvas · **stays sharp at any zoom** (view-relative tile layout; provider zoom caps so blank tiles are never requested; previous zoom stays visible as a ghost layer while the new zoom loads; centre-first queue with retries; loading chip; trackpad wheel accumulation) |
+| Verification pipeline (R25–R27) | **Field check** (satellite context + detail, reverse geocode, Wikipedia, nearby OSM features, same-area imagery over time, terrain horizon, clues → `FIELD_JSON` verdict card with evidence/mismatches and refined spot) · **Read details** (4 × 2× sharpened crops → signs, plates, landmarks) · **Imagery over time** (up to 4 Esri Wayback dates with real acquisition dates from Esri metadata) · **Terrain horizon** (Copernicus DEM 90 m skyline profile along a bearing) · **Clue box** (caption, speech, background sounds, on-screen text) · **Location verdict** (best coordinates, ± accuracy radius with circle snapshot, confidence, why-best, pass/partial/fail checks, limits on accuracy, next steps — added to HTML/PDF/text/JSON reports) |
 | Tools | Distance & bearing measure (haversine), coordinate parser (lat/lon, Google Maps links, DMS), sun elevation / azimuth / shadow direction & ratio, crop tool, frame overlay opacity |
 | Reports | Printable report (PDF via print), HTML report download, plain-text copy, JSON/CSV export, batch mode with combined batch report |
 | UX | English default + EN/မြန်မာ toggle, click-only "i" tooltips, glassmorphism lavender/periwinkle/peach design, PWA (installable, offline shell), custom 404, OG/Twitter meta |
@@ -39,7 +40,7 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~375 KB, ~5,830 lines).
+index.html                     ← THE APP. Single self-contained file (~463 KB, ~6,955 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
   _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + /api/geo (reverse, search, wiki, poi) + static asset fallback
@@ -47,7 +48,9 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (374,592 bytes, round 25, sha256 ceea5ccd…)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (462,665 bytes, round 27, sha256 1055b310…)
+  arrpay2ai-2026-12-22-r26.html ← round 26 backup (386,098 bytes, map tile engine rewrite, sha256 e1b0b26d…)
+  arrpay2ai-2026-12-22-r25.html ← round 25 backup (374,592 bytes, field check + detail reading, sha256 ceea5ccd…)
   arrpay2ai-2026-12-22-r23.html ← round 23 backup (315,872 bytes, sha256 e2f726ff…)
   arrpay2ai-2026-12-22-r22.html ← round 22 backup (310,886 bytes)
   arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
@@ -56,7 +59,7 @@ PROJECT_CONTEXT.md             ← full project + conversation context for the n
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 tests/
   check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing + worker syntax & /api/geo contract
-  run_browser_tests.py         ← 13 headless-Chrome scenarios (105 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS
+  run_browser_tests.py         ← 15 headless-Chrome scenarios (138 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS, wheel/ghost/caps, Astra-style verification (imagery over time + terrain horizon + verdict)
 ```
 
 ## Run locally
@@ -118,7 +121,8 @@ Shortcuts:
 - **Streaming** — the main analysis and the synthesis stream the answer live (status line shows `receiving… N chars`). If the relay ignores `stream:true` and answers plain JSON, or rejects it with 400/422, the app transparently retries without streaming — nothing to configure.
 - **No coordinates?** — if the model answers `CANDIDATES_JSON: []`, use the row under the report: **Ask again**, **Analyze frame by frame**, or **Add more frames & re-analyze** (video only).
 - **Zooming the map** — the verification map renders at every zoom level; where the tile provider has no sharper imagery for that spot the app stops one level earlier and shows a short notice instead of gray placeholder tiles.
+- **Verifying a location like a report** — (1) optionally paste the post caption, spoken words and background sounds into **Caption, speech & background clues**; (2) run **Analyze selected frames**; (3) run **Field check** (it now also pulls same-area imagery over time and a terrain horizon profile for each candidate); (4) optionally run **Imagery over time** / **Terrain horizon** on the map yourself; (5) press **Location verdict** — you get the best coordinates, an estimated accuracy radius (± m) drawn as a dashed circle on a satellite snapshot, confidence, why it is the best match, which checks passed, the limits on accuracy and what would confirm or reject it.
 
 ## Credits
 
-Map tiles © Esri (World Imagery, World Topo Map, Reference labels) and © OpenStreetMap contributors · geocoding by Nominatim · elevation by Open-Meteo · AI by whatever endpoint you configure.
+Map tiles © Esri (World Imagery, World Topo Map, Reference labels, Wayback releases + acquisition metadata) and © OpenStreetMap contributors · geocoding by Nominatim · elevation & terrain horizon by Open-Meteo (Copernicus DEM GLO-90) · AI by whatever endpoint you configure.

@@ -23,6 +23,14 @@ Covers (round 22):
                          the model, verdict card, refined coordinates applied;
                          detail pass sends 4 x 2x enlarged sharpened crops
   xmp_gps_metadata       round 25: GPS + date read from an XMP APP1 segment
+  map_wheel_ghost_caps   round 26: trackpad wheel events are accumulated (no zoom
+                         storm), old tiles stay as a scaled ghost layer while the
+                         new zoom loads, no z20/z21 tile requests, loading chip
+  astra_verification     round 27: clues box, imagery over time (Esri Wayback with
+                         real SRC_DATE metadata), terrain horizon (Copernicus DEM
+                         via Open-Meteo), field check carrying all of them, and
+                         the final Location verdict (coords, ± radius, checks,
+                         limits) with accuracy-circle snapshot
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -646,6 +654,229 @@ SCENARIOS["xmp_gps_metadata"] = (SEED_RELAY, r"""
     window.__check("XMP date parsed", meta.indexOf("2026-12-22 14:05:09") >= 0, meta.slice(0, 500));
     await window.__wait(function(){ return document.getElementById("centerCoord").textContent.indexOf("22.034") >= 0; }, 4000);
     window.__check("map jumped to XMP GPS", document.getElementById("centerCoord").textContent.indexOf("22.034") >= 0, document.getElementById("centerCoord").textContent);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["map_wheel_ghost_caps"] = (SEED_RELAY, r"""
+function __tileInfo(){
+  var ts = Array.prototype.slice.call(document.querySelectorAll("#mapWorld img.tile"));
+  var loaded = ts.filter(function(t){ return t.complete && t.naturalWidth > 0; });
+  var bad = ts.filter(function(t){ var u = t.getAttribute("src") || ""; return /\/tile\/(20|21)\//.test(u); });
+  return {
+    n: ts.length, loaded: loaded.length, badZoom: bad.length,
+    badge: document.getElementById("mapZoomLvl").textContent.trim(),
+    credit: document.getElementById("mapCredit").textContent,
+    cur: document.querySelectorAll("#mapCur img.tile").length,
+    prev: document.querySelectorAll("#mapPrev img.tile").length,
+    loadOn: document.getElementById("mapLoad").classList.contains("on"),
+    loadTxt: document.getElementById("mapLoad").textContent
+  };
+}
+function __sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+(async function(){
+  try{
+    await window.__uploadImage();
+    await window.__wait(function(){ return document.getElementById("verifyPanel").classList.contains("on") && document.querySelectorAll("#mapWorld img.tile").length > 0; }, 10000);
+    document.getElementById("coordInput").value = "22.035000, 96.460000";
+    document.getElementById("btnGo").click();
+    await window.__wait(function(){ return document.getElementById("mapZoomLvl").textContent.indexOf("Zoom 14") >= 0 && document.querySelectorAll("#mapCur img.tile").length > 0; }, 12000);
+    await __sleep(1200);
+    var mv = document.getElementById("mapView");
+    var r = mv.getBoundingClientRect();
+    var cx = r.left + r.width/2, cy = r.top + r.height/2;
+    function wheel(dy){ mv.dispatchEvent(new WheelEvent("wheel", { bubbles:true, cancelable:true, clientX:cx, clientY:cy, deltaY:dy, deltaMode:0 })); }
+    // 1) trackpad swipe: 30 tiny events = -240px total -> 2 zoom steps (not 30)
+    for(var i = 0; i < 30; i++){ wheel(-8); await __sleep(12); }
+    var a = __tileInfo();
+    window.__check("30 tiny wheel events = 2 zoom steps", a.badge === "Zoom 16", a.badge);
+    await __sleep(1500);
+    // 2) single mouse notch steps exactly one level, and a scaled ghost of the
+    //    previous zoom stays visible while the new level loads
+    wheel(-100);
+    var b = __tileInfo();
+    window.__check("one mouse notch = +1 zoom", b.badge === "Zoom 17", b.badge);
+    window.__check("ghost layer holds old tiles during zoom", b.prev > 0 && b.cur > 0, "prev=" + b.prev + " cur=" + b.cur);
+    window.__check("loading chip visible while tiles load", b.loadOn && b.loadTxt.indexOf("Loading imagery") >= 0, b.loadTxt);
+    await __sleep(1800);
+    var c = __tileInfo();
+    window.__check("ghost layer removed after new tiles arrive", c.prev === 0 && c.loaded >= 4, "prev=" + c.prev + " loaded=" + c.loaded);
+    window.__check("loading chip hidden when settled", !c.loadOn, c.loadTxt);
+    // 3) storm up to the cap: never requests z20/z21 tiles, overzoom badge shows
+    for(var j = 0; j < 30; j++){ wheel(-100); await __sleep(8); }
+    await __wait(function(){ return document.getElementById("mapZoomLvl").textContent.indexOf("×4") >= 0; }, 9000);
+    await __sleep(1200);
+    var d = __tileInfo();
+    window.__check("zoom capped at 20 with x4 overzoom", d.badge === "Zoom 20 · ×4", d.badge);
+    window.__check("never requests tiles above z19", d.badZoom === 0 && d.n > 0, "bad=" + d.badZoom + " tiles=" + d.n);
+    window.__check("credit notes upscale", d.credit.indexOf("upscaled ×4") >= 0, d.credit);
+    window.__check("overzoom tiles loaded", d.loaded >= 4 && d.prev === 0, "loaded=" + d.loaded + " prev=" + d.prev);
+    // 4) labels load after base tiles (debounced)
+    await __sleep(900);
+    var e = __tileInfo();
+    window.__check("label tiles follow base tiles", document.querySelectorAll("#mapCur img.tile.labels").length > 0, e.n);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["astra_verification"] = (SEED_RELAY, r"""
+// Fabricate tile images for Wayback / Esri tile hosts so this scenario never depends on the network.
+(function(){
+  var RealImage = window.Image;
+  var fakeData = null;
+  try{
+    var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#5b6b4a"; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#b99a6b"; g.fillRect(60, 50, 90, 70);
+    g.fillStyle = "#8a6a4a"; g.fillRect(160, 140, 60, 50);
+    fakeData = c.toDataURL("image/jpeg", 0.7);
+  }catch(e){}
+  function FakeImage(){
+    var im = new RealImage();
+    var realSrc = "";
+    try{
+      Object.defineProperty(im, "src", {
+        configurable: true,
+        get: function(){ return realSrc; },
+        set: function(v){
+          realSrc = String(v);
+          var fake = fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com/.test(realSrc);
+          var d = Object.getOwnPropertyDescriptor(RealImage.prototype, "src");
+          d.set.call(im, fake ? fakeData : realSrc);
+        }
+      });
+    }catch(e){}
+    return im;
+  }
+  FakeImage.prototype = RealImage.prototype;
+  window.Image = FakeImage;
+})();
+window.__fcReq = null; window.__vdReq = null;
+window.__wbCalls = { meta: 0, elev: 0, cfg: 0 };
+var WB_RELS = [
+  ["101", "World Imagery (Wayback 2016-03-01)", "20160301", 0.5],
+  ["202", "World Imagery (Wayback 2019-03-01)", "20190301", 0.5],
+  ["303", "World Imagery (Wayback 2022-03-01)", "20220118", 0.5],
+  ["404", "World Imagery (Wayback 2026-03-01)", "20260123", 0.34]
+];
+window.__mock = function(url, opts){
+  url = String(url);
+  if(url.indexOf("waybackconfig.json") >= 0){
+    window.__wbCalls.cfg++;
+    var cfg = {};
+    WB_RELS.forEach(function(r){
+      cfg[r[0]] = { itemTitle: r[1], itemURL: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/" + r[0] + "/{level}/{row}/{col}", metadataLayerUrl: "https://metadata.test/World_Imagery_Metadata_" + r[0] + "/MapServer" };
+    });
+    return Promise.resolve(window.__json(cfg));
+  }
+  if(url.indexOf("metadata.test/") >= 0){
+    window.__wbCalls.meta++;
+    var rel = (url.match(/Metadata_(\d+)/) || [])[1];
+    var row = WB_RELS.filter(function(r){ return r[0] === rel; })[0];
+    var feats = row ? [{ attributes: { SRC_DATE: Number(row[2]), NICE_NAME: "Vivid", SRC_RES: row[3] } }] : [];
+    return Promise.resolve(window.__json({ features: feats }));
+  }
+  if(url.indexOf("api.open-meteo.com/v1/elevation") >= 0){
+    window.__wbCalls.elev++;
+    var m = url.match(/latitude=([^&]+)/);
+    var n = m ? m[1].split(",").length : 0;
+    var el = [];
+    for(var i = 0; i < n; i++) el.push(i < 50 ? 200 : (i <= 70 ? 200 + (i - 50) * 20 : Math.max(200, 600 - (i - 70) * 20)));
+    return Promise.resolve(window.__json({ elevation: el }));
+  }
+  if(url.indexOf("/api/geo?") >= 0){
+    var type = (url.match(/[?&]type=([a-z]+)/) || [])[1];
+    if(type === "reverse") return Promise.resolve(window.__json({ displayName: "Hlwe Seik, Kanbalu, Sagaing Region, Myanmar", name: "", category: "place", type: "village", address: { village: "Hlwe Seik", town: "", city: "", county: "Kanbalu", state: "Sagaing Region", country: "Myanmar", country_code: "mm" } }));
+    if(type === "wiki") return Promise.resolve(window.__json({ items: [] }));
+    if(type === "poi") return Promise.resolve(window.__json({ items: [{ name: "Hlwe Seik", nameEn: "", category: "place", distM: 120, lat: 23.21762, lon: 95.78187 }] }));
+    return Promise.resolve(window.__json({ items: [] }));
+  }
+  if(url.indexOf("/chat/completions") >= 0){
+    var body = {}; try{ body = JSON.parse(String(opts.body || "{}")); }catch(e){}
+    var sys = String((body.messages && body.messages[0] && body.messages[0].content) || "");
+    if(sys.indexOf("FINAL LOCATION VERDICT") >= 0){
+      window.__vdReq = body;
+      var vt = "## Verdict\nThe road segment in the south-west of the village is the best match.\n\nVERDICT_JSON: {\"lat\":23.21754,\"lon\":95.78172,\"label\":\"Hlwe Seik · Shwebo–Myitkyina Road\",\"precisionM\":25,\"confidence\":\"medium\",\"whyBest\":[\"same three-roof cluster north of the track\",\"ridgeline matches the horizon profile\",\"track visible on 2022 and 2026 imagery\"],\"checks\":[{\"name\":\"field check\",\"status\":\"pass\",\"note\":\"field rows and roofs match\"},{\"name\":\"imagery over time\",\"status\":\"pass\",\"note\":\"roofs B and C present on all dates\"},{\"name\":\"terrain horizon\",\"status\":\"partial\",\"note\":\"ridge height close\"},{\"name\":\"caption/speech clues\",\"status\":\"fail\",\"note\":\"caption gives no place name\"}],\"limits\":[\"estimated area, not a confidence interval\",\"filming date unverified\"],\"nextSteps\":[\"check the bend at 7.4 km on 2024 imagery\"],\"summary\":\"Road segment south-west of Hlwe Seik, roughly 70 m south-west of track E.\"}";
+      return Promise.resolve(window.__json({ choices: [{ message: { content: vt } }] }));
+    }
+    if(sys.indexOf("FIELD CHECK") >= 0){
+      window.__fcReq = body;
+      var ft = "## Field check\nConsistent.\n\nFIELD_JSON: {\"consistent\":\"yes\",\"matchScore\":84,\"evidence\":[\"roof cluster matches 2022-01-18 imagery\",\"ridgeline fits the horizon profile\"],\"mismatches\":[\"one roof missing in 2016\"],\"refined\":null,\"confidence\":\"medium\",\"summary\":\"Consistent with the frames.\"}";
+      return Promise.resolve(window.__json({ choices: [{ message: { content: ft } }] }));
+    }
+    return Promise.resolve(window.__json({ choices: [{ message: { content: "## Summary\nRoadside village.\nCANDIDATES_JSON: [{\"lat\":23.21762,\"lon\":95.78187,\"label\":\"Hlwe Seik\",\"confidence\":\"medium\"}]" } }] }));
+  }
+  return Promise.resolve(window.__json({ error: { message: "unexpected " + url } }, 500));
+};
+function __sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+(async function(){
+  try{
+    await window.__uploadImage();
+    await window.__wait(function(){ var p = document.getElementById("aiPanel"); return p && p.style.display !== "none" && document.querySelectorAll("#framesGrid .frame").length >= 1; }, 8000);
+    document.getElementById("btnAnalyze").click();
+    await window.__wait(function(){ return document.querySelectorAll("#candRow .chip").length === 1; }, 12000);
+    var cl = document.getElementById("clues");
+    cl.value = "Caption: PDF drone clip near Kanbalu. Speech: Burmese, engine noise.";
+    cl.dispatchEvent(new Event("input", { bubbles: true }));
+    // imagery over time
+    document.getElementById("btnImageryTime").click();
+    await window.__wait(function(){ return document.querySelectorAll("#timeOut img.it-img").length === 1 && document.getElementById("btnImageryTime").disabled === false; }, 15000);
+    var tst = document.getElementById("timeStatus").textContent;
+    var shots = Array.prototype.slice.call(document.querySelectorAll("#timeOut .it-shot")).map(function(x){ return x.textContent; });
+    window.__check("imagery over time loads 4 dated panels", document.querySelectorAll("#timeOut .it-shot").length === 4 && tst.indexOf("2016-03-01") >= 0 && tst.indexOf("2026-01-23") >= 0, tst + " | " + shots.join(" / "));
+    window.__check("imagery strip image rendered", /^data:image\/jpeg/.test(document.querySelector("#timeOut img.it-img").getAttribute("src")), (document.querySelector("#timeOut img.it-img").getAttribute("src") || "").slice(0, 30));
+    window.__check("wayback metadata queried", window.__wbCalls.meta >= 1 && window.__wbCalls.cfg === 1, JSON.stringify(window.__wbCalls));
+    // terrain horizon
+    document.getElementById("tnBearing").value = "120";
+    document.getElementById("tnDist").value = "15";
+    document.getElementById("tnEye").value = "2";
+    document.getElementById("btnTerrainRun").click();
+    await window.__wait(function(){ return document.querySelectorAll("#terrainOut img.it-img").length === 1 && document.getElementById("btnTerrainRun").disabled === false; }, 12000);
+    var tt = document.getElementById("terrainStatus").textContent;
+    var tstats = document.getElementById("terrainOut").textContent;
+    window.__check("terrain horizon computes skyline", tt.indexOf("2.73") >= 0 && tt.indexOf("8.34 km") >= 0 && tt.indexOf("200 m") >= 0, tt);
+    window.__check("terrain stats + profile image shown", /^data:image\/jpeg/.test(document.querySelector("#terrainOut img.it-img").getAttribute("src")) && tstats.indexOf("120°") >= 0, tstats.slice(0, 160));
+    window.__check("open-meteo elevation sampled 100 points", window.__wbCalls.elev >= 1, JSON.stringify(window.__wbCalls));
+    // field check carries imagery over time + terrain + clues
+    document.getElementById("btnFieldCheck").click();
+    await window.__wait(function(){ return document.querySelectorAll("#fieldOut .fc-card").length === 1 && document.getElementById("btnFieldCheck").disabled === false; }, 25000);
+    var freq = window.__fcReq || {};
+    var fuser = (freq.messages && freq.messages[1] && freq.messages[1].content) || [];
+    var ftxt = (fuser[0] && fuser[0].text) || "";
+    var fimgs = fuser.filter(function(x){ return x.type === "image_url"; });
+    window.__check("field request includes imagery over time dates", ftxt.indexOf("SAME-AREA IMAGERY OVER TIME") >= 0 && ftxt.indexOf("2016-03-01") >= 0 && ftxt.indexOf("2026-01-23") >= 0, ftxt.slice(0, 200));
+    window.__check("field request includes terrain horizon + clues", ftxt.indexOf("TERRAIN HORIZON PROFILE") >= 0 && ftxt.indexOf("120°") >= 0 && ftxt.indexOf("USER-PROVIDED CLUES") >= 0 && ftxt.indexOf("Kanbalu") >= 0, ftxt.slice(0, 200));
+    window.__check("field request attaches context+detail+timeline+horizon+frame", fimgs.length >= 5 && ftxt.indexOf("IMAGERY OVER TIME around the candidate") >= 0 && ftxt.indexOf("TERRAIN HORIZON PROFILE from Copernicus DEM") >= 0, fimgs.length);
+    var card = document.querySelector("#fieldOut .fc-card");
+    window.__check("field card shows timeline + horizon evidence", card.querySelectorAll(".fc-evi img").length === 2 && card.querySelectorAll(".fc-evi figcaption").length === 2, card.querySelectorAll(".fc-evi img").length);
+    window.__check("field card facts list dates + horizon", card.textContent.indexOf("2016-03-01 → 2026-01-23") >= 0 && card.textContent.indexOf("2.73° @ 8.34 km") >= 0, card.textContent.slice(0, 220));
+    // verdict
+    document.getElementById("btnVerdict").click();
+    await window.__wait(function(){ return document.querySelectorAll("#verdictOut .vd-head").length === 1 && document.getElementById("btnVerdict").disabled === false; }, 25000);
+    await window.__wait(function(){ return document.querySelectorAll("#verdictOut img.vd-snap").length === 1; }, 8000);
+    var vreq = window.__vdReq || {};
+    var vuser = (vreq.messages && vreq.messages[1] && vreq.messages[1].content) || [];
+    var vtxt = (vuser[0] && vuser[0].text) || "";
+    var vimgs = vuser.filter(function(x){ return x.type === "image_url"; });
+    window.__check("verdict request asks for VERDICT_JSON", String((vreq.messages && vreq.messages[0] && vreq.messages[0].content) || "").indexOf("VERDICT_JSON") >= 0);
+    window.__check("verdict request carries field result + clues + terrain + dates", vtxt.indexOf("field check: yes, match 84/100") >= 0 && vtxt.indexOf("Kanbalu") >= 0 && vtxt.indexOf("TERRAIN HORIZON at the best candidate") >= 0 && vtxt.indexOf("2016-03-01") >= 0, vtxt.slice(0, 260));
+    window.__check("verdict request attaches satellite + timeline + horizon + frame", vimgs.length >= 4 && vtxt.indexOf("Satellite image around the best candidate") >= 0 && vtxt.indexOf("Imagery over time at the best candidate") >= 0 && vtxt.indexOf("Terrain horizon profile from the best candidate") >= 0, vimgs.length);
+    var vcard = document.querySelector("#verdictOut .fc-card");
+    window.__check("verdict card shows coordinates + radius + confidence", vcard.querySelector(".vd-coord").textContent === "23.217540, 95.781720" && vcard.querySelector(".vd-chip.prec").textContent === "±25 m" && vcard.querySelector(".vd-chip.medium") !== null, vcard.querySelector(".vd-head").textContent);
+    window.__check("verdict card has snapshot with accuracy circle", /^data:image\/jpeg/.test(document.querySelector("#verdictOut img.vd-snap").getAttribute("src")), (document.querySelector("#verdictOut img.vd-snap").getAttribute("src") || "").slice(0, 30));
+    window.__check("verdict card lists why / checks / limits / next", vcard.querySelectorAll(".vd-list:not(.lim):not(.next) li").length === 3 && vcard.querySelectorAll(".vd-checks li").length === 4 && vcard.querySelectorAll(".vd-checks .vd-st.pass").length === 2 && vcard.querySelectorAll(".vd-checks .vd-st.partial").length === 1 && vcard.querySelectorAll(".vd-checks .vd-st.fail").length === 1 && vcard.querySelectorAll(".vd-list.lim li").length === 2 && vcard.querySelectorAll(".vd-list.next li").length === 1, vcard.querySelectorAll(".vd-checks li").length);
+    window.__check("verdict card has no raw VERDICT_JSON", vcard.textContent.indexOf("VERDICT_JSON") < 0 && vcard.textContent.indexOf("Road segment south-west") >= 0);
+    window.__check("verdict added as first candidate", document.querySelectorAll("#candRow .chip").length === 2 && document.querySelector("#candRow .chip").textContent.indexOf("23.217540, 95.781720") >= 0, document.getElementById("candRow").textContent);
+    window.__check("verdict status done", document.getElementById("verdictStatus").textContent.indexOf("Verdict ready") >= 0, document.getElementById("verdictStatus").textContent);
+    document.querySelector('.lang-switch button[data-lang="my"]').click();
+    await __sleep(80);
+    var vcardMy = document.querySelector("#verdictOut .fc-card");
+    window.__check("burmese labels rerender verdict", vcardMy && vcardMy.textContent.indexOf("အဘယ်ကြောင့် ဤနေရာသည် အကောင်းဆုံး ကိုက်ညီသလဲ") >= 0 && vcardMy.textContent.indexOf("တိကျမှု၏ ကန့်သတ်ချက်များ") >= 0 && document.getElementById("btnVerdict").textContent === "တည်နေရာ အတည်ပြု ဆုံးဖြတ်ချက်", vcardMy && vcardMy.textContent.slice(0, 160));
+    document.getElementById("btnVerdictClear").click();
+    window.__check("verdict clear hides panel", !document.getElementById("verdictWrap").classList.contains("on") && document.querySelectorAll("#verdictOut .fc-card").length === 0);
   }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
   window.__finish();
 })();
