@@ -319,6 +319,31 @@
   .vd-checks .vd-cn{font-weight:700;color:var(--ink);margin-right:4px}
   .vd-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
 
+  /* round 28: audio transcription, date picker + swipe, 360 panorama, live accuracy circle */
+  .clue-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px}
+  .clue-st{font-size:11px;color:var(--muted);line-height:1.45}
+  .clue-st.err{color:var(--red)}
+  .clue-st.ok{color:#1c7a4c}
+  .it-pick select{max-width:190px;border:1px solid rgba(110,100,190,.22);border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+  .it-swipe{margin:10px 0 4px;padding:10px;border:1px solid rgba(110,100,190,.16);border-radius:14px;background:rgba(255,255,255,.6)}
+  .it-sw-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .it-sw-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .it-sw-row select{border:1px solid rgba(110,100,190,.22);border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+  .it-sw{position:relative;width:100%;max-width:560px;aspect-ratio:1/1;overflow:hidden;border-radius:12px;border:1px solid rgba(110,100,190,.18);background:#14112b;touch-action:none;cursor:ew-resize;user-select:none;--split:50%}
+  .it-sw img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
+  .it-sw .it-sw-a{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+  .it-sw .it-sw-bar{position:absolute;top:0;bottom:0;left:var(--split);width:2px;margin-left:-1px;background:#ffd54a;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
+  .it-sw .it-sw-knob{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(26,22,60,.86);border:2px solid #ffd54a;color:#ffd54a;font:700 12px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center}
+  .it-sw .it-sw-lbl{position:absolute;top:8px;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:rgba(20,17,43,.82);padding:2px 8px;border-radius:8px;pointer-events:none;white-space:nowrap}
+  .it-sw .it-sw-lbl.l{left:8px}
+  .it-sw .it-sw-lbl.r{right:8px}
+  .it-sw-range{display:block;width:100%;max-width:560px;margin:8px 0 2px;accent-color:#7b6cf6}
+  .it-sw-hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px}
+  .acc-wrap{position:absolute;border-radius:50%;border:2px dashed #ffd54a;background:rgba(255,213,74,.14);box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;box-sizing:border-box}
+  .acc-wrap .acc-lbl{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;font-weight:700;color:#fff;background:rgba(26,22,60,.88);padding:2px 7px;border-radius:7px;white-space:nowrap;border:1px solid rgba(255,213,74,.5)}
+  .vd-pano{display:block;width:100%;max-width:640px;height:auto;border-radius:12px;border:1px solid rgba(110,100,190,.18);background:#14112b;margin:4px 0 6px}
+  .vd-pano-line{font-size:11.5px;color:var(--muted);margin:0 0 6px;line-height:1.5}
+
   /* history + model comparison */
   #comparePanel,#historyPanel{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
   #comparePanel.on,#historyPanel.on{display:block}
@@ -719,6 +744,7 @@
       <div class="settings-body">
         <div class="field"><label>BASE URL</label><input id="aiBase" type="text" spellcheck="false" placeholder="https://api.openai.com/v1"></div>
         <div class="field"><label>MODEL</label><input id="aiModel" type="text" spellcheck="false" placeholder="gpt-4o / claude-sonnet-4-6"></div>
+        <div class="field"><label data-i18n="trModel">Transcription model</label><input id="aiTransModel" type="text" spellcheck="false" placeholder="whisper-1"></div>
         <div class="field"><label>API KEY</label><input id="aiKey" type="password" spellcheck="false" placeholder="sk-... / sk-ant-..."></div>
         <div class="field"><label data-i18n="compareLabel">Compare models (comma separated)</label><input id="aiCompare" type="text" spellcheck="false" data-i18n-ph="comparePh" placeholder="gpt-4o-mini, claude-sonnet-4-6"></div>
         <div class="api-tools">
@@ -741,6 +767,12 @@
         <button class="info" type="button" data-tip="tipClues" aria-label="Info">i<span class="tip"></span></button>
       </label>
       <textarea id="clues" rows="2" data-i18n-ph="cluesPh" placeholder="Paste the post caption, what is said or heard (language, accents, engines, animals), text on screen, HUD..."></textarea>
+      <div class="clue-acts">
+        <button class="btn small" id="btnTranscribe" type="button" data-i18n="btnTranscribe" data-tip="tipTranscribe">Transcribe audio</button>
+        <button class="btn small" id="btnAudioFile" type="button" data-i18n="btnAudioFile" data-tip="tipTranscribe">Audio file…</button>
+        <input id="audioInput" type="file" accept="audio/*,video/*" style="display:none">
+        <span id="transStatus" class="clue-st"></span>
+      </div>
       <div id="cluesHint" data-i18n="cluesHint">Sent with every AI request, Field check and Verdict as leads to verify — not as facts.</div>
     </div>
     <div id="aiStatus"></div>
@@ -933,6 +965,11 @@
         <div class="spacer"></div>
         <button class="btn small" id="btnTimeClear" type="button" data-i18n="fcClear">Clear</button>
       </div>
+      <div class="tn-row it-pick">
+        <label><span data-i18n="itFrom">From</span> <select id="itFrom"><option value="">Auto</option></select></label>
+        <label><span data-i18n="itTo">To</span> <select id="itTo"><option value="">Auto</option></select></label>
+        <button class="btn small primary" id="btnTimeRun" type="button" data-i18n="itRun" data-tip="tipImageryTime">Compare dates</button>
+      </div>
       <div class="fc-status" id="timeStatus"></div>
       <div id="timeOut"></div>
     </div>
@@ -948,9 +985,12 @@
         <label><span data-i18n="tnDist">Distance km</span> <input id="tnDist" type="number" min="1" max="60" step="1" value="15"></label>
         <label><span data-i18n="tnEye">Eye height m</span> <input id="tnEye" type="number" min="0" max="3000" step="1" value="2"></label>
         <button class="btn small primary" id="btnTerrainRun" type="button" data-i18n="tnRun">Compute profile</button>
+        <button class="btn small" id="btnPano" type="button" data-i18n="btnPano" data-tip="tipPano">360° panorama</button>
       </div>
       <div class="fc-status" id="terrainStatus"></div>
       <div id="terrainOut"></div>
+      <div class="fc-status" id="panoStatus"></div>
+      <div id="panoOut"></div>
     </div>
   </div>
 
@@ -969,7 +1009,7 @@
   var ANTHROPIC_BASE = "https://api.anthropic.com/v1";
   var ANTHROPIC_VER = "2023-06-01";
   var RELAY_BASE = "https://api.xpiki.com/v1";
-  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false };
+  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false, panorama:null, panoramaBusy:false, showCircle:false, transcript:null, transBusy:false };
   var measure = { active:false, points:[], lineEl:null, dots:[] };
 
   var CHECK_KEYS = [
@@ -1175,7 +1215,40 @@
       vdSrc:"Sources: field check (satellite + map database + web) · Esri Wayback imagery over time · Copernicus DEM horizon · caption/speech clues",
       secVerdict:"Location verdict", secImagery:"Imagery over time", secField:"Field check", secClues:"Caption / speech / background clues",
       txtClues:"Caption / speech / background clues", txtVerdict:"Location verdict",
-      fcTime:"Over time", fcTerrain:"Horizon", fcEviTime:"Imagery over time", fcEviTerr:"Terrain horizon profile"
+      fcTime:"Over time", fcTerrain:"Horizon", fcEviTime:"Imagery over time", fcEviTerr:"Terrain horizon profile",
+      btnTranscribe:"Transcribe audio",
+      tipTranscribe:"Extracts the audio track from the current video (or an audio file you pick), converts it to 16 kHz mono WAV in your browser and sends it to the provider's Whisper-compatible /audio/transcriptions endpoint. The transcript is added to the clues box — edit it before running Field check or Verdict. Needs an OpenAI-compatible base URL (e.g. OpenAI whisper-1, Groq whisper-large-v3-turbo).",
+      btnAudioFile:"Audio file…",
+      trModel:"Transcription model",
+      trExtract:"Extracting audio from {a}…",
+      trDecode:"Decoding audio…",
+      trUpload:"Transcribing {a} s of audio with {b}…",
+      trDone:"Transcript ready · {a} s · {b} chars — added to the clues box",
+      trNone:"No speech was recognised in this audio.",
+      trNoAudio:"The current file has no audio track. Upload a video or use “Audio file…”.",
+      trNeedKey:"Enter your API key in API settings first.",
+      trProvider:"Anthropic has no audio transcription endpoint. Use an OpenAI-compatible base URL with a Whisper model (e.g. whisper-1 or whisper-large-v3-turbo).",
+      trErr:"Transcription failed: {a}",
+      trTrunc:"Audio was longer than {a} s — only the first {a} s were transcribed.",
+      itAuto:"Auto", itFrom:"From", itTo:"To", itRun:"Compare dates",
+      itDedupe:"The selected releases share the same image acquisition date (SRC_DATE), so the image is shown once. Pick two dates further apart to compare.",
+      itPickHint:"Auto picks up to 4 dates across ~11 years. Choose From and/or To to compare specific releases.",
+      itSwipe:"Swipe compare", itLeft:"Left", itRight:"Right",
+      itSwipeHint:"Drag on the image or move the slider to reveal the other date. The left side shows the Left image.",
+      btnPano:"360° panorama",
+      tipPano:"Samples the Copernicus DEM (90 m) along 12 bearings (every 30°) from the map centre and draws the full 360° skyline: the highest horizon direction, its angle and distance, and the lowest. The Location verdict also computes this for the best candidate.",
+      pnTitle:"Horizon panorama — 360° (Copernicus DEM)",
+      pnRunning:"Computing 360° horizon (12 bearings, 0–{a} km)…",
+      pnDone:"Highest horizon {a}° at {b}° {c} · {d} km",
+      pnErr:"Panorama failed: {a}",
+      pnStatHigh:"Highest", pnStatLow:"Lowest", pnStatMean:"Mean skyline", pnStatGround:"Ground",
+      pnAt:"at",
+      pnNote:"Each direction is sampled from the map centre along 50 points out to the chosen distance with the chosen eye height. The line is the maximum skyline angle seen in that direction (peaks block the view behind them). Compare the highest directions with ridgelines or slopes visible in the frames.",
+      pnSrc:"Source: Copernicus DEM GLO-90 via Open-Meteo elevation API · 12 bearings × 50 samples",
+      secPano:"360° horizon panorama", txtPano:"360° horizon panorama",
+      vdCircle:"Show ± area on map", vdCircleOff:"Hide ± area on map",
+      vdPanoTitle:"360° horizon panorama",
+      vdPanoLine:"Highest horizon {a}° at {b}° {c} · {d} km"
     },
     my: {
       brandDesc:"ဗီဒီယို / ဓာတ်ပုံမှ တည်နေရာကို ရှာဖွေဖော်ထုတ်ရန် ကိရိယာ — ဖရိမ်ထုတ်ခြင်း၊ metadata စစ်ဆေးခြင်း၊ အထောက်အထား မှတ်တမ်းတင်ခြင်းနှင့် AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း။",
@@ -1374,7 +1447,40 @@
       vdSrc:"ရင်းမြစ်များ: Field check (ဂြိုဟ်တုပုံ + မြေပုံ database + web) · Esri Wayback ကာလအလိုက် ဂြိုဟ်တုပုံ · Copernicus DEM မိုးကုပ်စက်ဝိုင်း · စာတန်း/အသံ အရိပ်အမြွက်များ",
       secVerdict:"တည်နေရာ အတည်ပြုချက်", secImagery:"ကာလအလိုက် ဂြိုဟ်တုပုံများ", secField:"မြေပြင် အတည်ပြုစစ်ဆေးမှု", secClues:"စာတန်း / အသံ / နောက်ခံ အရိပ်အမြွက်များ",
       txtClues:"စာတန်း / အသံ / နောက်ခံ အရိပ်အမြွက်များ", txtVerdict:"တည်နေရာ အတည်ပြုချက်",
-      fcTime:"ကာလအလိုက်", fcTerrain:"မိုးကုပ်စက်ဝိုင်း", fcEviTime:"ကာလအလိုက် ဂြိုဟ်တုပုံများ", fcEviTerr:"မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်း ပုံ"
+      fcTime:"ကာလအလိုက်", fcTerrain:"မိုးကုပ်စက်ဝိုင်း", fcEviTime:"ကာလအလိုက် ဂြိုဟ်တုပုံများ", fcEviTerr:"မြေမျက်နှာပြင် မိုးကုပ်စက်ဝိုင်း ပုံ",
+      btnTranscribe:"အသံ စာသားပြောင်းရန်",
+      tipTranscribe:"လက်ရှိ ဗီဒီယို (သို့) ရွေးလိုက်သော အသံဖိုင်မှ အသံလိုင်းကို ထုတ်ပြီး browser ထဲတွင် 16 kHz mono WAV အဖြစ်ပြောင်းကာ provider ၏ Whisper-compatible /audio/transcriptions endpoint သို့ ပို့သည်။ ရလဒ်စာသားကို အရိပ်အမြွက် အကွက်ထဲ ထည့်ပေးသည် — Field check / Verdict မလုပ်မီ ပြင်နိုင်သည်။ OpenAI-compatible base URL လိုသည် (ဥပမာ OpenAI whisper-1၊ Groq whisper-large-v3-turbo)။",
+      btnAudioFile:"အသံဖိုင်…",
+      trModel:"စာသားပြောင်းရန် မော်ဒယ်",
+      trExtract:"{a} မှ အသံထုတ်နေသည်…",
+      trDecode:"အသံကို decode လုပ်နေသည်…",
+      trUpload:"{a} စက္ကန့်စာ အသံကို {b} ဖြင့် စာသားပြောင်းနေသည်…",
+      trDone:"စာသားအသင့်ဖြစ်ပါပြီ · {a} စက္ကန့် · စာလုံး {b} — အရိပ်အမြွက် အကွက်ထဲ ထည့်ပြီး",
+      trNone:"ဤအသံထဲတွင် ပြောစကား မတွေ့ရှိပါ။",
+      trNoAudio:"လက်ရှိဖိုင်တွင် အသံလိုင်း မပါပါ။ ဗီဒီယိုတင်ပါ သို့မဟုတ် “အသံဖိုင်…” ကို သုံးပါ။",
+      trNeedKey:"အရင် API settings ထဲတွင် API key ထည့်ပါ။",
+      trProvider:"Anthropic တွင် အသံ စာသားပြောင်းသည့် endpoint မရှိပါ။ Whisper မော်ဒယ်ပါသော OpenAI-compatible base URL ကို သုံးပါ (ဥပမာ whisper-1 သို့မဟုတ် whisper-large-v3-turbo)။",
+      trErr:"စာသားပြောင်းမှု မအောင်မြင်ပါ: {a}",
+      trTrunc:"အသံသည် {a} စက္ကန့်ထက် ရှည်သဖြင့် ပထမ {a} စက္ကန့်ကိုသာ စာသားပြောင်းထားသည်။",
+      itAuto:"Auto", itFrom:"မှ", itTo:"အထိ", itRun:"ရက်စွဲများ နှိုင်းယှဉ်ပါ",
+      itDedupe:"ရွေးထားသော release များသည် ပုံရယူသည့် ရက်စွဲ (SRC_DATE) တူနေသဖြင့် ပုံကို တစ်ခုတည်းသာ ပြထားသည်။ နှိုင်းယှဉ်ရန် ကာလကွာသော ရက်စွဲ နှစ်ခုကို ရွေးပါ။",
+      itPickHint:"Auto သည် ~၁၁ နှစ်အတွင်း ရက်စွဲ ၄ ခုအထိ ရွေးသည်။ သီးခြား release နှိုင်းယှဉ်လိုလျှင် From / To ကို ရွေးပါ။",
+      itSwipe:"နှိုင်းယှဉ်ကြည့်ရန် ဆွဲပါ", itLeft:"ဘယ်", itRight:"ညာ",
+      itSwipeHint:"ရက်စွဲနှစ်ခု နှိုင်းယှဉ်ရန် ပုံပေါ်တွင် ဆွဲပါ သို့မဟုတ် slider ကို ရွှေ့ပါ။ ဘယ်ဘက်ခြမ်းတွင် Left ရွေးထားသော ပုံကို ပြသည်။",
+      btnPano:"၃၆၀° ပတ်လည် မိုးကုပ်စက်ဝိုင်း",
+      tipPano:"မြေပုံအလယ်မှ ဦးတည်ချက် ၁၂ ခု (30° တစ်ခုစီ) အတိုင်း Copernicus DEM (90 m) ကို နမူနာယူပြီး ၃၆၀° မိုးကုပ်စက်ဝိုင်းတစ်ခုလုံးကို ရေးဆွဲသည် — အမြင့်ဆုံး မိုးကုပ်စက်ဝိုင်း ဦးတည်ချက်၊ ထောင့်နှင့် အကွာအဝေး၊ အနိမ့်ဆုံးကိုပါ ပြသည်။ Location verdict ကလည်း အကောင်းဆုံး candidate အတွက် ၎င်းကို တွက်ပေးသည်။",
+      pnTitle:"မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း — ၃၆၀° (Copernicus DEM)",
+      pnRunning:"၃၆၀° မိုးကုပ်စက်ဝိုင်း တွက်နေသည် (ဦးတည်ချက် ၁၂ ခု၊ 0–{a} km)…",
+      pnDone:"အမြင့်ဆုံး မိုးကုပ်စက်ဝိုင်း {a}° @ {b}° {c} · {d} km",
+      pnErr:"ပတ်လည်မြင်ကွင်း တွက်ချက်မှု မအောင်မြင်ပါ: {a}",
+      pnStatHigh:"အမြင့်ဆုံး", pnStatLow:"အနိမ့်ဆုံး", pnStatMean:"မိုးကုပ်စက်ဝိုင်း ပျမ်းမျှ", pnStatGround:"မြေပြင်",
+      pnAt:"@",
+      pnNote:"ဦးတည်ချက်တစ်ခုစီကို မြေပုံအလယ်မှ ရွေးထားသော အကွာအဝေးအထိ အမှတ် ၅၀ ဖြင့် ရွေးထားသော မျက်စိအမြင့်ဖြင့် နမူနာယူသည်။ မျဉ်းကြောင်းသည် ထိုဦးတည်ချက်တွင် မြင်ရသော အမြင့်ဆုံး မိုးကုပ်စက်ဝိုင်းထောင့် ဖြစ်သည်။ ဗီဒီယိုထဲမှ တောင်ကြောများ/စောင်းများနှင့် နှိုင်းယှဉ်ပါ။",
+      pnSrc:"ရင်းမြစ်: Copernicus DEM GLO-90 (Open-Meteo elevation API) · ဦးတည်ချက် ၁၂ ခု × နမူနာ ၅၀",
+      secPano:"၃၆၀° မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း", txtPano:"၃၆၀° မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း",
+      vdCircle:"± ဧရိယာကို မြေပုံပေါ်ပြပါ", vdCircleOff:"± ဧရိယာကို မြေပုံပေါ်မှ ဖျောက်ပါ",
+      vdPanoTitle:"၃၆၀° မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း",
+      vdPanoLine:"အမြင့်ဆုံး မိုးကုပ်စက်ဝိုင်း {a}° @ {b}° {c} · {d} km"
     }
   };
 
@@ -1429,6 +1535,7 @@
     renderFieldChecks();
     renderImageryTime();
     renderTerrain();
+    renderPanorama();
     renderVerdict();
   }
 
@@ -1503,11 +1610,13 @@
       $("aiModel").value = s.model || "gpt-4o";
       $("aiKey").value = s.key || "";
       $("aiCompare").value = s.compare || "";
+      if($("aiTransModel")) $("aiTransModel").value = s.trans || "whisper-1";
       if($("aiProxy")) $("aiProxy").checked = (s.proxy === undefined) ? true : !!s.proxy;
     }catch(e){
       $("aiBase").value = "https://api.openai.com/v1";
       $("aiModel").value = "gpt-4o";
       $("aiCompare").value = "";
+      if($("aiTransModel")) $("aiTransModel").value = "whisper-1";
       if($("aiProxy")) $("aiProxy").checked = true;
     }
     healRelayBase(false);
@@ -1533,7 +1642,7 @@
   }
   function saveSettings(){
     try{
-      localStorage.setItem(LS_KEY, JSON.stringify({ base:$("aiBase").value.trim(), model:$("aiModel").value.trim(), key:$("aiKey").value.trim(), compare:$("aiCompare").value.trim(), proxy: $("aiProxy") ? $("aiProxy").checked : true }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ base:$("aiBase").value.trim(), model:$("aiModel").value.trim(), key:$("aiKey").value.trim(), compare:$("aiCompare").value.trim(), trans: $("aiTransModel") ? $("aiTransModel").value.trim() : "", proxy: $("aiProxy") ? $("aiProxy").checked : true }));
     }catch(e){}
   }
   function syncProviderFields(){
@@ -1659,7 +1768,7 @@
       out.textContent = "✗ " + ((err && err.message) ? err.message : String(err));
     });
   }
-  ["aiBase","aiModel","aiKey","aiCompare"].forEach(function(id){ $(id).addEventListener("change", saveSettings); });
+  ["aiBase","aiModel","aiKey","aiCompare","aiTransModel"].forEach(function(id){ if($(id)) $(id).addEventListener("change", saveSettings); });
   ["aiBase","aiKey","aiModel"].forEach(function(id){
     $(id).addEventListener("change", function(){ syncProviderFields(); saveSettings(); });
     $(id).addEventListener("input", updateProviderHint);
@@ -1680,7 +1789,7 @@
     var isImage = /^image\//.test(file.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
     if(!isVideo && !isImage){ alert(t("alertFile")); return; }
 
-    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false };
+    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false, panorama:null, panoramaBusy:false, showCircle:false, transcript:null, transBusy:false };
     $("workspace").classList.add("on");
     $("aiPanel").style.display = "block";
     $("aiOut").classList.remove("on"); $("aiOut").innerHTML = "";
@@ -1724,7 +1833,11 @@
     if($("verdictStatus")){ $("verdictStatus").textContent = ""; $("verdictStatus").className = "fc-status"; }
     if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; }
     if($("terrainStatus")){ $("terrainStatus").textContent = ""; $("terrainStatus").className = "fc-status"; }
+    if($("panoStatus")){ $("panoStatus").textContent = ""; $("panoStatus").className = "fc-status"; }
+    if($("panoOut")) $("panoOut").innerHTML = "";
+    if($("transStatus")){ $("transStatus").textContent = ""; $("transStatus").className = "clue-st"; }
     if($("clues")) $("clues").value = "";
+    state.showCircle = false;
     state.compare = [];
     state.compareUsed = null;
     renderCompare();
@@ -2819,6 +2932,7 @@
 
   function resetMapForFile(){
     map.marker = null; map.elev = null;
+    state.showCircle = false;
     map.center = { lat:21.9, lng:96.1 }; map.zoom = 6;
     if($("elevOut")) $("elevOut").textContent = "—";
     if(map.ready){
@@ -3543,6 +3657,21 @@
       }
       layer.appendChild(w);
     });
+    // Verdict accuracy circle on the live map (round 28)
+    if(state.showCircle && state.verdict && typeof state.verdict.lat === "number"){
+      var vv = state.verdict;
+      var rpx = Math.max(3, vv.precisionM / metersPerPixel(vv.lat, z));
+      var acc = document.createElement("div");
+      acc.className = "acc-wrap"; acc.id = "accCircle";
+      acc.style.left = viewOffsetX(vv.lon, z, pcx) + "px";
+      acc.style.top = (latToY(vv.lat, z) - pcy) + "px";
+      acc.style.width = (rpx * 2) + "px"; acc.style.height = (rpx * 2) + "px";
+      acc.style.marginLeft = (-rpx) + "px"; acc.style.marginTop = (-rpx) + "px";
+      var al = document.createElement("span"); al.className = "acc-lbl";
+      al.textContent = "±" + (vv.precisionM >= 1000 ? (vv.precisionM / 1000) + " km" : vv.precisionM + " m");
+      acc.appendChild(al);
+      layer.appendChild(acc);
+    }
   }
 
   /* ---------- plot marker popup ---------- */
@@ -3888,6 +4017,9 @@
       if(vdH.checks && vdH.checks.length) vh += "<p><b>" + escapeHtml(t("vdChecks")) + "</b></p><table class='kv'>" + vdH.checks.map(function(c){ return "<tr><td>" + escapeHtml(c.name) + " [" + escapeHtml(c.status) + "]</td><td>" + escapeHtml(c.note) + "</td></tr>"; }).join("") + "</table>";
       if(vdH.limits && vdH.limits.length) vh += "<p><b>" + escapeHtml(t("vdLimits")) + "</b></p><ul class='plain'>" + vdH.limits.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
       if(vdH.nextSteps && vdH.nextSteps.length) vh += "<p><b>" + escapeHtml(t("vdNext")) + "</b></p><ul class='plain'>" + vdH.nextSteps.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+      if(vdH.pano && vdH.pano.url && !(state.panorama && state.panorama.url === vdH.pano.url)){
+        vh += "<p><b>" + escapeHtml(t("vdPanoTitle")) + "</b></p><img class='mapimg' src='" + vdH.pano.url + "'><p class='muted'>" + escapeHtml(t("vdPanoLine", { a:vdH.pano.maxAngle.toFixed(2), b:("00" + vdH.pano.maxBearing).slice(-3), c:compassDir(vdH.pano.maxBearing), d:vdH.pano.maxAtKm.toFixed(2) })) + "</p>";
+      }
       vh += "<p class='muted'>" + escapeHtml(t("vdNote")) + "</p>";
       sections += sec(t("secVerdict"), vh, "break");
     }
@@ -3898,6 +4030,10 @@
     if(state.terrain && state.terrain.url){
       var th = "<img class='mapimg' src='" + state.terrain.url + "'><p class='muted'>" + state.terrain.bearing + "° · " + state.terrain.distKm + " km · " + escapeHtml(t("tnStatElev")) + " " + Math.round(state.terrain.elev0) + " m · " + escapeHtml(t("tnStatMax")) + " " + state.terrain.maxAngle.toFixed(2) + "° @ " + state.terrain.maxAtKm.toFixed(2) + " km</p>";
       sections += sec(t("tnTitle"), th);
+    }
+    if(state.panorama && state.panorama.url){
+      var ph2 = "<img class='mapimg' src='" + state.panorama.url + "'><p class='muted'>" + escapeHtml(t("pnStatHigh")) + " " + state.panorama.maxAngle.toFixed(2) + "° @ " + ("00" + state.panorama.maxBearing).slice(-3) + "° " + compassDir(state.panorama.maxBearing) + " (" + state.panorama.maxAtKm.toFixed(2) + " km) · " + escapeHtml(t("pnStatLow")) + " " + state.panorama.minAngle.toFixed(2) + "° @ " + ("00" + state.panorama.minBearing).slice(-3) + "° " + compassDir(state.panorama.minBearing) + " · " + escapeHtml(t("pnStatMean")) + " " + state.panorama.meanAngle.toFixed(2) + "° · " + state.panorama.distKm + " km · eye " + state.panorama.eyeM + " m</p>";
+      sections += sec(t("secPano"), ph2);
     }
     sections += sec(t("secMap"), mapHtml + measureHtml, "break");
     sections += sec(t("secSun"), sunHtml || "<p class='muted'>" + t("noneTxt") + "</p>");
@@ -3948,6 +4084,9 @@
     }
     if(state.terrain){
       L.push(t("tnTitle") + ": " + state.terrain.bearing + "° · " + state.terrain.distKm + " km · " + t("tnStatElev") + " " + Math.round(state.terrain.elev0) + " m · " + t("tnStatMax") + " " + state.terrain.maxAngle.toFixed(2) + "° @ " + state.terrain.maxAtKm.toFixed(2) + " km");
+    }
+    if(state.panorama){
+      L.push(t("txtPano") + ": " + t("pnStatHigh") + " " + state.panorama.maxAngle.toFixed(2) + "° @ " + ("00" + state.panorama.maxBearing).slice(-3) + "° " + compassDir(state.panorama.maxBearing) + " (" + state.panorama.maxAtKm.toFixed(2) + " km) · " + t("pnStatLow") + " " + state.panorama.minAngle.toFixed(2) + "° @ " + ("00" + state.panorama.minBearing).slice(-3) + "° " + compassDir(state.panorama.minBearing) + " · " + t("pnStatMean") + " " + state.panorama.meanAngle.toFixed(2) + "° · " + state.panorama.distKm + " km · eye " + state.panorama.eyeM + " m");
     }
     verdictTextLines(L);
     var okFrames = (state.perFrame || []).filter(function(x){ return x.status === "ok"; });
@@ -4478,6 +4617,181 @@
     state.clues = v;
     return v;
   }
+
+  /* --- round 28: audio transcription (video/audio -> 16 kHz mono WAV -> Whisper-compatible endpoint) --- */
+  var TR_MAX_SEC = 600, TR_SR = 16000;
+  function transcribeOpts(){
+    var m = $("aiTransModel") ? $("aiTransModel").value.trim() : "";
+    return { model: m || "whisper-1" };
+  }
+  function encodeWav16(f32, sr){
+    var n = f32.length;
+    var buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function ws(off, str){ for(var i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); }
+    ws(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    ws(36, "data"); dv.setUint32(40, n * 2, true);
+    for(var i = 0; i < n; i++){
+      var s = Math.max(-1, Math.min(1, f32[i]));
+      dv.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return buf;
+  }
+  function readFileArrayBuffer(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(fr.result); };
+      fr.onerror = function(){ rej(new Error("read failed")); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+  // Decode any audio/video file the browser can read, downmix to mono and resample to 16 kHz.
+  function decodeTo16k(file, cb){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!AC || !OAC){ cb(new Error("Web Audio not supported")); return; }
+    readFileArrayBuffer(file).then(function(ab){
+      var ctx = new AC();
+      var settled = false;
+      function fail(e){
+        if(settled) return; settled = true;
+        try{ ctx.close && ctx.close(); }catch(e2){}
+        cb(e || new Error("decode failed"));
+      }
+      function onDecoded(dec){
+        if(settled) return; settled = true;
+        try{
+          var dur = dec.duration || 0;
+          var use = Math.min(dur, TR_MAX_SEC);
+          var len = Math.max(1, Math.ceil(use * TR_SR));
+          var off = new OAC(1, len, TR_SR);
+          var src = off.createBufferSource();
+          src.buffer = dec;
+          src.connect(off.destination);
+          src.start(0);
+          var done = function(rendered){
+            try{ ctx.close && ctx.close(); }catch(e2){}
+            var ch = rendered.getChannelData(0);
+            var out = new Float32Array(len);
+            out.set(ch.subarray(0, Math.min(len, ch.length)));
+            cb(null, { samples: out, sr: TR_SR, duration: dur, used: use, truncated: dur > TR_MAX_SEC + 0.5 });
+          };
+          var r = off.startRendering();
+          if(r && r.then) r.then(done, fail); else off.oncomplete = function(ev){ done(ev.renderedBuffer); };
+        }catch(e){ fail(e); }
+      }
+      try{
+        var p = ctx.decodeAudioData(ab, onDecoded, fail);
+        if(p && p.then) p.then(onDecoded, fail);
+      }catch(e){ fail(e); }
+    }).catch(function(e){ cb(e); });
+  }
+  function multipartBody(fields, fileField, fileName, fileType, bytes){
+    var b = "----Arrpay2Boundary" + Math.random().toString(16).slice(2) + Date.now().toString(16);
+    var enc = new TextEncoder(), parts = [];
+    (fields || []).forEach(function(f){
+      parts.push(enc.encode("--" + b + "\r\nContent-Disposition: form-data; name=\"" + f[0] + "\"\r\n\r\n" + f[1] + "\r\n"));
+    });
+    parts.push(enc.encode("--" + b + "\r\nContent-Disposition: form-data; name=\"" + fileField + "\"; filename=\"" + fileName + "\"\r\nContent-Type: " + fileType + "\r\n\r\n"));
+    parts.push(new Uint8Array(bytes));
+    parts.push(enc.encode("\r\n--" + b + "--\r\n"));
+    return { body: new Blob(parts), type: "multipart/form-data; boundary=" + b };
+  }
+  function proxyRawPost(url, headers, body, ctype){
+    var h64 = "";
+    try{ h64 = btoa(unescape(encodeURIComponent(JSON.stringify(headers)))); }catch(e){ h64 = ""; }
+    return fetch("/api/proxy", { method:"POST", headers:{ "x-upstream-url": url, "x-upstream-headers": h64, "Content-Type": ctype || "application/octet-stream" }, body: body });
+  }
+  function transcribeWav(wavBuf, model, cb){
+    var base = normBase($("aiBase").value.trim()) || DEFAULT_BASE;
+    var key = $("aiKey").value.trim();
+    if(isAnthropicProvider($("aiBase").value.trim(), key, $("aiModel").value.trim())){ cb(new Error(t("trProvider"))); return; }
+    var url = base + "/audio/transcriptions";
+    function attempt(fmt, cb2){
+      var mp = multipartBody([["model", model], ["response_format", fmt]], "file", "audio.wav", "audio/wav", wavBuf);
+      var h = { "Authorization":"Bearer " + key, "Content-Type": mp.type };
+      var finished = false;
+      function done(er, r){ if(finished) return; finished = true; cb2(er, r); }
+      function parse(res){
+        return res.text().then(function(tx){
+          var d = null; try{ d = JSON.parse(tx); }catch(e){}
+          if(!res.ok){
+            var msg = (d && d.error && d.error.message) ? d.error.message : ((d && d.message) ? d.message : ("HTTP " + res.status + (tx && !d ? ": " + String(tx).slice(0, 140) : "")));
+            var er = new Error(msg); er.status = res.status; done(er);
+            return;
+          }
+          if(d && typeof d === "object") done(null, { text: String(d.text || ""), language: String(d.language || ""), duration: Number(d.duration) || 0 });
+          else done(null, { text: String(tx || ""), language: "", duration: 0 });
+        }, function(e){ done(new Error((e && e.message) ? e.message : "read failed")); });
+      }
+      return fetch(url, { method:"POST", headers:h, body:mp.body }).then(parse, function(){
+        if(proxyUsable()) return proxyRawPost(url, h, mp.body, mp.type).then(parse, function(pe){
+          done(new Error(t("errNetFetch", { a:url }) + " [" + ((pe && pe.message) || "proxy") + "]"));
+        });
+        done(new Error(t("errNetFetch", { a:url })));
+      }).catch(function(e){ done(e || new Error("request failed")); });
+    }
+    attempt("verbose_json", function(err, r){
+      if(err && err.status === 400 && /response_format|verbose/i.test(err.message || "")){
+        attempt("json", function(err2, r2){ if(err2) cb(err2); else cb(null, r2); });
+        return;
+      }
+      if(err) cb(err); else cb(null, r);
+    });
+  }
+  function fmtSecs(s){
+    s = Number(s) || 0;
+    if(s < 10) return String(Math.round(s * 10) / 10);
+    return String(Math.round(s));
+  }
+  function setTransStatus(cls, txt, html){
+    var st = $("transStatus");
+    if(!st) return;
+    st.className = "clue-st" + (cls ? " " + cls : "");
+    if(html) st.innerHTML = html; else st.textContent = txt || "";
+  }
+  function runTranscribe(file){
+    if(state.transBusy) return;
+    var btn = $("btnTranscribe"), btn2 = $("btnAudioFile");
+    var key = $("aiKey").value.trim();
+    if(!key){ setTransStatus("err", t("trNeedKey")); return; }
+    if(isAnthropicProvider($("aiBase").value.trim(), key, $("aiModel").value.trim())){ setTransStatus("err", t("trProvider")); return; }
+    if(!file){
+      file = state.file;
+      if(!file || !(state.kind === "video" || /^audio\//.test(file.type || "") || /\.(mp3|wav|m4a|aac|ogg|opus|flac|mp4|mov|webm|mkv|m4v)$/i.test(file.name || ""))){
+        setTransStatus("err", t("trNoAudio")); return;
+      }
+    }
+    saveSettings();
+    var model = transcribeOpts().model;
+    state.transBusy = true;
+    if(btn) btn.disabled = true; if(btn2) btn2.disabled = true;
+    setTransStatus("", "", "<span class='spinner'></span>" + escapeHtml(t("trExtract", { a: file.name })));
+    decodeTo16k(file, function(err, dec){
+      if(err || !dec){
+        state.transBusy = false; if(btn) btn.disabled = false; if(btn2) btn2.disabled = false;
+        setTransStatus("err", t("trErr", { a: (err && err.message) ? err.message : "decode failed" }));
+        return;
+      }
+      setTransStatus("", "", "<span class='spinner'></span>" + escapeHtml(t("trUpload", { a: fmtSecs(dec.used), b: model })));
+      var wav = encodeWav16(dec.samples, dec.sr);
+      transcribeWav(wav, model, function(err2, res){
+        state.transBusy = false; if(btn) btn.disabled = false; if(btn2) btn2.disabled = false;
+        if(err2){ setTransStatus("err", t("trErr", { a: (err2 && err2.message) ? err2.message : String(err2) })); return; }
+        var text = String((res && res.text) || "").replace(/\s+/g, " ").trim();
+        if(!text){ setTransStatus("err", t("trNone")); return; }
+        var el = $("clues");
+        var cur = el ? String(el.value || "").trim() : "";
+        var next = cur ? (cur + "\n" + text) : text;
+        if(el) el.value = next;
+        state.clues = next;
+        state.transcript = { text:text, language:(res && res.language) || "", duration: Number((res && res.duration) || dec.used) || 0, usedSec: Number(dec.used.toFixed(1)), truncated: !!dec.truncated, model:model, at:new Date().toISOString() };
+        setTransStatus("ok", t("trDone", { a: fmtSecs(dec.used), b: text.length }) + (dec.truncated ? " · " + t("trTrunc", { a: TR_MAX_SEC }) : ""));
+        saveHistoryEntry();
+      });
+    });
+  }
   function fetchJsonTimeout(url, ms){
     return new Promise(function(res, rej){
       var done = false;
@@ -4511,8 +4825,10 @@
     list.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
     return list;
   }
+  var wbPending = null;
   function wbConfig(cb){
     if(wbMem){ cb(wbMem); return; }
+    if(wbPending){ wbPending.push(cb); return; }
     try{
       var raw = localStorage.getItem(WB_LS);
       if(raw){
@@ -4520,13 +4836,18 @@
         if(c && c.list && c.list.length && (Date.now() - c.at) < 7 * 864e5){ wbMem = c.list; cb(wbMem); return; }
       }
     }catch(e){}
+    wbPending = [cb];
     fetchJsonTimeout(WB_CFG_URL, 15000).then(function(j){
       var list = wbParseConfig(j);
       if(!list.length) throw new Error("empty config");
       wbMem = list;
       try{ localStorage.setItem(WB_LS, JSON.stringify({ at:Date.now(), list:list })); }catch(e){}
-      cb(list);
-    }).catch(function(){ cb(null); });
+      var q = wbPending; wbPending = null;
+      q.forEach(function(f){ try{ f(list); }catch(e){} });
+    }).catch(function(){
+      var q = wbPending; wbPending = null;
+      q.forEach(function(f){ try{ f(null); }catch(e){} });
+    });
   }
   // Pick releases to probe: the newest one plus one every ~11 months going back (n-1) steps.
   function wbSampleReleases(cfg, n){
@@ -4675,7 +4996,9 @@
           ctx.fillText(g.date, x, y + P + 19);
           ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "11px ui-monospace,Menlo,monospace";
           ctx.fillText("z" + g.z + " · " + g.mpp.toFixed(2) + " m/px" + (g.resM ? " · src " + g.resM + " m" : ""), x, y + P + 35);
-          info.push({ rel:g.rel, relDate:g.relDate, date:g.date, resM:g.resM || null, z:g.z, mpp:Number(g.mpp.toFixed(3)), fromMeta:g.fromMeta });
+          var shotImg = null;
+          try{ shotImg = g.canvas.toDataURL("image/jpeg", 0.86); }catch(e){ shotImg = null; }
+          info.push({ rel:g.rel, relDate:g.relDate, date:g.date, resM:g.resM || null, z:g.z, mpp:Number(g.mpp.toFixed(3)), fromMeta:g.fromMeta, img:shotImg });
         });
         var url = null;
         try{ url = cv.toDataURL("image/jpeg", 0.9); }catch(e){ url = null; }
@@ -4692,17 +5015,42 @@
     nextShot();
   }
   var IT_CACHE = {};
-  function imageryTimeAt(lat, lon, cb){
-    var ck = lat.toFixed(4) + "," + lon.toFixed(4);
+  function populateItDates(){
+    var from = $("itFrom"), to = $("itTo");
+    if(!from || !to || from.dataset.filled === "1") return;
+    wbConfig(function(cfg){
+      if(!cfg || !cfg.length) return;
+      var curF = from.value, curT = to.value;
+      var opts = "<option value=''>" + escapeHtml(t("itAuto")) + "</option>";
+      cfg.slice().reverse().forEach(function(r){ opts += "<option value='" + escapeHtml(r.rel) + "'>" + escapeHtml(r.date) + "</option>"; });
+      from.innerHTML = opts; to.innerHTML = opts;
+      from.value = curF; to.value = curT;
+      from.dataset.filled = "1"; to.dataset.filled = "1";
+    });
+  }
+  function imageryTimeAt(lat, lon, cb, opts){
+    opts = opts || {};
+    var rels = (opts.rels || []).filter(Boolean);
+    var ck = lat.toFixed(4) + "," + lon.toFixed(4) + (rels.length ? "|" + rels.join("-") : "");
     if(IT_CACHE[ck]){ cb(IT_CACHE[ck]); return; }
     wbConfig(function(cfg){
       if(!cfg || !cfg.length){ cb(null); return; }
-      var picks = wbSampleReleases(cfg, 12);
+      var picks, K;
+      if(rels.length){
+        var byRel = {};
+        cfg.forEach(function(r){ byRel[r.rel] = r; });
+        picks = rels.map(function(r){ return byRel[r]; }).filter(Boolean);
+        K = picks.length;
+      }else{
+        picks = wbSampleReleases(cfg, 12);
+        K = 4;
+      }
+      if(!picks.length){ cb(null); return; }
       wbMetaBatch(picks, lat, lon, function(metas){
-        var shots = wbPickShots(metas, 4);
+        var shots = wbPickShots(metas, K);
         if(!shots.length){ cb(null); return; }
         wbCompose(shots, lat, lon, function(url, info){
-          var out = (url && info.length) ? { lat:lat, lon:lon, at:new Date().toISOString(), url:url, shots:info } : null;
+          var out = (url && info.length) ? { lat:lat, lon:lon, at:new Date().toISOString(), url:url, shots:info, rels:shots.map(function(s){ return s.rel; }), custom: rels.length ? true : false, sw:null } : null;
           if(out) IT_CACHE[ck] = out;
           cb(out);
         });
@@ -4710,22 +5058,29 @@
     });
   }
   function runImageryTime(){
-    var wrap = $("timeWrap"), st = $("timeStatus"), btn = $("btnImageryTime");
+    var wrap = $("timeWrap"), st = $("timeStatus"), btn = $("btnImageryTime"), b2 = $("btnTimeRun");
     if(!wrap) return;
     wrap.classList.add("on");
+    populateItDates();
     if(!map.ready){ st.className = "fc-status err"; st.textContent = t("itNeedMap"); return; }
     var lat = map.center.lat, lon = map.center.lng;
+    var rels = [];
+    if($("itFrom") && $("itFrom").value) rels.push($("itFrom").value);
+    if($("itTo") && $("itTo").value && rels.indexOf($("itTo").value) < 0) rels.push($("itTo").value);
     if(btn) btn.disabled = true;
+    if(b2) b2.disabled = true;
     st.className = "fc-status";
     st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("itRunning", { lat:lat.toFixed(5), lon:lon.toFixed(5) }));
     imageryTimeAt(lat, lon, function(it){
       if(btn) btn.disabled = false;
+      if(b2) b2.disabled = false;
       if(!it){ st.className = "fc-status err"; st.textContent = t("itNone"); return; }
       state.imageryTime = it;
       st.className = "fc-status";
       st.textContent = t("itDone", { a:it.shots.length, b:it.shots.map(function(s){ return s.date; }).join(" → ") });
       renderImageryTime();
-    });
+      saveHistoryEntry();
+    }, rels.length ? { rels:rels } : null);
   }
   function renderImageryTime(){
     var host = $("timeOut"), wrap = $("timeWrap");
@@ -4733,13 +5088,71 @@
     var it = state.imageryTime;
     if(!it || !it.url){ host.innerHTML = ""; return; }
     wrap.classList.add("on");
+    populateItDates();
     var html = "<img class='it-img' src='" + it.url + "' alt='Imagery over time'>";
     html += "<div class='it-shots'>" + it.shots.map(function(s){
       return "<span class='it-shot'>" + escapeHtml(s.date) + " · z" + s.z + " · " + s.mpp.toFixed(2) + " m/px" + (s.resM ? " · src " + s.resM + " m" : "") + "</span>";
     }).join("") + "</div>";
+    if(it.custom && it.rels && it.shots.length < it.rels.length) html += "<div class='fc-body'><p>" + escapeHtml(t("itDedupe")) + "</p></div>";
+    var swA = 0, swB = it.shots.length - 1;
+    if(it.sw && it.sw.a >= 0 && it.sw.a < it.shots.length && it.sw.b >= 0 && it.sw.b < it.shots.length){ swA = it.sw.a; swB = it.sw.b; }
+    var canSwipe = it.shots.length >= 2 && it.shots.every(function(s){ return !!s.img; });
+    if(canSwipe){
+      var oa = "", ob = "";
+      it.shots.forEach(function(s, i){
+        oa += "<option value='" + i + "'" + (i === swA ? " selected" : "") + ">" + escapeHtml(s.date) + "</option>";
+        ob += "<option value='" + i + "'" + (i === swB ? " selected" : "") + ">" + escapeHtml(s.date) + "</option>";
+      });
+      html += "<div class='it-swipe'>" +
+        "<div class='it-sw-row'><b style='font-size:12px'>" + escapeHtml(t("itSwipe")) + "</b>" +
+        "<label>" + escapeHtml(t("itLeft")) + " <select id='itSwA'>" + oa + "</select></label>" +
+        "<label>" + escapeHtml(t("itRight")) + " <select id='itSwB'>" + ob + "</select></label></div>" +
+        "<div class='it-sw' id='itSw'>" +
+        "<img class='it-sw-b' src='" + it.shots[swB].img + "' alt=''>" +
+        "<img class='it-sw-a' src='" + it.shots[swA].img + "' alt=''>" +
+        "<div class='it-sw-bar'><span class='it-sw-knob'>⇔</span></div>" +
+        "<span class='it-sw-lbl l'>" + escapeHtml(it.shots[swA].date) + "</span>" +
+        "<span class='it-sw-lbl r'>" + escapeHtml(it.shots[swB].date) + "</span>" +
+        "</div>" +
+        "<input class='it-sw-range' id='itSwRange' type='range' min='0' max='100' value='50' aria-label='" + escapeHtml(t("itSwipe")) + "'>" +
+        "<div class='it-sw-hint'>" + escapeHtml(t("itSwipeHint")) + "</div>" +
+        "</div>";
+    }
     html += "<div class='fc-body'><p>" + escapeHtml(t("itNote")) + "</p></div>";
     html += "<div class='fc-src'>" + escapeHtml(t("itSrc")) + " · " + it.lat.toFixed(6) + ", " + it.lon.toFixed(6) + "</div>";
     host.innerHTML = html;
+    var swEl = host.querySelector("#itSw");
+    if(swEl){
+      var rng = host.querySelector("#itSwRange");
+      var setSplit = function(pct){
+        pct = Math.max(0, Math.min(100, pct));
+        swEl.style.setProperty("--split", pct + "%");
+        if(rng) rng.value = String(Math.round(pct));
+      };
+      if(rng) rng.addEventListener("input", function(){ setSplit(Number(rng.value)); });
+      var dragging = false;
+      var fromEv = function(e){
+        var r = swEl.getBoundingClientRect();
+        if(!r.width) return;
+        var x = (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX);
+        setSplit((x - r.left) / r.width * 100);
+      };
+      swEl.addEventListener("pointerdown", function(e){ dragging = true; try{ swEl.setPointerCapture(e.pointerId); }catch(e2){} fromEv(e); });
+      swEl.addEventListener("pointermove", function(e){ if(dragging) fromEv(e); });
+      swEl.addEventListener("pointerup", function(){ dragging = false; });
+      swEl.addEventListener("pointercancel", function(){ dragging = false; });
+      var sa = host.querySelector("#itSwA"), sb = host.querySelector("#itSwB");
+      if(sa) sa.addEventListener("change", function(){
+        var na = Number(sa.value) || 0, nb = Number(sb ? sb.value : swB) || 0;
+        if(na === nb) nb = swA;
+        it.sw = { a:na, b:nb }; renderImageryTime();
+      });
+      if(sb) sb.addEventListener("change", function(){
+        var na = Number(sa ? sa.value : swA) || 0, nb = Number(sb.value) || 0;
+        if(na === nb) na = swB;
+        it.sw = { a:na, b:nb }; renderImageryTime();
+      });
+    }
   }
 
   /* --- terrain horizon profile: Copernicus DEM via Open-Meteo elevation --- */
@@ -4884,6 +5297,156 @@
     host.innerHTML = html;
   }
 
+  /* --- 360° horizon panorama (12 bearings, 50 samples each) --- */
+  var PN_CACHE = {};
+  var PN_STEP = 30, PN_N = 50;
+  function drawPanorama(info){
+    var W = 720, H = 300, ml = 46, mr = 14, mt = 32, mb = 38;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var pw = W - ml - mr, ph = H - mt - mb;
+    ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, W, H);
+    var pts = info.points, maxA = -90, minA = 90;
+    pts.forEach(function(p){ if(p.maxAngle > maxA) maxA = p.maxAngle; if(p.maxAngle < minA) minA = p.maxAngle; });
+    var yMax = Math.max(1, Math.ceil((maxA + 0.4) * 2) / 2);
+    var yMin = Math.min(-1, Math.floor((minA - 0.2) * 2) / 2);
+    function px(b){ return ml + (b / 360) * pw; }
+    function py(a){ return mt + (yMax - a) / (yMax - yMin) * ph; }
+    var grd = ctx.createLinearGradient(0, mt, 0, mt + ph);
+    grd.addColorStop(0, "#1d2c52"); grd.addColorStop(1, "#2a3d6b");
+    ctx.fillStyle = grd; ctx.fillRect(ml, mt, pw, ph);
+    ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1;
+    ctx.fillStyle = "rgba(255,255,255,.66)"; ctx.font = "11px ui-monospace,Menlo,monospace";
+    var stepA = (yMax - yMin) > 6 ? 2 : 1;
+    for(var a = Math.ceil(yMin / stepA) * stepA; a <= yMax + 1e-9; a += stepA){
+      var yy = py(a);
+      ctx.beginPath(); ctx.moveTo(ml, yy); ctx.lineTo(ml + pw, yy); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(a.toFixed(0) + "°", ml - 6, yy);
+    }
+    var dirs = ["N","NE","E","SE","S","SW","W","NW"];
+    for(var k = 0; k <= 8; k++){
+      var b2 = k * 45, xx = px(b2);
+      ctx.strokeStyle = k % 2 === 0 ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.07)";
+      ctx.beginPath(); ctx.moveTo(xx, mt); ctx.lineTo(xx, mt + ph); ctx.stroke();
+      ctx.fillStyle = k % 2 === 0 ? "rgba(255,255,255,.8)" : "rgba(255,255,255,.45)";
+      ctx.font = (k % 2 === 0 ? "700 " : "") + "10.5px ui-monospace,Menlo,monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(dirs[k % 8] + (k < 8 ? " " + b2 + "°" : ""), Math.max(ml + 14, Math.min(ml + pw - 14, xx)), mt + ph + 6);
+    }
+    var angAt = function(b){
+      b = ((b % 360) + 360) % 360;
+      var i0 = Math.floor(b / info.step) % pts.length, i1 = (i0 + 1) % pts.length;
+      var f = (b - i0 * info.step) / info.step;
+      return pts[i0].maxAngle + (pts[i1].maxAngle - pts[i0].maxAngle) * f;
+    };
+    var line = [];
+    for(var d2 = 0; d2 <= 360; d2 += 2) line.push({ b:d2, a:angAt(d2) });
+    ctx.beginPath(); ctx.moveTo(px(0), mt + ph);
+    line.forEach(function(q){ ctx.lineTo(px(q.b), py(q.a)); });
+    ctx.lineTo(px(360), mt + ph); ctx.closePath();
+    ctx.fillStyle = "#4d4677"; ctx.fill();
+    ctx.strokeStyle = "#ffd54a"; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath(); line.forEach(function(q, i2){ if(i2 === 0) ctx.moveTo(px(q.b), py(q.a)); else ctx.lineTo(px(q.b), py(q.a)); }); ctx.stroke();
+    var mx2 = px(info.maxBearing), my2 = py(info.maxAngle);
+    ctx.fillStyle = "#ffd54a"; ctx.beginPath(); ctx.arc(mx2, my2, 4, 0, Math.PI * 2); ctx.fill();
+    var lbl = "max " + info.maxAngle.toFixed(2) + "° @ " + ("00" + info.maxBearing).slice(-3) + "° " + compassDir(info.maxBearing) + " (" + info.maxAtKm.toFixed(2) + " km)";
+    ctx.font = "700 11.5px ui-monospace,Menlo,monospace"; ctx.textBaseline = "bottom";
+    var tw = ctx.measureText(lbl).width;
+    var lx = mx2 + 8; if(lx + tw > W - mr) lx = mx2 - tw - 8; if(lx < ml) lx = ml + 2;
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left";
+    ctx.fillText(lbl, lx, Math.max(my2 - 6, mt + 14));
+    ctx.fillStyle = "#fff"; ctx.font = "700 12px ui-monospace,Menlo,monospace"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("Horizon panorama · 360° · eye " + info.eyeM + " m · 0–" + info.distKm + " km", ml, 21);
+    var gm = 0; pts.forEach(function(p){ gm += p.elev0; }); gm = Math.round(gm / pts.length);
+    ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "10.5px ui-monospace,Menlo,monospace"; ctx.textAlign = "right";
+    ctx.fillText("ground " + gm + " m", W - mr, 21);
+    try{ return cv.toDataURL("image/jpeg", 0.9); }catch(e){ return null; }
+  }
+  function panoramaAt(lat, lon, distKm, eyeM, cb){
+    distKm = Math.max(1, Math.min(60, Math.round(Number(distKm) || 15)));
+    eyeM = Math.max(0, Math.min(3000, (eyeM === null || eyeM === undefined || isNaN(Number(eyeM))) ? 2 : Math.round(Number(eyeM))));
+    var ck = lat.toFixed(4) + "," + lon.toFixed(4) + "," + distKm + "," + eyeM;
+    if(PN_CACHE[ck]){ cb(PN_CACHE[ck]); return; }
+    var bearings = [];
+    for(var b = 0; b < 360; b += PN_STEP) bearings.push(b);
+    var ds = [];
+    for(var i = 0; i < PN_N; i++){ var tt = i / (PN_N - 1); ds.push(0.05 + (distKm - 0.05) * Math.pow(tt, 1.7)); }
+    var allLats = [], allLons = [];
+    bearings.forEach(function(br){
+      ds.forEach(function(d){ var q = destPoint(lat, lon, br, d); allLats.push(q.lat.toFixed(5)); allLons.push(q.lon.toFixed(5)); });
+    });
+    var total = allLats.length, CH = 100, urls = [];
+    for(var o = 0; o < total; o += CH){
+      urls.push("https://api.open-meteo.com/v1/elevation?latitude=" + allLats.slice(o, o + CH).join(",") + "&longitude=" + allLons.slice(o, o + CH).join(","));
+    }
+    Promise.all(urls.map(function(u){
+      return fetchJsonTimeout(u, 20000).then(function(j){ return (j && j.elevation) ? j.elevation.map(Number) : null; }).catch(function(){ return null; });
+    })).then(function(chunks){
+      var el = [];
+      for(var c = 0; c < chunks.length; c++){
+        if(!chunks[c] || chunks[c].length < Math.min(CH, total - c * CH)){ cb(null); return; }
+        for(var k = 0; k < chunks[c].length && el.length < total; k++) el.push(chunks[c][k]);
+      }
+      if(el.length < total){ cb(null); return; }
+      var pts = [], maxB = null, minB = null;
+      bearings.forEach(function(br, bi){
+        var off = bi * PN_N, z0 = el[off], sky = [], mx = -90, mxAt = ds[0];
+        for(var j = 0; j < PN_N; j++){
+          var z = el[off + j];
+          var ang = Math.atan2(z - (z0 + eyeM), ds[j] * 1000) * 180 / Math.PI;
+          if(ang > mx){ mx = ang; mxAt = ds[j]; }
+          sky.push(j === 0 ? ang : Math.max(sky[j - 1], ang));
+        }
+        var pt = { bearing:br, elev0:z0, maxAngle:Number(mx.toFixed(2)), maxAtKm:Number(mxAt.toFixed(2)), sky:sky };
+        pts.push(pt);
+        if(!maxB || pt.maxAngle > maxB.maxAngle) maxB = pt;
+        if(!minB || pt.maxAngle < minB.maxAngle) minB = pt;
+      });
+      var mean = 0; pts.forEach(function(p2){ mean += p2.maxAngle; }); mean = Number((mean / pts.length).toFixed(2));
+      var info = { lat:lat, lon:lon, distKm:distKm, eyeM:eyeM, step:PN_STEP, n:PN_N, points:pts, maxBearing:maxB.bearing, maxAngle:maxB.maxAngle, maxAtKm:maxB.maxAtKm, minBearing:minB.bearing, minAngle:minB.maxAngle, meanAngle:mean, at:new Date().toISOString() };
+      info.url = drawPanorama(info);
+      PN_CACHE[ck] = info;
+      cb(info);
+    });
+  }
+  function runPanorama(){
+    var st = $("panoStatus"), wrap = $("terrainWrap"), btn = $("btnPano");
+    if(!wrap) return;
+    wrap.classList.add("on");
+    if(!map.ready){ st.className = "fc-status err"; st.textContent = t("tnNeedMap"); return; }
+    var o = terrainOpts(), lat = map.center.lat, lon = map.center.lng;
+    if(btn) btn.disabled = true;
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("pnRunning", { a:Math.round(o.distKm) }));
+    panoramaAt(lat, lon, o.distKm, o.eyeM, function(pn){
+      if(btn) btn.disabled = false;
+      if(!pn){ st.className = "fc-status err"; st.textContent = t("pnErr", { a:"no data" }); return; }
+      state.panorama = pn;
+      st.className = "fc-status";
+      st.textContent = t("pnDone", { a:pn.maxAngle.toFixed(2), b:("00" + pn.maxBearing).slice(-3), c:compassDir(pn.maxBearing), d:pn.maxAtKm.toFixed(2) });
+      renderPanorama();
+      saveHistoryEntry();
+    });
+  }
+  function renderPanorama(){
+    var host = $("panoOut"), wrap = $("terrainWrap");
+    if(!host || !wrap) return;
+    var pn = state.panorama;
+    if(!pn || !pn.url){ host.innerHTML = ""; return; }
+    wrap.classList.add("on");
+    var g = 0; pn.points.forEach(function(p){ g += p.elev0; }); g = Math.round(g / pn.points.length);
+    var html = "<img class='it-img' src='" + pn.url + "' alt='360 degree horizon panorama'>";
+    html += "<div class='tn-stats'>" +
+      "<span class='tn-stat'>" + escapeHtml(t("pnStatHigh")) + ": <b>" + pn.maxAngle.toFixed(2) + "°</b> " + escapeHtml(t("pnAt")) + " <b>" + ("00" + pn.maxBearing).slice(-3) + "° " + compassDir(pn.maxBearing) + "</b> (" + pn.maxAtKm.toFixed(2) + " km)</span>" +
+      "<span class='tn-stat'>" + escapeHtml(t("pnStatLow")) + ": <b>" + pn.minAngle.toFixed(2) + "°</b> " + escapeHtml(t("pnAt")) + " <b>" + ("00" + pn.minBearing).slice(-3) + "° " + compassDir(pn.minBearing) + "</b></span>" +
+      "<span class='tn-stat'>" + escapeHtml(t("pnStatMean")) + ": <b>" + pn.meanAngle.toFixed(2) + "°</b></span>" +
+      "<span class='tn-stat'>" + escapeHtml(t("pnStatGround")) + ": <b>" + g + " m</b></span>" +
+      "</div>";
+    html += "<div class='fc-body'><p>" + escapeHtml(t("pnNote")) + "</p></div>";
+    html += "<div class='fc-src'>" + escapeHtml(t("pnSrc")) + " · " + pn.lat.toFixed(6) + ", " + pn.lon.toFixed(6) + " · " + pn.distKm + " km · eye " + pn.eyeM + " m</div>";
+    host.innerHTML = html;
+  }
+
   /* --- location verdict --- */
   function verdictSystem(){
     var lang = (LANG === "my") ? "Burmese (မြန်မာဘာသာ), keeping technical terms in English" : "English";
@@ -4930,9 +5493,10 @@
     Promise.all([
       new Promise(function(res){ if(state.imageryTime && Math.abs(state.imageryTime.lat - best.lat) < 1e-4 && Math.abs(state.imageryTime.lon - best.lon) < 1e-4) res(state.imageryTime); else imageryTimeAt(best.lat, best.lon, res); }),
       new Promise(function(res){ if(state.terrain && Math.abs(state.terrain.lat - best.lat) < 1e-4 && Math.abs(state.terrain.lon - best.lon) < 1e-4) res(state.terrain); else terrainProfile(best.lat, best.lon, to.bearing, to.distKm, to.eyeM, res); }),
-      new Promise(function(res){ snapshotAround(best.lat, best.lon, 17, 640, 480, false, function(url, info){ res({ url:url, info:info }); }); })
+      new Promise(function(res){ snapshotAround(best.lat, best.lon, 17, 640, 480, false, function(url, info){ res({ url:url, info:info }); }); }),
+      new Promise(function(res){ panoramaAt(best.lat, best.lon, to.distKm, to.eyeM, res); })
     ]).then(function(r){
-      var it = r[0], tr = r[1], snap = r[2];
+      var it = r[0], tr = r[1], snap = r[2], pn = r[3];
       var lines = [];
       lines.push("FINAL LOCATION VERDICT REQUEST");
       lines.push("");
@@ -4948,6 +5512,10 @@
       else lines.push("IMAGERY OVER TIME: unavailable.");
       if(tr) lines.push("TERRAIN HORIZON at the best candidate: bearing " + tr.bearing + "° (" + compassDir(tr.bearing) + "), eye " + tr.eyeM + " m, " + tr.distKm + " km; ground elevation " + Math.round(tr.elev0) + " m; skyline maximum " + tr.maxAngle.toFixed(2) + "° at " + tr.maxAtKm.toFixed(2) + " km; elevation range " + Math.round(tr.minElev) + "–" + Math.round(tr.maxElev) + " m.");
       else lines.push("TERRAIN HORIZON: unavailable.");
+      if(pn){
+        var pnG = 0; pn.points.forEach(function(q){ pnG += q.elev0; }); pnG = Math.round(pnG / pn.points.length);
+        lines.push("360° HORIZON PANORAMA at the best candidate: highest skyline " + pn.maxAngle.toFixed(2) + "° towards bearing " + pn.maxBearing + "° (" + compassDir(pn.maxBearing) + ") at " + pn.maxAtKm.toFixed(2) + " km; lowest " + pn.minAngle.toFixed(2) + "° towards " + pn.minBearing + "° (" + compassDir(pn.minBearing) + "); mean skyline " + pn.meanAngle.toFixed(2) + "°; ground " + pnG + " m.");
+      }else lines.push("360° HORIZON PANORAMA: unavailable.");
       if(clues) lines.push("USER-PROVIDED CLUES (caption / speech / background — leads to verify, not facts):\n" + clues.slice(0, 1500));
       var clean = stripCandidates(state.analysis || "").slice(0, 1800);
       if(clean) lines.push("PREVIOUS ANALYSIS SUMMARY:\n" + clean);
@@ -4957,6 +5525,7 @@
       if(snap && snap.url) imgs.push({ url:snap.url, caption:"Satellite image around the best candidate (" + best.lat.toFixed(6) + ", " + best.lon.toFixed(6) + "), north-up, crosshair = candidate, " + snap.info.widthM + " m × " + snap.info.heightM + " m, " + snap.info.mpp.toFixed(2) + " m/px." });
       if(it && it.url) imgs.push({ url:it.url, caption:"Imagery over time at the best candidate — same extent, left to right oldest to newest: " + it.shots.map(function(s){ return s.date; }).join(", ") + "." });
       if(tr && tr.url) imgs.push({ url:tr.url, caption:"Terrain horizon profile from the best candidate towards bearing " + tr.bearing + "° (Copernicus DEM 90 m), eye " + tr.eyeM + " m." });
+      if(pn && pn.url) imgs.push({ url:pn.url, caption:"360° horizon panorama from the best candidate (Copernicus DEM 90 m), 12 bearings every 30°, eye " + pn.eyeM + " m, 0–" + pn.distKm + " km." });
       refFrames.forEach(function(f, k){ imgs.push({ url:f.dataUrl, caption:"Video/photo frame " + (k + 1) + (f.time === null || f.time === undefined ? "" : " at " + fmtTime(f.time)) + "." }); });
       lines.push("");
       lines.push("ATTACHED IMAGES:");
@@ -4989,7 +5558,8 @@
           precisionM:pm, confidence:conf, whyBest:strArr(j.whyBest, 8), checks:checks, limits:strArr(j.limits, 8), nextSteps:strArr(j.nextSteps, 8),
           summary:String(j.summary || ""), text:stripFieldJson(text, "VERDICT_JSON"), at:new Date().toISOString(),
           snap:null, snapBusy:false, snapTried:false,
-          evidence: { fieldCheck:{ label:best.label, consistent:best.consistent, matchScore:best.matchScore }, imageryDates: (it && it.shots) ? it.shots.map(function(s){ return s.date; }) : [], horizon: tr ? { bearing:tr.bearing, maxAngle:Number(tr.maxAngle.toFixed(2)), maxAtKm:Number(tr.maxAtKm.toFixed(2)), elev0:Number(tr.elev0.toFixed(1)) } : null, clues: clues ? true : false }
+          pano: (pn && pn.url) ? { url:pn.url, maxBearing:pn.maxBearing, maxAngle:Number(pn.maxAngle.toFixed(2)), maxAtKm:Number(pn.maxAtKm.toFixed(2)), minBearing:pn.minBearing, minAngle:Number(pn.minAngle.toFixed(2)), meanAngle:Number(pn.meanAngle.toFixed(2)), distKm:pn.distKm, eyeM:pn.eyeM } : null,
+          evidence: { fieldCheck:{ label:best.label, consistent:best.consistent, matchScore:best.matchScore }, imageryDates: (it && it.shots) ? it.shots.map(function(s){ return s.date; }) : [], horizon: tr ? { bearing:tr.bearing, maxAngle:Number(tr.maxAngle.toFixed(2)), maxAtKm:Number(tr.maxAtKm.toFixed(2)), elev0:Number(tr.elev0.toFixed(1)) } : null, panorama: pn ? { maxBearing:pn.maxBearing, maxAngle:Number(pn.maxAngle.toFixed(2)), maxAtKm:Number(pn.maxAtKm.toFixed(2)), minBearing:pn.minBearing, minAngle:Number(pn.minAngle.toFixed(2)) } : null, clues: clues ? true : false }
         };
         state.verdict = rec;
         var dup = (state.candidates || []).some(function(x){ return Math.abs(x.lat - rec.lat) < 1e-5 && Math.abs(x.lon - rec.lon) < 1e-5; });
@@ -4997,6 +5567,7 @@
         st.className = "fc-status";
         st.textContent = t("vdDone", { a:rec.label + " · " + rec.lat.toFixed(6) + ", " + rec.lon.toFixed(6) });
         renderVerdict();
+        saveHistoryEntry();
       });
     }).catch(function(err){
       st.className = "fc-status err";
@@ -5019,6 +5590,10 @@
       "<span class='vd-chip " + conf + "'>" + escapeHtml(t("vdConf")) + ": " + escapeHtml(conf) + "</span></div>";
     if(v.snap) html += "<img class='vd-snap' src='" + v.snap + "' alt='Estimated location'>";
     else if(v.snapBusy) html += "<div class='fc-status'><span class='spinner'></span>" + escapeHtml(t("mapLoading")) + "</div>";
+    if(v.pano && v.pano.url){
+      html += "<div class='vd-sec'>" + escapeHtml(t("vdPanoTitle")) + "</div><img class='vd-pano' src='" + v.pano.url + "' alt='360 degree horizon panorama'>" +
+        "<div class='vd-pano-line'>" + escapeHtml(t("vdPanoLine", { a:v.pano.maxAngle.toFixed(2), b:("00" + v.pano.maxBearing).slice(-3), c:compassDir(v.pano.maxBearing), d:v.pano.maxAtKm.toFixed(2) })) + "</div>";
+    }
     if(v.summary) html += "<div class='vd-sum'>" + escapeHtml(v.summary) + "</div>";
     if(v.whyBest && v.whyBest.length) html += "<div class='vd-sec'>" + escapeHtml(t("vdWhy")) + "</div><ul class='vd-list'>" + v.whyBest.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
     if(v.checks && v.checks.length){
@@ -5033,6 +5608,7 @@
     if(v.text) html += "<details class='fc-more'><summary>" + escapeHtml(t("fcRead")) + "</summary><div class='fc-body report'>" + renderReport(v.text) + "</div></details>";
     html += "<div class='fc-actions'>" +
       "<button type='button' class='btn small primary vd-show'>" + escapeHtml(t("vdShow")) + "</button>" +
+      "<button type='button' class='btn small vd-circle'>" + escapeHtml(state.showCircle ? t("vdCircleOff") : t("vdCircle")) + "</button>" +
       "<button type='button' class='btn small vd-add'>" + escapeHtml(t("vdAdd")) + "</button>" +
       "</div>";
     html += "<div class='vd-note'>" + escapeHtml(t("vdNote")) + "</div>";
@@ -5046,6 +5622,14 @@
       var dup = (state.candidates || []).some(function(x){ return Math.abs(x.lat - v.lat) < 1e-5 && Math.abs(x.lon - v.lon) < 1e-5; });
       if(!dup){ state.candidates.push({ lat:v.lat, lon:v.lon, label:v.label || "Verdict", confidence:v.confidence }); renderCandidates(state.candidates); }
       flyTo(v.lat, v.lon, 17, v.label || "Verdict");
+    });
+    var cb2 = host.querySelector(".vd-circle");
+    if(cb2) cb2.addEventListener("click", function(){
+      state.showCircle = !state.showCircle;
+      if(state.showCircle && map.ready){
+        flyTo(v.lat, v.lon, zoomForRadius(v.lat, v.precisionM), v.label || "Verdict");
+      }else if(map.ready){ renderPinMarkers(); }
+      renderVerdict();
     });
     if(!v.snap && !v.snapBusy && !v.snapTried){
       v.snapBusy = true; v.snapTried = true;
@@ -5062,15 +5646,26 @@
     if(v.checks && v.checks.length){ L.push(t("vdChecks") + ":"); v.checks.forEach(function(c){ L.push("- [" + c.status + "] " + c.name + ": " + c.note); }); }
     if(v.limits && v.limits.length){ L.push(t("vdLimits") + ":"); v.limits.forEach(function(x){ L.push("- " + x); }); }
     if(v.nextSteps && v.nextSteps.length){ L.push(t("vdNext") + ":"); v.nextSteps.forEach(function(x){ L.push("- " + x); }); }
+    if(v.pano) L.push(t("vdPanoTitle") + ": " + t("vdPanoLine", { a:v.pano.maxAngle.toFixed(2), b:("00" + v.pano.maxBearing).slice(-3), c:compassDir(v.pano.maxBearing), d:v.pano.maxAtKm.toFixed(2) }));
   }
   if($("clues")) $("clues").addEventListener("input", function(){ state.clues = getClues(); });
+  if($("clues")) $("clues").addEventListener("change", function(){ state.clues = getClues(); saveHistoryEntry(); });
+  if($("btnTranscribe")) $("btnTranscribe").addEventListener("click", function(){ runTranscribe(null); });
+  if($("btnAudioFile")) $("btnAudioFile").addEventListener("click", function(){ if($("audioInput")) $("audioInput").click(); });
+  if($("audioInput")) $("audioInput").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    if(f) runTranscribe(f);
+  });
   if($("btnImageryTime")) $("btnImageryTime").addEventListener("click", runImageryTime);
-  if($("btnTimeClear")) $("btnTimeClear").addEventListener("click", function(){ state.imageryTime = null; if($("timeOut")) $("timeOut").innerHTML = ""; if($("timeWrap")) $("timeWrap").classList.remove("on"); if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; } });
+  if($("btnTimeRun")) $("btnTimeRun").addEventListener("click", runImageryTime);
+  if($("btnTimeClear")) $("btnTimeClear").addEventListener("click", function(){ state.imageryTime = null; if($("timeOut")) $("timeOut").innerHTML = ""; if($("timeWrap")) $("timeWrap").classList.remove("on"); if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; } if($("itFrom")) $("itFrom").value = ""; if($("itTo")) $("itTo").value = ""; });
   if($("btnTerrain")) $("btnTerrain").addEventListener("click", function(){ if($("terrainWrap")) $("terrainWrap").classList.add("on"); runTerrain(); });
   if($("btnTerrainRun")) $("btnTerrainRun").addEventListener("click", runTerrain);
-  if($("btnTerrainClear")) $("btnTerrainClear").addEventListener("click", function(){ state.terrain = null; if($("terrainOut")) $("terrainOut").innerHTML = ""; if($("terrainWrap")) $("terrainWrap").classList.remove("on"); if($("terrainStatus")){ $("terrainStatus").textContent = ""; $("terrainStatus").className = "fc-status"; } });
+  if($("btnTerrainClear")) $("btnTerrainClear").addEventListener("click", function(){ state.terrain = null; state.panorama = null; if($("terrainOut")) $("terrainOut").innerHTML = ""; if($("panoOut")) $("panoOut").innerHTML = ""; if($("terrainWrap")) $("terrainWrap").classList.remove("on"); if($("terrainStatus")){ $("terrainStatus").textContent = ""; $("terrainStatus").className = "fc-status"; } if($("panoStatus")){ $("panoStatus").textContent = ""; $("panoStatus").className = "fc-status"; } });
+  if($("btnPano")) $("btnPano").addEventListener("click", function(){ if($("terrainWrap")) $("terrainWrap").classList.add("on"); runPanorama(); });
   if($("btnVerdict")) $("btnVerdict").addEventListener("click", runVerdict);
-  if($("btnVerdictClear")) $("btnVerdictClear").addEventListener("click", function(){ state.verdict = null; if($("verdictOut")) $("verdictOut").innerHTML = ""; if($("verdictWrap")) $("verdictWrap").classList.remove("on"); if($("verdictStatus")){ $("verdictStatus").textContent = ""; $("verdictStatus").className = "fc-status"; } });
+  if($("btnVerdictClear")) $("btnVerdictClear").addEventListener("click", function(){ state.verdict = null; state.showCircle = false; if(map.ready) renderPinMarkers(); if($("verdictOut")) $("verdictOut").innerHTML = ""; if($("verdictWrap")) $("verdictWrap").classList.remove("on"); if($("verdictStatus")){ $("verdictStatus").textContent = ""; $("verdictStatus").className = "fc-status"; } });
 
   /* ---------- field check: map database + web + satellite cross-check ---------- */
   function geoQuery(params){
@@ -5122,6 +5717,12 @@
     return (parts.join(", ") || g.displayName || g.name || "");
   }
   function metersPerPixel(lat, z){ return 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z); }
+  function zoomForRadius(lat, rM){
+    rM = Math.max(1, Number(rM) || 100);
+    var mpp = rM / 60;
+    var z = Math.log(156543.03392 * Math.cos(lat * Math.PI / 180) / mpp) / Math.LN2;
+    return Math.max(3, Math.min(19, Math.round(z)));
+  }
 
   // Compose a north-up Esri World Imagery snapshot around any point, with a
   // centre crosshair, a round scale bar and m/px so the model can judge sizes.
@@ -5408,7 +6009,7 @@
     chain.then(function(){
       state.fieldBusy = false;
       btn.disabled = false;
-      if(st.className.indexOf("err") < 0){ st.className = "fc-status"; st.textContent = t("fcDone", { a: doneCount }); }
+      if(st.className.indexOf("err") < 0){ st.className = "fc-status"; st.textContent = t("fcDone", { a: doneCount }); saveHistoryEntry(); }
     });
   }
 
@@ -5953,6 +6554,21 @@
     updateHistoryBadge();
     renderHistory();
   }
+  function histVerdictObj(v){
+    if(!v || typeof v !== "object" || typeof v.lat !== "number" || typeof v.lon !== "number" || !isFinite(v.lat) || !isFinite(v.lon) || Math.abs(v.lat) > 90 || Math.abs(v.lon) > 180) return null;
+    var conf = ["high","medium","low"].indexOf(v.confidence) >= 0 ? v.confidence : "low";
+    return {
+      lat:v.lat, lon:v.lon, label:String(v.label || ""),
+      precisionM: Math.max(5, Math.min(200000, Math.round(Number(v.precisionM) || 100))), confidence:conf,
+      whyBest: Array.isArray(v.whyBest) ? v.whyBest.map(String).filter(function(x){ return x.length > 0; }).slice(0, 8) : [],
+      checks: Array.isArray(v.checks) ? v.checks.slice(0, 8).filter(function(c){ return c && typeof c === "object"; }).map(function(c){ return { name:String(c.name || ""), status:["pass","partial","fail"].indexOf(c.status) >= 0 ? c.status : "partial", note:String(c.note || "") }; }) : [],
+      limits: Array.isArray(v.limits) ? v.limits.map(String).slice(0, 8) : [],
+      nextSteps: Array.isArray(v.nextSteps) ? v.nextSteps.map(String).slice(0, 8) : [],
+      summary:String(v.summary || ""), text:String(v.text || ""), at:(typeof v.at === "string") ? v.at : null,
+      evidence:(v.evidence && typeof v.evidence === "object") ? v.evidence : null,
+      pano:(v.pano && typeof v.pano === "object") ? { url:"", maxBearing:Number(v.pano.maxBearing) || 0, maxAngle:Number(v.pano.maxAngle) || 0, maxAtKm:Number(v.pano.maxAtKm) || 0, minBearing:Number(v.pano.minBearing) || 0, minAngle:Number(v.pano.minAngle) || 0, meanAngle:Number(v.pano.meanAngle) || 0, distKm:Number(v.pano.distKm) || 0, eyeM:Number(v.pano.eyeM) || 0 } : null
+    };
+  }
   function saveHistoryEntry(){
     if(!state.file) return;
     var clean = stripCandidates(state.analysis || "");
@@ -5968,10 +6584,27 @@
       candidates: (state.candidates || []).slice(0, 8).map(function(c){ return { lat:c.lat, lon:c.lon, label:c.label, confidence:c.confidence }; }),
       consensus: (state.consensus || []).map(function(c){ return { lat:c.lat, lng:c.lng, label:c.label, confidence:c.confidence, frameCount:c.frameCount }; }),
       perFrame: okFrames.map(function(it){ return { time: it.time, summary: it.summary || "", clues: it.clues || [], candidates: it.candidates || [] }; }),
-      compare: (state.compare || []).filter(function(c){ return c.status === "ok"; }).map(function(c){ return { model: c.model, ms: c.ms, text: c.text || "", candidates: c.candidates || [] }; })
+      compare: (state.compare || []).filter(function(c){ return c.status === "ok"; }).map(function(c){ return { model: c.model, ms: c.ms, text: c.text || "", candidates: c.candidates || [] }; }),
+      clues: state.clues || "",
+      verdict: histVerdictObj(state.verdict),
+      imageryDates: state.imageryTime ? state.imageryTime.shots.map(function(x){ return x.date; }) : null,
+      terrain: state.terrain ? { bearing:state.terrain.bearing, maxAngle:Number(state.terrain.maxAngle.toFixed(2)), maxAtKm:Number(state.terrain.maxAtKm.toFixed(2)), elev0:Number(state.terrain.elev0.toFixed(1)) } : null,
+      panorama: state.panorama ? { maxBearing:state.panorama.maxBearing, maxAngle:state.panorama.maxAngle, maxAtKm:state.panorama.maxAtKm, minBearing:state.panorama.minBearing, minAngle:state.panorama.minAngle } : null,
+      transcript: state.transcript ? { text:state.transcript.text, language:state.transcript.language, duration:state.transcript.duration, model:state.transcript.model } : null
     };
     var top = history[0];
-    if(top && top.fileName === entry.fileName && top.analysis === entry.analysis && JSON.stringify(top.candidates) === JSON.stringify(entry.candidates) && (top.perFrame || []).length === entry.perFrame.length && (entry.ts - top.ts) < 60000) return;
+    if(top && top.fileName === entry.fileName && top.analysis === entry.analysis && JSON.stringify(top.candidates) === JSON.stringify(entry.candidates)){
+      var samePF = JSON.stringify(top.perFrame || []) === JSON.stringify(entry.perFrame || []);
+      if(samePF && (entry.ts - top.ts) < 30 * 60000){
+        var sameAll = (top.clues || "") === (entry.clues || "") && JSON.stringify(top.verdict || null) === JSON.stringify(entry.verdict || null) && JSON.stringify(top.imageryDates || null) === JSON.stringify(entry.imageryDates || null) && JSON.stringify(top.terrain || null) === JSON.stringify(entry.terrain || null) && JSON.stringify(top.panorama || null) === JSON.stringify(entry.panorama || null) && JSON.stringify(top.transcript || null) === JSON.stringify(entry.transcript || null);
+        if(sameAll) return;
+        entry.id = top.id; entry.ts = top.ts;
+        history[0] = entry;
+        persistHistory();
+        return;
+      }
+      if(samePF && (top.perFrame || []).length === entry.perFrame.length && (entry.ts - top.ts) < 60000) return;
+    }
     history.unshift(entry);
     persistHistory();
   }
@@ -5998,6 +6631,14 @@
       return { model: c.model, status: "ok", text: c.text || "", candidates: (c.candidates || []).map(function(x){ return { lat:x.lat, lon:x.lon, label:x.label || "candidate", confidence:x.confidence || "?" }; }), error: "", ms: Number(c.ms) || 0 };
     });
     renderCompare();
+    state.clues = typeof e.clues === "string" ? e.clues : "";
+    if($("clues")) $("clues").value = state.clues;
+    state.verdict = histVerdictObj(e.verdict);
+    if(state.verdict){ state.verdict.snap = null; state.verdict.snapBusy = false; state.verdict.snapTried = false; }
+    state.showCircle = false;
+    state.transcript = (e.transcript && typeof e.transcript === "object" && typeof e.transcript.text === "string") ? e.transcript : null;
+    renderVerdict();
+    if(map.ready) renderPinMarkers();
     var clean = stripCandidates(state.analysis);
     if(clean){ $("aiOut").innerHTML = renderReport(clean); $("aiOut").classList.add("on"); }
     else { $("aiOut").innerHTML = ""; $("aiOut").classList.remove("on"); }
@@ -6022,7 +6663,7 @@
       var d = document.createElement("div"); d.className = "hist-item";
       var main = document.createElement("div"); main.className = "hist-main";
       var meta = document.createElement("div"); meta.className = "hist-meta";
-      meta.textContent = new Date(e.ts).toLocaleString() + " · " + (e.fileName || "—") + (e.model ? " · " + e.model : "") + " · " + t("histCands", {a:(e.candidates || []).length}) + ((e.compare && e.compare.length) ? " · " + t("histCompare", {a:e.compare.length}) : "");
+      meta.textContent = new Date(e.ts).toLocaleString() + " · " + (e.fileName || "—") + (e.model ? " · " + e.model : "") + " · " + t("histCands", {a:(e.candidates || []).length}) + ((e.compare && e.compare.length) ? " · " + t("histCompare", {a:e.compare.length}) : "") + (e.verdict ? " · ±" + (e.verdict.precisionM >= 1000 ? (e.verdict.precisionM / 1000) + " km" : e.verdict.precisionM + " m") + " " + e.verdict.lat.toFixed(5) + ", " + e.verdict.lon.toFixed(5) : "");
       var pv = document.createElement("div"); pv.className = "hist-pv";
       var txt = stripCandidates(e.analysis || "").replace(/[#*`>_]/g, "").replace(/\s+/g, " ").trim();
       if(!txt) txt = (e.perFrame || []).map(function(x){ return x.summary || ""; }).join(" ").replace(/\s+/g, " ").trim();
@@ -6104,8 +6745,14 @@
             if(c && c.model) compare.push({ model: String(c.model), ms: Number(c.ms) || 0, text: String(c.text || ""), candidates: sanitizeHistoryCands(c.candidates) });
           });
         }
+        var hv = histVerdictObj(e.verdict);
         history.push({ id: id, ts: Number(e.ts) || Date.now(), fileName: String(e.fileName || "—"), kind: (e.kind === "video" ? "video" : "image"), model: String(e.model || ""),
-          analysis: typeof e.analysis === "string" ? e.analysis : "", candidates: sanitizeHistoryCands(e.candidates), consensus: consensus, perFrame: perFrame, compare: compare });
+          analysis: typeof e.analysis === "string" ? e.analysis : "", candidates: sanitizeHistoryCands(e.candidates), consensus: consensus, perFrame: perFrame, compare: compare,
+          clues: typeof e.clues === "string" ? e.clues.slice(0, 6000) : "", verdict: hv,
+          imageryDates: Array.isArray(e.imageryDates) ? e.imageryDates.map(String).slice(0, 8) : null,
+          terrain: (e.terrain && typeof e.terrain === "object") ? { bearing:Number(e.terrain.bearing) || 0, maxAngle:Number(e.terrain.maxAngle) || 0, maxAtKm:Number(e.terrain.maxAtKm) || 0, elev0:Number(e.terrain.elev0) || 0 } : null,
+          panorama: (e.panorama && typeof e.panorama === "object") ? { maxBearing:Number(e.panorama.maxBearing) || 0, maxAngle:Number(e.panorama.maxAngle) || 0, maxAtKm:Number(e.panorama.maxAtKm) || 0, minBearing:Number(e.panorama.minBearing) || 0, minAngle:Number(e.panorama.minAngle) || 0 } : null,
+          transcript: (e.transcript && typeof e.transcript === "object" && typeof e.transcript.text === "string") ? { text:e.transcript.text.slice(0, 6000), language:String(e.transcript.language || ""), duration:Number(e.transcript.duration) || 0, model:String(e.transcript.model || "") } : null });
         added++;
       });
       history.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
@@ -6927,9 +7574,11 @@
       }),
       detailPass: state.detailPass ? { time: state.detailPass.time, readable: state.detailPass.readable, signs: state.detailPass.signs, plates: state.detailPass.plates, landmarks: state.detailPass.landmarks, clothing: state.detailPass.clothing, otherClues: state.detailPass.otherClues, note: state.detailPass.note } : null,
       clues: getClues() || null,
-      imageryTime: state.imageryTime ? { lat:Number(state.imageryTime.lat.toFixed(6)), lon:Number(state.imageryTime.lon.toFixed(6)), shots: state.imageryTime.shots.map(function(s){ return { date:s.date, rel:s.rel, relDate:s.relDate, z:s.z, mpp:s.mpp, resM:s.resM }; }) } : null,
+      transcript: state.transcript ? { text:state.transcript.text, language:state.transcript.language, duration:state.transcript.duration, usedSec:state.transcript.usedSec, truncated:!!state.transcript.truncated, model:state.transcript.model, at:state.transcript.at } : null,
+      imageryTime: state.imageryTime ? { lat:Number(state.imageryTime.lat.toFixed(6)), lon:Number(state.imageryTime.lon.toFixed(6)), custom:!!state.imageryTime.custom, rels:state.imageryTime.rels || null, shots: state.imageryTime.shots.map(function(s){ return { date:s.date, rel:s.rel, relDate:s.relDate, z:s.z, mpp:s.mpp, resM:s.resM }; }) } : null,
       terrain: state.terrain ? { lat:Number(state.terrain.lat.toFixed(6)), lon:Number(state.terrain.lon.toFixed(6)), bearing:state.terrain.bearing, distKm:state.terrain.distKm, eyeM:state.terrain.eyeM, elev0:Number(state.terrain.elev0.toFixed(1)), minElev:state.terrain.minElev, maxElev:state.terrain.maxElev, maxAngle:Number(state.terrain.maxAngle.toFixed(2)), maxAtKm:Number(state.terrain.maxAtKm.toFixed(2)) } : null,
-      verdict: state.verdict ? { lat:state.verdict.lat, lon:state.verdict.lon, label:state.verdict.label, precisionM:state.verdict.precisionM, confidence:state.verdict.confidence, whyBest:state.verdict.whyBest, checks:state.verdict.checks, limits:state.verdict.limits, nextSteps:state.verdict.nextSteps, summary:state.verdict.summary, evidence:state.verdict.evidence || null } : null,
+      panorama: state.panorama ? { lat:Number(state.panorama.lat.toFixed(6)), lon:Number(state.panorama.lon.toFixed(6)), distKm:state.panorama.distKm, eyeM:state.panorama.eyeM, maxBearing:state.panorama.maxBearing, maxAngle:state.panorama.maxAngle, maxAtKm:state.panorama.maxAtKm, minBearing:state.panorama.minBearing, minAngle:state.panorama.minAngle, meanAngle:state.panorama.meanAngle } : null,
+      verdict: state.verdict ? { lat:state.verdict.lat, lon:state.verdict.lon, label:state.verdict.label, precisionM:state.verdict.precisionM, confidence:state.verdict.confidence, whyBest:state.verdict.whyBest, checks:state.verdict.checks, limits:state.verdict.limits, nextSteps:state.verdict.nextSteps, summary:state.verdict.summary, evidence:state.verdict.evidence || null, pano: state.verdict.pano ? { maxBearing:state.verdict.pano.maxBearing, maxAngle:state.verdict.pano.maxAngle, maxAtKm:state.verdict.pano.maxAtKm, minBearing:state.verdict.pano.minBearing, minAngle:state.verdict.pano.minAngle, meanAngle:state.verdict.pano.meanAngle, distKm:state.verdict.pano.distKm, eyeM:state.verdict.pano.eyeM } : null } : null,
       checklist: checked,
       notes: $("notes").value.trim(),
       analysis: state.analysis || null

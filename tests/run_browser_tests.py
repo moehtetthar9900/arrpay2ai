@@ -31,6 +31,11 @@ Covers (round 22):
                          via Open-Meteo), field check carrying all of them, and
                          the final Location verdict (coords, ± radius, checks,
                          limits) with accuracy-circle snapshot
+  astra_extras           round 28: audio transcription (WAV decode -> 16 kHz mono
+                         multipart upload -> clues, verbose_json fallback), imagery
+                         date picker (From/To) + swipe compare slider, 360° horizon
+                         panorama (+ in verdict card/request), accuracy circle on
+                         the live map, history storing clues + verdict and restoring
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -877,6 +882,274 @@ function __sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
     window.__check("burmese labels rerender verdict", vcardMy && vcardMy.textContent.indexOf("အဘယ်ကြောင့် ဤနေရာသည် အကောင်းဆုံး ကိုက်ညီသလဲ") >= 0 && vcardMy.textContent.indexOf("တိကျမှု၏ ကန့်သတ်ချက်များ") >= 0 && document.getElementById("btnVerdict").textContent === "တည်နေရာ အတည်ပြု ဆုံးဖြတ်ချက်", vcardMy && vcardMy.textContent.slice(0, 160));
     document.getElementById("btnVerdictClear").click();
     window.__check("verdict clear hides panel", !document.getElementById("verdictWrap").classList.contains("on") && document.querySelectorAll("#verdictOut .fc-card").length === 0);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["astra_extras"] = (SEED_RELAY, r"""
+// R28: audio transcription, date picker + swipe, 360 panorama, live accuracy circle, history
+(function(){
+  var RealImage = window.Image;
+  var fakeData = null;
+  try{
+    var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#5b6b4a"; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#b99a6b"; g.fillRect(60, 50, 90, 70);
+    fakeData = c.toDataURL("image/jpeg", 0.7);
+  }catch(e){}
+  function FakeImage(){
+    var im = new RealImage();
+    var realSrc = "";
+    try{
+      Object.defineProperty(im, "src", {
+        configurable: true,
+        get: function(){ return realSrc; },
+        set: function(v){
+          realSrc = String(v);
+          var fake = fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com/.test(realSrc);
+          var d = Object.getOwnPropertyDescriptor(RealImage.prototype, "src");
+          d.set.call(im, fake ? fakeData : realSrc);
+        }
+      });
+    }catch(e){}
+    return im;
+  }
+  FakeImage.prototype = RealImage.prototype;
+  window.Image = FakeImage;
+})();
+window.__fcReq = null; window.__vdReq = null;
+window.__trCalls = [];
+window.__trProxy = [];
+window.__trFailDirect = false;
+window.__wbCalls = { meta: 0, elev: 0, cfg: 0, elevN: [] };
+var WB_RELS = [
+  ["101", "World Imagery (Wayback 2016-03-01)", "20160301", 0.5],
+  ["202", "World Imagery (Wayback 2019-03-01)", "20190301", 0.5],
+  ["303", "World Imagery (Wayback 2022-03-01)", "20220118", 0.5],
+  ["404", "World Imagery (Wayback 2026-03-01)", "20260123", 0.34]
+];
+window.__mock = function(url, opts){
+  url = String(url);
+  if(url.indexOf("waybackconfig.json") >= 0){
+    window.__wbCalls.cfg++;
+    var cfg = {};
+    WB_RELS.forEach(function(r){
+      cfg[r[0]] = { itemTitle: r[1], itemURL: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/" + r[0] + "/{level}/{row}/{col}", metadataLayerUrl: "https://metadata.test/World_Imagery_Metadata_" + r[0] + "/MapServer" };
+    });
+    return Promise.resolve(window.__json(cfg));
+  }
+  if(url.indexOf("metadata.test/") >= 0){
+    window.__wbCalls.meta++;
+    var rel = (url.match(/Metadata_(\d+)/) || [])[1];
+    var row = WB_RELS.filter(function(r){ return r[0] === rel; })[0];
+    var feats = row ? [{ attributes: { SRC_DATE: Number(row[2]), NICE_NAME: "Vivid", SRC_RES: row[3] } }] : [];
+    return Promise.resolve(window.__json({ features: feats }));
+  }
+  if(url.indexOf("api.open-meteo.com/v1/elevation") >= 0){
+    window.__wbCalls.elev++;
+    var m = url.match(/latitude=([^&]+)/);
+    var n = m ? m[1].split(",").length : 0;
+    window.__wbCalls.elevN.push(n);
+    var el = [];
+    for(var i = 0; i < n; i++) el.push(i < 50 ? 200 : (i <= 70 ? 200 + (i - 50) * 20 : Math.max(200, 600 - (i - 70) * 20)));
+    return Promise.resolve(window.__json({ elevation: el }));
+  }
+  if(url === "/api/proxy"){
+    var ph = opts.headers || {};
+    var up = String(ph["x-upstream-url"] || "");
+    if(up.indexOf("/audio/transcriptions") >= 0){
+      var dec = {};
+      try{ dec = JSON.parse(decodeURIComponent(escape(atob(ph["x-upstream-headers"] || "")))); }catch(e){}
+      var pbody = opts.body;
+      return Promise.resolve(pbody && pbody.text ? pbody.text() : "").then(function(txt){
+        window.__trProxy.push({ up: up, ct: String(ph["Content-Type"] || ""), auth: String(dec.Authorization || ""), innerCt: String(dec["Content-Type"] || ""), hasRiff: txt.indexOf("RIFF") >= 0, hasModel: txt.indexOf("whisper-1") >= 0 });
+        return window.__json({ text: "ပရောက်စီ မှ စာသား", language: "burmese", duration: 0.3 });
+      });
+    }
+    return Promise.resolve(window.__json({ error: { message: "unexpected proxy " + up } }, 500));
+  }
+  if(url.indexOf("/audio/transcriptions") >= 0){
+    if(window.__trFailDirect) return Promise.reject(new TypeError("Failed to fetch"));
+    var hdr = opts.headers || {};
+    var rec = { url: url, ct: String(hdr["Content-Type"] || ""), auth: String(hdr["Authorization"] || ""), hasModel: false, hasRiff: false, fmt: "" };
+    window.__trCalls.push(rec);
+    var body = opts.body;
+    return Promise.resolve(body && body.text ? body.text() : "").then(function(txt){
+      rec.hasModel = txt.indexOf('name="model"') >= 0 && txt.indexOf("whisper-1") >= 0;
+      rec.hasRiff = txt.indexOf("RIFF") >= 0 && txt.indexOf("WAVE") >= 0;
+      rec.fmt = txt.indexOf("verbose_json") >= 0 ? "verbose_json" : "json";
+      if(rec.fmt === "verbose_json"){
+        return window.__json({ error: { message: "response_format verbose_json is not supported by this model" } }, 400);
+      }
+      return window.__json({ text: "ရွှေဘို မြစ်ကြီးနား လမ်း စက်သံ", language: "burmese", duration: 0.3 });
+    });
+  }
+  if(url.indexOf("/api/geo?") >= 0){
+    var type = (url.match(/[?&]type=([a-z]+)/) || [])[1];
+    if(type === "reverse") return Promise.resolve(window.__json({ displayName: "Hlwe Seik, Kanbalu, Sagaing Region, Myanmar", name: "", category: "place", type: "village", address: { village: "Hlwe Seik", town: "", city: "", county: "Kanbalu", state: "Sagaing Region", country: "Myanmar", country_code: "mm" } }));
+    if(type === "wiki") return Promise.resolve(window.__json({ items: [] }));
+    if(type === "poi") return Promise.resolve(window.__json({ items: [{ name: "Hlwe Seik", nameEn: "", category: "place", distM: 120, lat: 23.21762, lon: 95.78187 }] }));
+    return Promise.resolve(window.__json({ items: [] }));
+  }
+  if(url.indexOf("/chat/completions") >= 0){
+    var body = {}; try{ body = JSON.parse(String(opts.body || "{}")); }catch(e){}
+    var sys = String((body.messages && body.messages[0] && body.messages[0].content) || "");
+    if(sys.indexOf("FINAL LOCATION VERDICT") >= 0){
+      window.__vdReq = body;
+      var vt = "## Verdict\nThe road segment south-west of the village is the best match.\n\nVERDICT_JSON: {\"lat\":23.21754,\"lon\":95.78172,\"label\":\"Hlwe Seik · Shwebo–Myitkyina Road\",\"precisionM\":25,\"confidence\":\"medium\",\"whyBest\":[\"roof cluster matches\",\"ridgeline matches the panorama\",\"track visible on 2026 imagery\"],\"checks\":[{\"name\":\"field check\",\"status\":\"pass\",\"note\":\"roofs match\"},{\"name\":\"imagery over time\",\"status\":\"pass\",\"note\":\"stable across dates\"},{\"name\":\"terrain horizon\",\"status\":\"partial\",\"note\":\"close\"},{\"name\":\"caption/speech clues\",\"status\":\"fail\",\"note\":\"no place name\"}],\"limits\":[\"estimated area, not a confidence interval\",\"filming date unverified\"],\"nextSteps\":[\"check the bend on 2024 imagery\"],\"summary\":\"Road segment south-west of Hlwe Seik.\"}";
+      return Promise.resolve(window.__json({ choices: [{ message: { content: vt } }] }));
+    }
+    if(sys.indexOf("FIELD CHECK") >= 0){
+      window.__fcReq = body;
+      var ft = "## Field check\nConsistent.\n\nFIELD_JSON: {\"consistent\":\"yes\",\"matchScore\":84,\"evidence\":[\"roof cluster matches\",\"ridgeline fits\"],\"mismatches\":[],\"refined\":null,\"confidence\":\"medium\",\"summary\":\"Consistent with the frames.\"}";
+      return Promise.resolve(window.__json({ choices: [{ message: { content: ft } }] }));
+    }
+    return Promise.resolve(window.__json({ choices: [{ message: { content: "## Summary\nRoadside village.\nCANDIDATES_JSON: [{\"lat\":23.21762,\"lon\":95.78187,\"label\":\"Hlwe Seik\",\"confidence\":\"medium\"}]" } }] }));
+  }
+  return Promise.resolve(window.__json({ error: { message: "unexpected " + url } }, 500));
+};
+function __sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function __mkWav(sec, freq, sr){
+  var n = Math.floor(sec * sr), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+  function ws(o, s){ for(var i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); }
+  ws(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  ws(36, "data"); dv.setUint32(40, n * 2, true);
+  for(var i = 0; i < n; i++){ dv.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * freq * i / sr) * 12000), true); }
+  return buf;
+}
+(async function(){
+  try{
+    await window.__uploadImage();
+    await window.__wait(function(){ var p = document.getElementById("aiPanel"); return p && p.style.display !== "none" && document.querySelectorAll("#framesGrid .frame").length >= 1; }, 8000);
+    document.getElementById("btnAnalyze").click();
+    await window.__wait(function(){ return document.querySelectorAll("#candRow .chip").length === 1; }, 12000);
+    document.getElementById("coordInput").value = "23.21762, 95.78187";
+    document.getElementById("btnGo").click();
+    await __sleep(120);
+    // --- 1) audio transcription ---
+    document.getElementById("btnTranscribe").click();
+    await __sleep(40);
+    window.__check("transcribe on an image file reports no audio", document.getElementById("transStatus").className.indexOf("err") >= 0 && document.getElementById("transStatus").textContent.indexOf("no audio track") >= 0, document.getElementById("transStatus").textContent);
+    var wav = __mkWav(0.3, 440, 16000);
+    var file = new File([wav], "clip.wav", { type: "audio/wav" });
+    var dt = new DataTransfer(); dt.items.add(file);
+    var ai = document.getElementById("audioInput");
+    Object.defineProperty(ai, "files", { value: dt.files, configurable: true });
+    ai.dispatchEvent(new Event("change", { bubbles: true }));
+    await window.__wait(function(){ var s = document.getElementById("transStatus"); return s && s.className.indexOf("ok") >= 0; }, 15000);
+    var tst = document.getElementById("transStatus").textContent;
+    var calls = window.__trCalls;
+    window.__check("transcribe uploads multipart WAV to /audio/transcriptions", calls.length >= 1 && /\/audio\/transcriptions$/.test(calls[0].url) && calls[0].auth === "Bearer sk-test-relay" && calls[0].ct.indexOf("multipart/form-data; boundary=") === 0 && calls[0].hasModel && calls[0].hasRiff, JSON.stringify(calls[0] || {}).slice(0, 200));
+    window.__check("transcribe falls back from verbose_json on 400", calls.length === 2 && calls[0].fmt === "verbose_json" && calls[1].fmt === "json" && calls[1].hasRiff, calls.map(function(x){ return x.fmt; }).join(","));
+    var clueVal = document.getElementById("clues").value;
+    window.__check("transcript added to clues box + status ok", clueVal.indexOf("ရွှေဘို") >= 0 && tst.indexOf("Transcript ready") >= 0, tst + " | " + clueVal);
+    // second clip: direct request fails -> retried through this site's /api/proxy (multipart preserved)
+    window.__trFailDirect = true;
+    var wav2 = __mkWav(0.3, 660, 16000);
+    var file2 = new File([wav2], "clip2.wav", { type: "audio/wav" });
+    var dt2 = new DataTransfer(); dt2.items.add(file2);
+    Object.defineProperty(ai, "files", { value: dt2.files, configurable: true });
+    ai.dispatchEvent(new Event("change", { bubbles: true }));
+    await window.__wait(function(){ return window.__trProxy.length === 1 && document.getElementById("transStatus").className.indexOf("ok") >= 0 && document.getElementById("clues").value.indexOf("ပရောက်စီ") >= 0; }, 15000);
+    var prx = window.__trProxy[0] || {};
+    window.__check("transcribe falls back to /api/proxy with multipart intact", prx.auth === "Bearer sk-test-relay" && prx.innerCt.indexOf("multipart/form-data; boundary=") === 0 && prx.ct.indexOf("multipart/form-data; boundary=") === 0 && prx.hasRiff && prx.hasModel, JSON.stringify(prx).slice(0, 200));
+    window.__check("second transcript appended below the first", document.getElementById("clues").value.indexOf("ရွှေဘို") >= 0 && document.getElementById("clues").value.indexOf("ပရောက်စီ") > document.getElementById("clues").value.indexOf("ရွှေဘို"), document.getElementById("clues").value.slice(0, 80));
+    window.__trFailDirect = false;
+    // --- 2) imagery date picker + swipe compare ---
+    document.getElementById("btnImageryTime").click();
+    await window.__wait(function(){ return document.querySelectorAll("#timeOut .it-shot").length === 4 && document.getElementById("btnImageryTime").disabled === false; }, 15000);
+    window.__check("imagery date picker lists the releases", document.querySelectorAll("#itFrom option").length === 5 && document.querySelectorAll("#itTo option").length === 5, document.querySelectorAll("#itFrom option").length);
+    document.getElementById("itFrom").value = "101";
+    document.getElementById("itTo").value = "404";
+    document.getElementById("btnTimeRun").click();
+    await window.__wait(function(){ return document.querySelectorAll("#timeOut .it-shot").length === 2 && document.getElementById("btnTimeRun").disabled === false && document.querySelectorAll("#timeOut .it-swipe").length === 1; }, 15000);
+    var shots2 = Array.prototype.slice.call(document.querySelectorAll("#timeOut .it-shot")).map(function(x){ return x.textContent; }).join(" / ");
+    window.__check("date picker loads the chosen two releases", shots2.indexOf("2016-03-01") >= 0 && shots2.indexOf("2026-01-23") >= 0 && shots2.indexOf("2019-03-01") < 0, shots2);
+    var sw = document.getElementById("itSw");
+    window.__check("swipe compare shows both dated images", !!sw && sw.querySelectorAll("img").length === 2 && sw.querySelector(".it-sw-lbl.l").textContent === "2016-03-01" && sw.querySelector(".it-sw-lbl.r").textContent === "2026-01-23" && /^data:image\/jpeg/.test(sw.querySelector("img.it-sw-a").getAttribute("src")) && /^data:image\/jpeg/.test(sw.querySelector("img.it-sw-b").getAttribute("src")), sw ? sw.querySelector(".it-sw-lbl.l").textContent + " | " + sw.querySelector(".it-sw-lbl.r").textContent : "none");
+    var rng = document.getElementById("itSwRange");
+    rng.value = "80"; rng.dispatchEvent(new Event("input", { bubbles: true }));
+    window.__check("swipe slider moves the divider", sw.style.getPropertyValue("--split") === "80%", sw.style.getPropertyValue("--split"));
+    var sa = document.getElementById("itSwA"); sa.value = "1"; sa.dispatchEvent(new Event("change", { bubbles: true }));
+    await __sleep(80);
+    window.__check("swipe selector swaps left/right dates", document.querySelector("#itSw .it-sw-lbl.l").textContent === "2026-01-23" && document.querySelector("#itSw .it-sw-lbl.r").textContent === "2016-03-01", document.querySelector("#itSw .it-sw-lbl.l").textContent + " | " + document.querySelector("#itSw .it-sw-lbl.r").textContent);
+    // --- 3) 360 panorama ---
+    document.getElementById("tnDist").value = "15";
+    document.getElementById("tnEye").value = "2";
+    var elevBefore = window.__wbCalls.elev;
+    document.getElementById("btnPano").click();
+    await window.__wait(function(){ return document.querySelectorAll("#panoOut img.it-img").length === 1 && document.getElementById("btnPano").disabled === false; }, 15000);
+    var pst = document.getElementById("panoStatus").textContent;
+    var pout = document.getElementById("panoOut").textContent;
+    window.__check("panorama samples 6 chunks of 100 points", window.__wbCalls.elev - elevBefore === 6 && window.__wbCalls.elevN.slice(-6).every(function(n){ return n === 100; }), window.__wbCalls.elevN.slice(-6).join(","));
+    window.__check("panorama finds highest skyline bearing", pst.indexOf("18.28") >= 0 && pst.indexOf("030° NE") >= 0 && pst.indexOf("0.12 km") >= 0, pst);
+    window.__check("panorama chart + stats rendered", /^data:image\/jpeg/.test(document.querySelector("#panoOut img.it-img").getAttribute("src")) && document.querySelectorAll("#panoOut .tn-stat").length === 4 && pout.indexOf("NE") >= 0, pout.slice(0, 160));
+    // --- 4) field check + verdict with panorama + live map circle ---
+    document.getElementById("btnFieldCheck").click();
+    await window.__wait(function(){ return document.querySelectorAll("#fieldOut .fc-card").length === 1 && document.getElementById("btnFieldCheck").disabled === false; }, 25000);
+    document.getElementById("btnVerdict").click();
+    await window.__wait(function(){ return document.querySelectorAll("#verdictOut .vd-head").length === 1 && document.getElementById("btnVerdict").disabled === false; }, 25000);
+    var vreq = window.__vdReq || {};
+    var vuser = (vreq.messages && vreq.messages[1] && vreq.messages[1].content) || [];
+    var vtxt = (vuser[0] && vuser[0].text) || "";
+    var vimgs = vuser.filter(function(x){ return x.type === "image_url"; });
+    window.__check("verdict request includes 360 panorama + transcribed clue", vtxt.indexOf("360° HORIZON PANORAMA at the best candidate") >= 0 && vtxt.indexOf("highest skyline") >= 0 && vtxt.indexOf("ရွှေဘို") >= 0 && vimgs.length >= 5, vtxt.slice(0, 220));
+    var vcard = document.querySelector("#verdictOut .fc-card");
+    window.__check("verdict card shows panorama chart", vcard.querySelectorAll("img.vd-pano").length === 1 && /^data:image\/jpeg/.test(vcard.querySelector("img.vd-pano").getAttribute("src")) && vcard.querySelector(".vd-pano-line").textContent.indexOf("18.28°") >= 0, vcard.querySelector(".vd-pano-line") ? vcard.querySelector(".vd-pano-line").textContent : "none");
+    var cbtn = vcard.querySelector(".vd-circle");
+    window.__check("verdict card has show-area-on-map button", !!cbtn && cbtn.textContent === "Show ± area on map", cbtn && cbtn.textContent);
+    cbtn.click();
+    await window.__wait(function(){ return !!document.getElementById("accCircle"); }, 8000);
+    var acc = document.getElementById("accCircle");
+    var accW = acc ? parseFloat(acc.style.width) : 0;
+    window.__check("accuracy circle drawn on live map", !!acc && acc.querySelector(".acc-lbl").textContent === "±25 m" && accW > 20, acc ? acc.style.width + " " + acc.querySelector(".acc-lbl").textContent : "none");
+    window.__check("show-area button toggles label", document.querySelector("#verdictOut .vd-circle").textContent === "Hide ± area on map", document.querySelector("#verdictOut .vd-circle").textContent);
+    document.querySelector("#verdictOut .vd-circle").click();
+    await __sleep(80);
+    window.__check("accuracy circle removed when toggled off", !document.getElementById("accCircle") && document.querySelector("#verdictOut .vd-circle").textContent === "Show ± area on map");
+    // --- 4b) reports + JSON export carry the new evidence ---
+    var origOpen = window.open;
+    window.open = function(){ return { document: { open:function(){}, write:function(h){ window.__repHtml = h; }, close:function(){} } }; };
+    document.getElementById("btnPrint").click();
+    await window.__wait(function(){ return !!window.__repHtml; }, 15000);
+    window.open = origOpen;
+    var rh = window.__repHtml || "";
+    window.__check("HTML report has verdict, panorama, imagery and clues", rh.indexOf("360° horizon panorama") >= 0 && (rh.indexOf("Highest 18.28°") >= 0 || rh.indexOf("Highest horizon 18.28°") >= 0) && rh.indexOf("Location verdict") >= 0 && rh.indexOf("Imagery over time") >= 0 && rh.indexOf("ရွှေဘို") >= 0, rh.length);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: function(t){ window.__repTxt = t; return Promise.resolve(); } }, configurable: true });
+    document.getElementById("btnCopyReport").click();
+    await window.__wait(function(){ return !!window.__repTxt; }, 8000);
+    var rt = window.__repTxt || "";
+    window.__check("text report lists panorama + verdict + clues", rt.indexOf("360° horizon panorama") >= 0 && rt.indexOf("Highest horizon 18.28°") >= 0 && rt.indexOf("Location verdict") >= 0 && rt.indexOf("±25 m") >= 0 && rt.indexOf("ရွှေဘို") >= 0, rt.slice(0, 160));
+    var origCU = URL.createObjectURL;
+    URL.createObjectURL = function(b){ if(b && b.type === "application/json") window.__jsonBlob = b; return origCU.call(URL, b); };
+    document.getElementById("btnExport").click();
+    await __sleep(80);
+    var jrep = null;
+    try{ jrep = window.__jsonBlob ? JSON.parse(await window.__jsonBlob.text()) : null; }catch(e){}
+    URL.createObjectURL = origCU;
+    window.__check("JSON export includes transcript, panorama, custom dates, verdict pano", !!jrep && jrep.transcript && jrep.transcript.text.indexOf("ပရောက်စီ") >= 0 && jrep.panorama && jrep.panorama.maxAngle === 18.28 && jrep.imageryTime && jrep.imageryTime.custom === true && jrep.verdict && jrep.verdict.pano && jrep.verdict.pano.maxAngle === 18.28, jrep ? JSON.stringify({ tr: !!(jrep.transcript), pn: jrep.panorama && jrep.panorama.maxAngle, cust: jrep.imageryTime && jrep.imageryTime.custom, vp: jrep.verdict && jrep.verdict.pano && jrep.verdict.pano.maxAngle }) : "none");
+    // --- 5) history keeps clues + verdict + dates, and restores them ---
+    var hist = [];
+    try{ hist = JSON.parse(localStorage.getItem("arrpay2.history.v1") || "[]"); }catch(e){}
+    var h0 = hist[0] || {};
+    window.__check("history entry stores clues + verdict + dates", hist.length >= 1 && String(h0.clues || "").indexOf("ရွှေဘို") >= 0 && h0.verdict && h0.verdict.lat === 23.21754 && h0.verdict.precisionM === 25 && Array.isArray(h0.imageryDates) && h0.imageryDates.length === 2 && h0.verdict.pano && h0.verdict.pano.maxAngle === 18.28, JSON.stringify({ n: hist.length, clues: h0.clues, lat: h0.verdict && h0.verdict.lat, dates: h0.imageryDates }).slice(0, 180));
+    document.getElementById("btnHistory").click();
+    await __sleep(80);
+    var item = document.querySelector("#historyList .hist-item");
+    window.__check("history list shows verdict summary", !!item && item.textContent.indexOf("±25 m") >= 0 && item.textContent.indexOf("23.21754") >= 0, item ? item.textContent.slice(0, 160) : "none");
+    var cl = document.getElementById("clues"); cl.value = "changed"; cl.dispatchEvent(new Event("input", { bubbles: true }));
+    document.getElementById("btnVerdictClear").click();
+    window.__check("verdict cleared before restore", document.querySelectorAll("#verdictOut .vd-head").length === 0);
+    document.querySelector("#historyList .hist-item .hist-acts button").click();
+    await __sleep(100);
+    window.__check("restore brings back clues + verdict", document.getElementById("clues").value.indexOf("ရွှေဘို") >= 0 && document.querySelectorAll("#verdictOut .vd-head").length === 1 && document.querySelector("#verdictOut .vd-coord").textContent === "23.217540, 95.781720", document.getElementById("clues").value.slice(0, 60));
+    // --- 6) terrain clear also clears panorama ---
+    document.getElementById("btnTerrainClear").click();
+    window.__check("terrain clear removes panorama too", document.querySelectorAll("#panoOut img").length === 0 && !document.getElementById("terrainWrap").classList.contains("on"));
   }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
   window.__finish();
 })();
