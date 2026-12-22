@@ -343,6 +343,12 @@
   .acc-wrap .acc-lbl{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;font-weight:700;color:#fff;background:rgba(26,22,60,.88);padding:2px 7px;border-radius:7px;white-space:nowrap;border:1px solid rgba(255,213,74,.5)}
   .vd-pano{display:block;width:100%;max-width:640px;height:auto;border-radius:12px;border:1px solid rgba(110,100,190,.18);background:#14112b;margin:4px 0 6px}
   .vd-pano-line{font-size:11.5px;color:var(--muted);margin:0 0 6px;line-height:1.5}
+  /* round 29: recent satellite (NASA HLS) + freshness */
+  .it-recent{margin-top:12px;border-top:1px dashed rgba(111,92,245,.28);padding-top:10px}
+  .it-recent .qa-head{margin-bottom:6px}
+  .it-fresh{margin:8px 0 0;font-size:11.5px;color:#5b5677;line-height:1.55}
+  .it-fresh .btn{margin-left:6px;vertical-align:middle}
+  .vd-hls{display:block;width:100%;max-width:420px;height:auto;border-radius:12px;border:1px solid rgba(110,100,190,.18);background:#14112b;margin:4px 0 6px}
 
   /* history + model comparison */
   #comparePanel,#historyPanel{margin-top:14px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.5);padding:14px 16px;display:none;box-shadow:inset 0 1px 0 #fff}
@@ -884,9 +890,10 @@
           <div id="markerPop" class="marker-pop" style="display:none" role="dialog" aria-live="polite"></div>
           <div class="map-ui map-layers">
             <select id="layerSel">
-              <option value="sat">Satellite</option>
-              <option value="topo">Terrain / Topo</option>
-              <option value="osm">OpenStreetMap</option>
+              <option value="sat" data-i18n="layerSat">Satellite</option>
+              <option value="hls" data-i18n="layerHls">Recent satellite (NASA HLS)</option>
+              <option value="topo" data-i18n="layerTopo">Terrain / Topo</option>
+              <option value="osm" data-i18n="layerOsm">OpenStreetMap</option>
             </select>
             <label><input type="checkbox" id="labelsChk" checked> Labels</label>
           </div>
@@ -972,6 +979,17 @@
       </div>
       <div class="fc-status" id="timeStatus"></div>
       <div id="timeOut"></div>
+      <div class="it-recent" id="hlsBox">
+        <div class="qa-head">
+          <span class="qa-title" data-i18n="hlsTitle">Recent satellite — NASA HLS (30 m, daily)</span>
+          <button class="info" type="button" data-tip="tipHls" aria-label="Info">i<span class="tip"></span></button>
+          <div class="spacer"></div>
+          <label><span data-i18n="hlsDate">Date</span> <select id="hlsDate"><option value="">—</option></select></label>
+          <button class="btn small primary" id="btnHlsRun" type="button" data-i18n="hlsRun">Load recent</button>
+        </div>
+        <div class="fc-status" id="hlsStatus"></div>
+        <div id="hlsOut"></div>
+      </div>
     </div>
     <div id="terrainWrap">
       <div class="qa-head">
@@ -1009,7 +1027,7 @@
   var ANTHROPIC_BASE = "https://api.anthropic.com/v1";
   var ANTHROPIC_VER = "2023-06-01";
   var RELAY_BASE = "https://api.xpiki.com/v1";
-  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false, panorama:null, panoramaBusy:false, showCircle:false, transcript:null, transBusy:false };
+  var state = { file:null, kind:null, frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false, panorama:null, panoramaBusy:false, showCircle:false, transcript:null, transBusy:false, hls:null, hlsBusy:false };
   var measure = { active:false, points:[], lineEl:null, dots:[] };
 
   var CHECK_KEYS = [
@@ -1248,7 +1266,22 @@
       secPano:"360° horizon panorama", txtPano:"360° horizon panorama",
       vdCircle:"Show ± area on map", vdCircleOff:"Hide ± area on map",
       vdPanoTitle:"360° horizon panorama",
-      vdPanoLine:"Highest horizon {a}° at {b}° {c} · {d} km"
+      vdPanoLine:"Highest horizon {a}° at {b}° {c} · {d} km",
+      layerSat:"Satellite", layerHls:"Recent satellite (NASA HLS)", layerTopo:"Terrain / Topo", layerOsm:"OpenStreetMap",
+      itFresh:"Esri newest release here: {r} · newest acquisition: {a} · today: {t}. For newer dates use Recent satellite (NASA HLS) below.",
+      itFreshBtn:"Load recent satellite",
+      hlsTitle:"Recent satellite — NASA HLS (30 m, daily)",
+      tipHls:"NASA HLS is a daily true-color product that harmonizes Landsat 8/9 and Sentinel-2 at 30 m resolution (NASA GIBS). It usually has imagery from the last few days, so it shows an area as it is now even when Esri's newest imagery is months old. Cloud cover can hide parts of a date — pick another date if needed. Native zoom is capped at 12 (≈38 m/px); the map upscales ×2/×4 beyond that.",
+      hlsDate:"Date", hlsRun:"Load recent", hlsLatest:"Latest · {a}",
+      hlsRunning:"Checking recent NASA HLS dates around {a}, {b}…",
+      hlsDone:"Recent satellite: {a} · {b} dates with data in the last month",
+      hlsNone:"No recent NASA HLS imagery found for this spot in the last 30 days (or the service is unreachable).",
+      hlsNote:"NASA HLS daily true-color (Harmonized Landsat 8/9 + Sentinel-2, 30 m). Shows the area as it is now, even when Esri's newest imagery is older. Cloud cover can hide parts of a date — choose another date in the list to compare.",
+      hlsSrc:"Source: NASA GIBS · HLS_S30 Nadir BRDF-Adjusted Reflectance · 30 m",
+      hlsMap:"Show on map", hlsResolving:"Finding the newest NASA HLS date for this area…",
+      vdHlsTitle:"Recent satellite — NASA HLS 30 m",
+      vdHlsLine:"Newest daily true-color available: {a} (30 m; cloud cover may hide parts).",
+      secHls:"Recent satellite — NASA HLS", txtHls:"Recent satellite (NASA HLS)"
     },
     my: {
       brandDesc:"ဗီဒီယို / ဓာတ်ပုံမှ တည်နေရာကို ရှာဖွေဖော်ထုတ်ရန် ကိရိယာ — ဖရိမ်ထုတ်ခြင်း၊ metadata စစ်ဆေးခြင်း၊ အထောက်အထား မှတ်တမ်းတင်ခြင်းနှင့် AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း။",
@@ -1480,7 +1513,22 @@
       secPano:"၃၆၀° မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း", txtPano:"၃၆၀° မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း",
       vdCircle:"± ဧရိယာကို မြေပုံပေါ်ပြပါ", vdCircleOff:"± ဧရိယာကို မြေပုံပေါ်မှ ဖျောက်ပါ",
       vdPanoTitle:"၃၆၀° မိုးကုပ်စက်ဝိုင်း ပတ်လည်မြင်ကွင်း",
-      vdPanoLine:"အမြင့်ဆုံး မိုးကုပ်စက်ဝိုင်း {a}° @ {b}° {c} · {d} km"
+      vdPanoLine:"အမြင့်ဆုံး မိုးကုပ်စက်ဝိုင်း {a}° @ {b}° {c} · {d} km",
+      layerSat:"ဂြိုဟ်တုပုံ", layerHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ (NASA HLS)", layerTopo:"မြေမျက်နှာပြင် / Topo", layerOsm:"OpenStreetMap",
+      itFresh:"ဤနေရာအတွက် Esri ၏ အသစ်ဆုံး release: {r} · အသစ်ဆုံး ရိုက်ကူးရက်: {a} · ယနေ့: {t}။ ပိုအသစ်သော ရက်စွဲများအတွက် အောက်ရှိ Recent satellite (NASA HLS) ကို သုံးပါ။",
+      itFreshBtn:"မကြာသေးမီ ဂြိုဟ်တုပုံ ကြည့်ရန်",
+      hlsTitle:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS (30 m၊ နေ့စဉ်)",
+      tipHls:"NASA HLS သည် Landsat 8/9 နှင့် Sentinel-2 တို့ကို ပေါင်းစပ်ထားသော နေ့စဉ် true-color ထုတ်ကုန်ဖြစ်ပြီး ကြည်လင်မှု 30 m (NASA GIBS) ဖြစ်သည်။ များသောအားဖြင့် နောက်ဆုံးရက်ပိုင်းများ၏ ပုံများ ရှိသဖြင့် Esri ၏ အသစ်ဆုံးပုံများ လပေါင်းများစွာ ဟောင်းနေလျှင်ပင် ယခုလက်ရှိ အနေအထားကို ပြပေးနိုင်သည်။ တိမ်ဖုံးမှုက ပုံ၏ အစိတ်အပိုင်းကို ဖုံးကွယ်နိုင်သဖြင့် လိုအပ်လျှင် အခြားရက်စွဲကို ရွေးပါ။ မူလ Zoom အမြင့်ဆုံး 12 (≈38 m/px) ဖြစ်ပြီး ထိုထက်ကျော်လျှင် မြေပုံက ×2/×4 ချဲ့ပြသည်။",
+      hlsDate:"ရက်စွဲ", hlsRun:"မကြာသေးမီပုံ ယူရန်", hlsLatest:"အသစ်ဆုံး · {a}",
+      hlsRunning:"{a}, {b} အနီး မကြာသေးမီ NASA HLS ရက်စွဲများ စစ်ဆေးနေသည်…",
+      hlsDone:"မကြာသေးမီ ဂြိုဟ်တုပုံ: {a} · လွန်ခဲ့သော တစ်လအတွင်း ဒေတာရှိသော ရက်စွဲ {b} ခု",
+      hlsNone:"ဤနေရာအတွက် လွန်ခဲ့သော ရက် ၃၀ အတွင်း NASA HLS ပုံ မတွေ့ပါ (သို့) ဝန်ဆောင်မှုကို ဆက်သွယ်၍မရပါ။",
+      hlsNote:"NASA HLS နေ့စဉ် true-color (Landsat 8/9 + Sentinel-2 ပေါင်းစပ်၊ 30 m)။ Esri ၏ အသစ်ဆုံးပုံ ဟောင်းနေလျှင်ပင် ယခုလက်ရှိ အနေအထားကို ပြပေးသည်။ တိမ်ဖုံးမှုက ပုံ၏ အစိတ်အပိုင်းကို ဖုံးကွယ်နိုင်သဖြင့် နှိုင်းယှဉ်ရန် စာရင်းထဲမှ အခြားရက်စွဲကို ရွေးပါ။",
+      hlsSrc:"ရင်းမြစ်: NASA GIBS · HLS_S30 Nadir BRDF-Adjusted Reflectance · 30 m",
+      hlsMap:"မြေပုံပေါ် ကြည့်ရန်", hlsResolving:"ဤနေရာအတွက် NASA HLS ၏ အသစ်ဆုံးရက်စွဲ ရှာနေသည်…",
+      vdHlsTitle:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS 30 m",
+      vdHlsLine:"ရရှိနိုင်သော အသစ်ဆုံး နေ့စဉ် true-color: {a} (30 m၊ တိမ်ဖုံးမှု ရှိနိုင်သည်)။",
+      secHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS", txtHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ (NASA HLS)"
     }
   };
 
@@ -1536,6 +1584,7 @@
     renderImageryTime();
     renderTerrain();
     renderPanorama();
+    renderHls();
     renderVerdict();
   }
 
@@ -1789,7 +1838,7 @@
     var isImage = /^image\//.test(file.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
     if(!isVideo && !isImage){ alert(t("alertFile")); return; }
 
-    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false, panorama:null, panoramaBusy:false, showCircle:false, transcript:null, transBusy:false };
+    state = { file:file, kind: isVideo ? "video" : "image", frames:[], meta:{}, analysis:null, duration:0, width:0, height:0, gps:null, exifDate:null, activeFrame:0, candidates:[], pins:[], perFrame:[], consensus:[], eachRunning:false, eachAbort:false, video:null, extracting:false, qa:[], qaBusy:false, compare:[], plotMarks:[], plotSource:"", gpsSrc:null, fieldChecks:[], fieldBusy:false, detailPass:null, detailBusy:false, clues:"", imageryTime:null, terrain:null, verdict:null, verdictBusy:false, panorama:null, panoramaBusy:false, showCircle:false, transcript:null, transBusy:false, hls:null, hlsBusy:false };
     $("workspace").classList.add("on");
     $("aiPanel").style.display = "block";
     $("aiOut").classList.remove("on"); $("aiOut").innerHTML = "";
@@ -1836,6 +1885,9 @@
     if($("panoStatus")){ $("panoStatus").textContent = ""; $("panoStatus").className = "fc-status"; }
     if($("panoOut")) $("panoOut").innerHTML = "";
     if($("transStatus")){ $("transStatus").textContent = ""; $("transStatus").className = "clue-st"; }
+    if($("hlsStatus")){ $("hlsStatus").textContent = ""; $("hlsStatus").className = "fc-status"; }
+    if($("hlsOut")) $("hlsOut").innerHTML = "";
+    if($("hlsDate")) $("hlsDate").innerHTML = "<option value=''>—</option>";
     if($("clues")) $("clues").value = "";
     state.showCircle = false;
     state.compare = [];
@@ -2539,8 +2591,8 @@
   // stops at z19 in the largest cities and at z18 around Mandalay; above that it
   // returns gray placeholder tiles that only make the map look blank).
   // ASSUMED is used until a probe proves the higher level really has imagery.
-  var MAX_TILE_ZOOM = { sat:19, topo:17, osm:19 };
-  var ASSUMED_TILE_ZOOM = { sat:18, topo:16, osm:19 };
+  var MAX_TILE_ZOOM = { sat:19, topo:17, osm:19, hls:12 };
+  var ASSUMED_TILE_ZOOM = { sat:18, topo:16, osm:19, hls:12 };
   var TILE_MAX_ACTIVE = 8, TILE_MAX_RETRY = 5;
   // Above these zooms Esri sometimes has no imagery (it serves a gray "Map data
   // not yet available" tile) — probe the centre tile and, when blank, render the
@@ -2549,6 +2601,7 @@
 
   var TILE_LAYERS = {
     sat:{ url:function(z,x,y){ return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/" + z + "/" + y + "/" + x; }, credit:"Imagery © Esri, Maxar, Earthstar Geographics" },
+    hls:{ url:function(z,x,y){ return hlsTileUrl(hlsState.date || "", z, x, y); }, credit:"Recent imagery © NASA HLS (Landsat 8/9 + Sentinel-2, 30 m, daily)" },
     topo:{ url:function(z,x,y){ return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/" + z + "/" + y + "/" + x; }, credit:"© Esri — World Topo Map" },
     osm:{ url:function(z,x,y){ return "https://tile.openstreetmap.org/" + z + "/" + x + "/" + y + ".png"; }, credit:"© OpenStreetMap contributors" }
   };
@@ -2992,6 +3045,21 @@
     var el = map.el, world = map.world;
     var w = el.clientWidth, h = el.clientHeight;
     if(!w || !h) return;
+    if(map.layer === "hls"){
+      var hk = hlsKeyFor(map.center.lat, map.center.lng);
+      if(!hlsState.date || hlsState.key !== hk){
+        var ld0 = $("mapLoad");
+        if(ld0 && !hlsState.resolving){ ld0.classList.add("on"); ld0.textContent = t("hlsResolving"); }
+        if(!hlsState.resolving){
+          hlsEnsureDate(map.center.lat, map.center.lng, function(ok){
+            if(map.layer !== "hls") return;
+            if(ok){ renderMap(); }
+            else { notifyMapMsg(t("hlsNone"), 4500); updateMapLoading(); }
+          });
+        }
+        return;
+      }
+    }
     ensureMapLayers();
     var z = map.zoom, size = worldSize(z);
     var cx = lngToX(map.center.lng, z), cy = latToY(map.center.lat, z);
@@ -3058,7 +3126,7 @@
     updateMeasure();
     renderPinMarkers();
     var showLabels = map.labels && map.layer !== "topo";
-    $("mapCredit").textContent = TILE_LAYERS[map.layer].credit + (showLabels ? " · labels © Esri" : "") + (sc > 1 ? " · upscaled ×" + sc : "");
+    $("mapCredit").textContent = TILE_LAYERS[map.layer].credit + (map.layer === "hls" && hlsState.date ? " · " + hlsState.date : "") + (showLabels ? " · labels © Esri" : "") + (sc > 1 ? " · upscaled ×" + sc : "");
     updateZoomBadge();
     updateCenterReadout();
     checkNativeZoom();
@@ -3373,7 +3441,26 @@
 
     $("zoomIn").addEventListener("click", function(){ setZoom(map.zoom + 1); });
     $("zoomOut").addEventListener("click", function(){ setZoom(map.zoom - 1); });
-    $("layerSel").addEventListener("change", function(){ map.layer = this.value; map.zoom = resolveZoom(map.zoom); renderMap(); });
+    $("layerSel").addEventListener("change", function(){
+      var sel = this.value, prev = map.layer;
+      if(sel === "hls"){
+        map.layer = "hls";
+        map.zoom = resolveZoom(map.zoom);
+        var hk0 = hlsKeyFor(map.center.lat, map.center.lng);
+        if(hlsState.date && hlsState.key === hk0){ renderMap(); return; }
+        var ld0 = $("mapLoad"); if(ld0){ ld0.classList.add("on"); ld0.textContent = t("hlsResolving"); }
+        hlsEnsureDate(map.center.lat, map.center.lng, function(ok){
+          if(map.layer !== "hls") return;
+          if(ok){ renderMap(); return; }
+          map.layer = (prev && prev !== "hls") ? prev : "sat";
+          $("layerSel").value = map.layer;
+          notifyMapMsg(t("hlsNone"), 4500);
+          renderMap();
+        });
+        return;
+      }
+      map.layer = sel; map.zoom = resolveZoom(map.zoom); renderMap();
+    });
     $("labelsChk").addEventListener("change", function(){ map.labels = this.checked; renderMap(); });
     $("btnSearch").addEventListener("click", doSearch);
     $("placeSearch").addEventListener("keydown", function(e){ if(e.key === "Enter") doSearch(); });
@@ -4020,12 +4107,19 @@
       if(vdH.pano && vdH.pano.url && !(state.panorama && state.panorama.url === vdH.pano.url)){
         vh += "<p><b>" + escapeHtml(t("vdPanoTitle")) + "</b></p><img class='mapimg' src='" + vdH.pano.url + "'><p class='muted'>" + escapeHtml(t("vdPanoLine", { a:vdH.pano.maxAngle.toFixed(2), b:("00" + vdH.pano.maxBearing).slice(-3), c:compassDir(vdH.pano.maxBearing), d:vdH.pano.maxAtKm.toFixed(2) })) + "</p>";
       }
+      if(vdH.hls && vdH.hls.url && !(state.hls && state.hls.url === vdH.hls.url)){
+        vh += "<p><b>" + escapeHtml(t("vdHlsTitle")) + "</b></p><img class='mapimg' src='" + vdH.hls.url + "'><p class='muted'>" + escapeHtml(t("vdHlsLine", { a:vdH.hls.date })) + "</p>";
+      }
       vh += "<p class='muted'>" + escapeHtml(t("vdNote")) + "</p>";
       sections += sec(t("secVerdict"), vh, "break");
     }
     if(state.imageryTime && state.imageryTime.url){
       var ih = "<img class='mapimg' src='" + state.imageryTime.url + "'><p class='muted'>" + escapeHtml(state.imageryTime.shots.map(function(s){ return s.date; }).join(" · ")) + " — " + escapeHtml(t("itNote")) + "</p>";
       sections += sec(t("secImagery"), ih);
+    }
+    if(state.hls && state.hls.url){
+      var hh = "<img class='mapimg' src='" + state.hls.url + "'><p class='muted'>" + escapeHtml(state.hls.date) + " — " + escapeHtml(t("hlsNote")) + "</p>";
+      sections += sec(t("secHls"), hh);
     }
     if(state.terrain && state.terrain.url){
       var th = "<img class='mapimg' src='" + state.terrain.url + "'><p class='muted'>" + state.terrain.bearing + "° · " + state.terrain.distKm + " km · " + escapeHtml(t("tnStatElev")) + " " + Math.round(state.terrain.elev0) + " m · " + escapeHtml(t("tnStatMax")) + " " + state.terrain.maxAngle.toFixed(2) + "° @ " + state.terrain.maxAtKm.toFixed(2) + " km</p>";
@@ -4119,6 +4213,7 @@
       L.push(t("txtDistance") + state.measure.distanceKm + " km · " + t("txtBearing") + state.measure.bearingDeg + "° " + compassDir(state.measure.bearingDeg) + " (A→B)");
       L.push("A: " + state.measure.a.lat.toFixed(6) + ", " + state.measure.a.lng.toFixed(6) + " → B: " + state.measure.b.lat.toFixed(6) + ", " + state.measure.b.lng.toFixed(6));
     }
+    if(state.hls) L.push(t("txtHls") + ": " + state.hls.date + " (" + t("vdHlsLine", { a:state.hls.date }) + ")");
     var d = parseSunDate();
     if(d && map.ready){
       var p = sunPosition(d, map.center.lat, map.center.lng);
@@ -5050,7 +5145,7 @@
         var shots = wbPickShots(metas, K);
         if(!shots.length){ cb(null); return; }
         wbCompose(shots, lat, lon, function(url, info){
-          var out = (url && info.length) ? { lat:lat, lon:lon, at:new Date().toISOString(), url:url, shots:info, rels:shots.map(function(s){ return s.rel; }), custom: rels.length ? true : false, sw:null } : null;
+          var out = (url && info.length) ? { lat:lat, lon:lon, at:new Date().toISOString(), url:url, shots:info, rels:shots.map(function(s){ return s.rel; }), custom: rels.length ? true : false, sw:null, newestRel: cfg[cfg.length - 1].date, today: hlsIsoDay(0) } : null;
           if(out) IT_CACHE[ck] = out;
           cb(out);
         });
@@ -5118,9 +5213,14 @@
         "<div class='it-sw-hint'>" + escapeHtml(t("itSwipeHint")) + "</div>" +
         "</div>";
     }
+    var newestShot = it.shots.length ? it.shots[it.shots.length - 1].date : "";
+    html += "<div class='it-fresh'>" + escapeHtml(t("itFresh", { r: it.newestRel || "—", a: newestShot || "—", t: hlsIsoDay(0) })) +
+      " <button type='button' class='btn small' id='btnHlsGo'>" + escapeHtml(t("itFreshBtn")) + "</button></div>";
     html += "<div class='fc-body'><p>" + escapeHtml(t("itNote")) + "</p></div>";
     html += "<div class='fc-src'>" + escapeHtml(t("itSrc")) + " · " + it.lat.toFixed(6) + ", " + it.lon.toFixed(6) + "</div>";
     host.innerHTML = html;
+    var hg = host.querySelector("#btnHlsGo");
+    if(hg) hg.addEventListener("click", runHls);
     var swEl = host.querySelector("#itSw");
     if(swEl){
       var rng = host.querySelector("#itSwRange");
@@ -5153,6 +5253,257 @@
         it.sw = { a:na, b:nb }; renderImageryTime();
       });
     }
+  }
+
+  /* --- R29: recent satellite imagery (NASA GIBS HLS, 30 m, daily true-color) --- */
+  var HLS_BASE = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_S30_Nadir_BRDF_Adjusted_Reflectance/default/";
+  var HLS_TMS = "GoogleMapsCompatible_Level12";
+  var HLS_DOM = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/HLS_S30_Nadir_BRDF_Adjusted_Reflectance/default/GoogleMapsCompatible_Level12/all/";
+  var HLS_MAX_Z = 12, HLS_RES_M = 30, HLS_DAYS = 24, HLS_KEEP = 4;
+  var HLS_CACHE = {}, HLS_AT = {}, HLS_MEM = { end:null, endAt:0 };
+  var hlsState = { date:null, key:"", resolving:false, pending:[] };
+  function hlsTileUrl(date, z, x, y){
+    return HLS_BASE + (date || "default") + "/" + HLS_TMS + "/" + z + "/" + y + "/" + x + ".png";
+  }
+  function hlsKeyFor(lat, lng){
+    var tx = Math.floor(lngToX(lng, HLS_MAX_Z) / 256), ty = Math.floor(latToY(lat, HLS_MAX_Z) / 256);
+    return tx + "/" + ty;
+  }
+  function hlsIsoDay(offsetDays){
+    var d = new Date(Date.now() + (offsetDays || 0) * 864e5);
+    return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+  }
+  function hlsAddDays(iso, delta){
+    var p = iso.split("-");
+    var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta));
+    return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+  }
+  function hlsDomainsEnd(cb){
+    if(HLS_MEM.end && (Date.now() - HLS_MEM.endAt) < 3 * 3600e3){ cb(HLS_MEM.end); return; }
+    var start = hlsIsoDay(-(HLS_DAYS + 12));
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var tm = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 9000);
+    fetch(HLS_DOM + start + ".xml", { headers:{ "Accept":"application/xml" }, signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+      if(!r.ok) throw new Error("hls domains " + r.status);
+      return r.text();
+    }).then(function(txt){
+      clearTimeout(tm);
+      var m = String(txt).match(/(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})\/P1D/);
+      var end = m ? m[2] : hlsIsoDay(-3);
+      HLS_MEM.end = end; HLS_MEM.endAt = Date.now();
+      cb(end);
+    }).catch(function(){
+      clearTimeout(tm);
+      cb(hlsIsoDay(-3));
+    });
+  }
+  function hlsLoadImg(url){
+    return new Promise(function(res){
+      var im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = url;
+    });
+  }
+  function hlsImgHasData(im){
+    try{
+      var cv = document.createElement("canvas"); cv.width = 24; cv.height = 24;
+      var ctx = cv.getContext("2d");
+      ctx.drawImage(im, 0, 0, 24, 24);
+      var d = ctx.getImageData(0, 0, 24, 24).data;
+      for(var i = 3; i < d.length; i += 4){ if(d[i] > 12) return true; }
+      return false;
+    }catch(e){ return true; }
+  }
+  function hlsTileHasData(date, lat, lon, cb){
+    var z = HLS_MAX_Z, tx = Math.floor(lngToX(lon, z) / 256), ty = Math.floor(latToY(lat, z) / 256);
+    hlsLoadImg(hlsTileUrl(date, z, tx, ty)).then(function(im){
+      if(!im){ cb(false); return; }
+      cb(hlsImgHasData(im));
+    });
+  }
+  // Probe the newest days (in batches of 4) until HLS_KEEP dates with actual data are found.
+  function hlsProbeDates(lat, lon, cb){
+    var key = hlsKeyFor(lat, lon);
+    var c = HLS_CACHE[key];
+    if(c && (Date.now() - c.at) < 30 * 60000){ cb(c); return; }
+    hlsDomainsEnd(function(end){
+      var dates = [], tried = 0, cursor = end;
+      function round(){
+        if(dates.length >= HLS_KEEP || tried >= HLS_DAYS || !cursor){ finish(); return; }
+        var batch = [];
+        while(batch.length < 4 && tried < HLS_DAYS && cursor){ batch.push(cursor); cursor = hlsAddDays(cursor, -1); tried++; }
+        var got = new Array(batch.length);
+        var left = batch.length;
+        batch.forEach(function(day, bi){
+          hlsTileHasData(day, lat, lon, function(ok){
+            got[bi] = ok ? day : null;
+            if(--left === 0){
+              got.forEach(function(d){ if(d && dates.length < HLS_KEEP) dates.push(d); });
+              round();
+            }
+          });
+        });
+      }
+      function finish(){
+        var out = { key:key, end:end, dates:dates, at:Date.now() };
+        if(dates.length) HLS_CACHE[key] = out;
+        cb(out);
+      }
+      round();
+    });
+  }
+  // Compose a 512×512 window at z12 (≈38 m/px) from GIBS HLS tiles for one date.
+  function hlsShotAt(lat, lon, date, outSize, cb){
+    var z = HLS_MAX_Z, cx = lngToX(lon, z), cy = latToY(lat, z), n = Math.pow(2, z);
+    var crop = outSize;
+    var x0 = Math.floor((cx - crop / 2) / 256), x1 = Math.ceil((cx + crop / 2) / 256) - 1;
+    var y0 = Math.floor((cy - crop / 2) / 256), y1 = Math.ceil((cy + crop / 2) / 256) - 1;
+    var ctx0 = Math.floor(cx / 256), cty0 = Math.floor(cy / 256);
+    var jobs = [], need = 0, centerOk = false;
+    for(var tx = x0; tx <= x1; tx++){
+      for(var ty = y0; ty <= y1; ty++){
+        if(ty < 0 || ty >= n) continue;
+        need++;
+        var wx = ((tx % n) + n) % n;
+        (function(tx2, ty2, wx2){
+          jobs.push(hlsLoadImg(hlsTileUrl(date, z, wx2, ty2)).then(function(im){
+            if(im && tx2 === ctx0 && ty2 === cty0) centerOk = true;
+            return im ? { im:im, x:tx2 * 256 - x0 * 256, y:ty2 * 256 - y0 * 256 } : null;
+          }));
+        })(tx, ty, wx);
+      }
+    }
+    Promise.all(jobs).then(function(list){
+      var ok = list.filter(function(x){ return !!x; });
+      if(!ok.length || !centerOk){ cb(null); return; }
+      var tw = (x1 - x0 + 1) * 256, th = (y1 - y0 + 1) * 256;
+      var tmp = document.createElement("canvas"); tmp.width = tw; tmp.height = th;
+      var tctx = tmp.getContext("2d");
+      tctx.fillStyle = "#14112b"; tctx.fillRect(0, 0, tw, th);
+      ok.forEach(function(tl){ tctx.drawImage(tl.im, tl.x, tl.y, 256, 256); });
+      var cv = document.createElement("canvas"); cv.width = outSize; cv.height = outSize;
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, outSize, outSize);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(tmp, (cx - crop / 2) - x0 * 256, (cy - crop / 2) - y0 * 256, crop, crop, 0, 0, outSize, outSize);
+      cb({ canvas:cv, z:z, mpp:metersPerPixel(lat, z) });
+    });
+  }
+  function hlsCompose(shot, date, cb){
+    var S = 512, lab = 52;
+    var cv = document.createElement("canvas"); cv.width = S; cv.height = S + lab;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#14112b"; ctx.fillRect(0, 0, S, S + lab);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(shot.canvas, 0, 0, S, S);
+    ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, S - 1, S - 1);
+    var cxp = S / 2, cyp = S / 2;
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cxp - 9, cyp); ctx.lineTo(cxp + 9, cyp); ctx.moveTo(cxp, cyp - 9); ctx.lineTo(cxp, cyp + 9); ctx.stroke();
+    ctx.strokeStyle = "#e5322d"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cxp - 9, cyp); ctx.lineTo(cxp + 9, cyp); ctx.moveTo(cxp, cyp - 9); ctx.lineTo(cxp, cyp + 9); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "700 15px ui-monospace,Menlo,monospace"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.fillText("NASA HLS · " + date, 10, S + 20);
+    ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "11px ui-monospace,Menlo,monospace";
+    ctx.fillText("z" + shot.z + " · " + shot.mpp.toFixed(2) + " m/px · 30 m native · daily", 10, S + 38);
+    var url = null;
+    try{ url = cv.toDataURL("image/jpeg", 0.9); }catch(e){ url = null; }
+    cb(url);
+  }
+  function hlsAt(lat, lon, cb, opts){
+    opts = opts || {};
+    hlsProbeDates(lat, lon, function(p){
+      if(!p || !p.dates.length){ cb(null); return; }
+      if(opts.date && p.dates.indexOf(opts.date) < 0){
+        hlsTileHasData(opts.date, lat, lon, function(ok){ build(ok ? opts.date : p.dates[0]); });
+        return;
+      }
+      build((opts.date && p.dates.indexOf(opts.date) >= 0) ? opts.date : p.dates[0]);
+      function build(d){
+        var ck = lat.toFixed(4) + "," + lon.toFixed(4) + "|" + d;
+        if(HLS_AT[ck]){ cb(HLS_AT[ck]); return; }
+        hlsShotAt(lat, lon, d, 512, function(shot){
+          if(!shot){ cb(null); return; }
+          hlsCompose(shot, d, function(url){
+            if(!url){ cb(null); return; }
+            var out = { lat:lat, lon:lon, date:d, dates:p.dates.slice(), end:p.end, z:shot.z, mpp:Number(shot.mpp.toFixed(2)), resM:HLS_RES_M, url:url, at:new Date().toISOString() };
+            HLS_AT[ck] = out;
+            cb(out);
+          });
+        });
+      }
+    });
+  }
+  // Resolve (and cache) the newest HLS date for the map centre before the map layer can draw.
+  function hlsEnsureDate(lat, lng, cb){
+    var key = hlsKeyFor(lat, lng);
+    if(hlsState.date && hlsState.key === key){ cb(true); return; }
+    if(hlsState.resolving){ hlsState.pending.push(cb); return; }
+    hlsState.resolving = true;
+    hlsProbeDates(lat, lng, function(p){
+      hlsState.resolving = false;
+      var ok = !!(p && p.dates && p.dates.length);
+      if(ok){ hlsState.date = p.dates[0]; hlsState.key = key; }
+      var q = hlsState.pending; hlsState.pending = [];
+      if(cb) cb(ok);
+      q.forEach(function(f){ try{ f(ok); }catch(e){} });
+    });
+  }
+  function populateHlsDates(dates, sel){
+    var el = $("hlsDate");
+    if(!el) return;
+    var html = "";
+    (dates || []).forEach(function(d, i){
+      var lab = i === 0 ? t("hlsLatest", { a:d }) : d;
+      html += "<option value='" + escapeHtml(d) + "'" + (d === sel ? " selected" : "") + ">" + escapeHtml(lab) + "</option>";
+    });
+    el.innerHTML = html || "<option value=''>—</option>";
+  }
+  function runHls(){
+    var wrap = $("timeWrap"), st = $("hlsStatus"), btn = $("btnHlsRun");
+    if(!wrap || !st) return;
+    wrap.classList.add("on");
+    if(!map.ready){ st.className = "fc-status err"; st.textContent = t("itNeedMap"); return; }
+    if(state.hlsBusy) return;
+    var lat = map.center.lat, lon = map.center.lng;
+    var want = ($("hlsDate") && $("hlsDate").value) ? $("hlsDate").value : "";
+    state.hlsBusy = true;
+    if(btn) btn.disabled = true;
+    st.className = "fc-status";
+    st.innerHTML = "<span class='spinner'></span>" + escapeHtml(t("hlsRunning", { a:lat.toFixed(5), b:lon.toFixed(5) }));
+    hlsAt(lat, lon, function(r){
+      state.hlsBusy = false;
+      if(btn) btn.disabled = false;
+      if(!r){ st.className = "fc-status err"; st.textContent = t("hlsNone"); return; }
+      state.hls = r;
+      populateHlsDates(r.dates, r.date);
+      st.className = "fc-status";
+      st.textContent = t("hlsDone", { a:r.date, b:r.dates.length });
+      renderHls();
+      saveHistoryEntry();
+    }, want ? { date:want } : null);
+  }
+  function renderHls(){
+    var host = $("hlsOut");
+    if(!host) return;
+    var h = state.hls;
+    if(!h || !h.url){ host.innerHTML = ""; return; }
+    var html = "<img class='it-img' src='" + h.url + "' alt='Recent satellite (NASA HLS)'>";
+    html += "<div class='it-shots'><span class='it-shot'>" + escapeHtml(h.date) + " · z" + h.z + " · " + h.mpp.toFixed(2) + " m/px · 30 m native</span>" +
+      "<span class='it-shot'>" + escapeHtml(t("hlsLatest", { a:h.dates[0] })) + "</span></div>";
+    html += "<div class='fc-body'><p>" + escapeHtml(t("hlsNote")) + "</p></div>";
+    html += "<div class='fc-actions'><button type='button' class='btn small primary' id='btnHlsMap'>" + escapeHtml(t("hlsMap")) + "</button></div>";
+    html += "<div class='fc-src'>" + escapeHtml(t("hlsSrc")) + " · " + h.lat.toFixed(6) + ", " + h.lon.toFixed(6) + "</div>";
+    host.innerHTML = html;
+    var bm = host.querySelector("#btnHlsMap");
+    if(bm) bm.addEventListener("click", function(){
+      hlsState.date = h.date; hlsState.key = hlsKeyFor(h.lat, h.lon);
+      if($("layerSel")) $("layerSel").value = "hls";
+      map.layer = "hls";
+      flyTo(h.lat, h.lon, 12, "");
+    });
   }
 
   /* --- terrain horizon profile: Copernicus DEM via Open-Meteo elevation --- */
@@ -5494,9 +5845,10 @@
       new Promise(function(res){ if(state.imageryTime && Math.abs(state.imageryTime.lat - best.lat) < 1e-4 && Math.abs(state.imageryTime.lon - best.lon) < 1e-4) res(state.imageryTime); else imageryTimeAt(best.lat, best.lon, res); }),
       new Promise(function(res){ if(state.terrain && Math.abs(state.terrain.lat - best.lat) < 1e-4 && Math.abs(state.terrain.lon - best.lon) < 1e-4) res(state.terrain); else terrainProfile(best.lat, best.lon, to.bearing, to.distKm, to.eyeM, res); }),
       new Promise(function(res){ snapshotAround(best.lat, best.lon, 17, 640, 480, false, function(url, info){ res({ url:url, info:info }); }); }),
-      new Promise(function(res){ panoramaAt(best.lat, best.lon, to.distKm, to.eyeM, res); })
+      new Promise(function(res){ panoramaAt(best.lat, best.lon, to.distKm, to.eyeM, res); }),
+      new Promise(function(res){ hlsAt(best.lat, best.lon, res); })
     ]).then(function(r){
-      var it = r[0], tr = r[1], snap = r[2], pn = r[3];
+      var it = r[0], tr = r[1], snap = r[2], pn = r[3], hl = r[4];
       var lines = [];
       lines.push("FINAL LOCATION VERDICT REQUEST");
       lines.push("");
@@ -5510,6 +5862,8 @@
       lines.push("");
       if(it && it.shots && it.shots.length) lines.push("IMAGERY OVER TIME at the best candidate (" + best.lat.toFixed(6) + ", " + best.lon.toFixed(6) + "): acquisition dates " + it.shots.map(function(s){ return s.date + " (z" + s.z + ", " + s.mpp.toFixed(2) + " m/px)"; }).join("; ") + ".");
       else lines.push("IMAGERY OVER TIME: unavailable.");
+      if(hl) lines.push("RECENT SATELLITE (NASA HLS, 30 m, daily true-color; Harmonized Landsat 8/9 + Sentinel-2) at the best candidate: " + hl.date + " — newest daily image available for this spot (today is " + hlsIsoDay(0) + "); cloud cover may hide parts.");
+      else lines.push("RECENT SATELLITE (NASA HLS): unavailable.");
       if(tr) lines.push("TERRAIN HORIZON at the best candidate: bearing " + tr.bearing + "° (" + compassDir(tr.bearing) + "), eye " + tr.eyeM + " m, " + tr.distKm + " km; ground elevation " + Math.round(tr.elev0) + " m; skyline maximum " + tr.maxAngle.toFixed(2) + "° at " + tr.maxAtKm.toFixed(2) + " km; elevation range " + Math.round(tr.minElev) + "–" + Math.round(tr.maxElev) + " m.");
       else lines.push("TERRAIN HORIZON: unavailable.");
       if(pn){
@@ -5526,6 +5880,7 @@
       if(it && it.url) imgs.push({ url:it.url, caption:"Imagery over time at the best candidate — same extent, left to right oldest to newest: " + it.shots.map(function(s){ return s.date; }).join(", ") + "." });
       if(tr && tr.url) imgs.push({ url:tr.url, caption:"Terrain horizon profile from the best candidate towards bearing " + tr.bearing + "° (Copernicus DEM 90 m), eye " + tr.eyeM + " m." });
       if(pn && pn.url) imgs.push({ url:pn.url, caption:"360° horizon panorama from the best candidate (Copernicus DEM 90 m), 12 bearings every 30°, eye " + pn.eyeM + " m, 0–" + pn.distKm + " km." });
+      if(hl && hl.url) imgs.push({ url:hl.url, caption:"Recent satellite image (NASA HLS 30 m true-color) around the best candidate, acquired " + hl.date + ", north-up, crosshair = candidate, " + (512 * hl.mpp / 1000).toFixed(1) + " km × " + (512 * hl.mpp / 1000).toFixed(1) + " km." });
       refFrames.forEach(function(f, k){ imgs.push({ url:f.dataUrl, caption:"Video/photo frame " + (k + 1) + (f.time === null || f.time === undefined ? "" : " at " + fmtTime(f.time)) + "." }); });
       lines.push("");
       lines.push("ATTACHED IMAGES:");
@@ -5559,7 +5914,8 @@
           summary:String(j.summary || ""), text:stripFieldJson(text, "VERDICT_JSON"), at:new Date().toISOString(),
           snap:null, snapBusy:false, snapTried:false,
           pano: (pn && pn.url) ? { url:pn.url, maxBearing:pn.maxBearing, maxAngle:Number(pn.maxAngle.toFixed(2)), maxAtKm:Number(pn.maxAtKm.toFixed(2)), minBearing:pn.minBearing, minAngle:Number(pn.minAngle.toFixed(2)), meanAngle:Number(pn.meanAngle.toFixed(2)), distKm:pn.distKm, eyeM:pn.eyeM } : null,
-          evidence: { fieldCheck:{ label:best.label, consistent:best.consistent, matchScore:best.matchScore }, imageryDates: (it && it.shots) ? it.shots.map(function(s){ return s.date; }) : [], horizon: tr ? { bearing:tr.bearing, maxAngle:Number(tr.maxAngle.toFixed(2)), maxAtKm:Number(tr.maxAtKm.toFixed(2)), elev0:Number(tr.elev0.toFixed(1)) } : null, panorama: pn ? { maxBearing:pn.maxBearing, maxAngle:Number(pn.maxAngle.toFixed(2)), maxAtKm:Number(pn.maxAtKm.toFixed(2)), minBearing:pn.minBearing, minAngle:Number(pn.minAngle.toFixed(2)) } : null, clues: clues ? true : false }
+          hls: (hl && hl.url) ? { url:hl.url, date:hl.date, resM:HLS_RES_M, z:hl.z } : null,
+          evidence: { fieldCheck:{ label:best.label, consistent:best.consistent, matchScore:best.matchScore }, imageryDates: (it && it.shots) ? it.shots.map(function(s){ return s.date; }) : [], hlsDate: hl ? hl.date : null, horizon: tr ? { bearing:tr.bearing, maxAngle:Number(tr.maxAngle.toFixed(2)), maxAtKm:Number(tr.maxAtKm.toFixed(2)), elev0:Number(tr.elev0.toFixed(1)) } : null, panorama: pn ? { maxBearing:pn.maxBearing, maxAngle:Number(pn.maxAngle.toFixed(2)), maxAtKm:Number(pn.maxAtKm.toFixed(2)), minBearing:pn.minBearing, minAngle:Number(pn.minAngle.toFixed(2)) } : null, clues: clues ? true : false }
         };
         state.verdict = rec;
         var dup = (state.candidates || []).some(function(x){ return Math.abs(x.lat - rec.lat) < 1e-5 && Math.abs(x.lon - rec.lon) < 1e-5; });
@@ -5593,6 +5949,10 @@
     if(v.pano && v.pano.url){
       html += "<div class='vd-sec'>" + escapeHtml(t("vdPanoTitle")) + "</div><img class='vd-pano' src='" + v.pano.url + "' alt='360 degree horizon panorama'>" +
         "<div class='vd-pano-line'>" + escapeHtml(t("vdPanoLine", { a:v.pano.maxAngle.toFixed(2), b:("00" + v.pano.maxBearing).slice(-3), c:compassDir(v.pano.maxBearing), d:v.pano.maxAtKm.toFixed(2) })) + "</div>";
+    }
+    if(v.hls && v.hls.url){
+      html += "<div class='vd-sec'>" + escapeHtml(t("vdHlsTitle")) + "</div><img class='vd-hls' src='" + v.hls.url + "' alt='Recent satellite (NASA HLS)'>" +
+        "<div class='vd-pano-line'>" + escapeHtml(t("vdHlsLine", { a:v.hls.date })) + "</div>";
     }
     if(v.summary) html += "<div class='vd-sum'>" + escapeHtml(v.summary) + "</div>";
     if(v.whyBest && v.whyBest.length) html += "<div class='vd-sec'>" + escapeHtml(t("vdWhy")) + "</div><ul class='vd-list'>" + v.whyBest.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
@@ -5647,6 +6007,7 @@
     if(v.limits && v.limits.length){ L.push(t("vdLimits") + ":"); v.limits.forEach(function(x){ L.push("- " + x); }); }
     if(v.nextSteps && v.nextSteps.length){ L.push(t("vdNext") + ":"); v.nextSteps.forEach(function(x){ L.push("- " + x); }); }
     if(v.pano) L.push(t("vdPanoTitle") + ": " + t("vdPanoLine", { a:v.pano.maxAngle.toFixed(2), b:("00" + v.pano.maxBearing).slice(-3), c:compassDir(v.pano.maxBearing), d:v.pano.maxAtKm.toFixed(2) }));
+    if(v.hls) L.push(t("vdHlsTitle") + ": " + t("vdHlsLine", { a:v.hls.date }));
   }
   if($("clues")) $("clues").addEventListener("input", function(){ state.clues = getClues(); });
   if($("clues")) $("clues").addEventListener("change", function(){ state.clues = getClues(); saveHistoryEntry(); });
@@ -5659,7 +6020,9 @@
   });
   if($("btnImageryTime")) $("btnImageryTime").addEventListener("click", runImageryTime);
   if($("btnTimeRun")) $("btnTimeRun").addEventListener("click", runImageryTime);
-  if($("btnTimeClear")) $("btnTimeClear").addEventListener("click", function(){ state.imageryTime = null; if($("timeOut")) $("timeOut").innerHTML = ""; if($("timeWrap")) $("timeWrap").classList.remove("on"); if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; } if($("itFrom")) $("itFrom").value = ""; if($("itTo")) $("itTo").value = ""; });
+  if($("btnTimeClear")) $("btnTimeClear").addEventListener("click", function(){ state.imageryTime = null; state.hls = null; if($("timeOut")) $("timeOut").innerHTML = ""; if($("hlsOut")) $("hlsOut").innerHTML = ""; if($("hlsStatus")){ $("hlsStatus").textContent = ""; $("hlsStatus").className = "fc-status"; } if($("hlsDate")) $("hlsDate").innerHTML = "<option value=''>—</option>"; if($("timeWrap")) $("timeWrap").classList.remove("on"); if($("timeStatus")){ $("timeStatus").textContent = ""; $("timeStatus").className = "fc-status"; } if($("itFrom")) $("itFrom").value = ""; if($("itTo")) $("itTo").value = ""; });
+  if($("btnHlsRun")) $("btnHlsRun").addEventListener("click", runHls);
+  if($("hlsDate")) $("hlsDate").addEventListener("change", function(){ if(state.hls && this.value) runHls(); });
   if($("btnTerrain")) $("btnTerrain").addEventListener("click", function(){ if($("terrainWrap")) $("terrainWrap").classList.add("on"); runTerrain(); });
   if($("btnTerrainRun")) $("btnTerrainRun").addEventListener("click", runTerrain);
   if($("btnTerrainClear")) $("btnTerrainClear").addEventListener("click", function(){ state.terrain = null; state.panorama = null; if($("terrainOut")) $("terrainOut").innerHTML = ""; if($("panoOut")) $("panoOut").innerHTML = ""; if($("terrainWrap")) $("terrainWrap").classList.remove("on"); if($("terrainStatus")){ $("terrainStatus").textContent = ""; $("terrainStatus").className = "fc-status"; } if($("panoStatus")){ $("panoStatus").textContent = ""; $("panoStatus").className = "fc-status"; } });
@@ -6566,7 +6929,8 @@
       nextSteps: Array.isArray(v.nextSteps) ? v.nextSteps.map(String).slice(0, 8) : [],
       summary:String(v.summary || ""), text:String(v.text || ""), at:(typeof v.at === "string") ? v.at : null,
       evidence:(v.evidence && typeof v.evidence === "object") ? v.evidence : null,
-      pano:(v.pano && typeof v.pano === "object") ? { url:"", maxBearing:Number(v.pano.maxBearing) || 0, maxAngle:Number(v.pano.maxAngle) || 0, maxAtKm:Number(v.pano.maxAtKm) || 0, minBearing:Number(v.pano.minBearing) || 0, minAngle:Number(v.pano.minAngle) || 0, meanAngle:Number(v.pano.meanAngle) || 0, distKm:Number(v.pano.distKm) || 0, eyeM:Number(v.pano.eyeM) || 0 } : null
+      pano:(v.pano && typeof v.pano === "object") ? { url:"", maxBearing:Number(v.pano.maxBearing) || 0, maxAngle:Number(v.pano.maxAngle) || 0, maxAtKm:Number(v.pano.maxAtKm) || 0, minBearing:Number(v.pano.minBearing) || 0, minAngle:Number(v.pano.minAngle) || 0, meanAngle:Number(v.pano.meanAngle) || 0, distKm:Number(v.pano.distKm) || 0, eyeM:Number(v.pano.eyeM) || 0 } : null,
+      hls:(v.hls && typeof v.hls === "object" && v.hls.date) ? { url:"", date:String(v.hls.date), resM:Number(v.hls.resM) || 30 } : null
     };
   }
   function saveHistoryEntry(){
@@ -6590,13 +6954,14 @@
       imageryDates: state.imageryTime ? state.imageryTime.shots.map(function(x){ return x.date; }) : null,
       terrain: state.terrain ? { bearing:state.terrain.bearing, maxAngle:Number(state.terrain.maxAngle.toFixed(2)), maxAtKm:Number(state.terrain.maxAtKm.toFixed(2)), elev0:Number(state.terrain.elev0.toFixed(1)) } : null,
       panorama: state.panorama ? { maxBearing:state.panorama.maxBearing, maxAngle:state.panorama.maxAngle, maxAtKm:state.panorama.maxAtKm, minBearing:state.panorama.minBearing, minAngle:state.panorama.minAngle } : null,
-      transcript: state.transcript ? { text:state.transcript.text, language:state.transcript.language, duration:state.transcript.duration, model:state.transcript.model } : null
+      transcript: state.transcript ? { text:state.transcript.text, language:state.transcript.language, duration:state.transcript.duration, model:state.transcript.model } : null,
+      hlsDate: state.hls ? state.hls.date : null
     };
     var top = history[0];
     if(top && top.fileName === entry.fileName && top.analysis === entry.analysis && JSON.stringify(top.candidates) === JSON.stringify(entry.candidates)){
       var samePF = JSON.stringify(top.perFrame || []) === JSON.stringify(entry.perFrame || []);
       if(samePF && (entry.ts - top.ts) < 30 * 60000){
-        var sameAll = (top.clues || "") === (entry.clues || "") && JSON.stringify(top.verdict || null) === JSON.stringify(entry.verdict || null) && JSON.stringify(top.imageryDates || null) === JSON.stringify(entry.imageryDates || null) && JSON.stringify(top.terrain || null) === JSON.stringify(entry.terrain || null) && JSON.stringify(top.panorama || null) === JSON.stringify(entry.panorama || null) && JSON.stringify(top.transcript || null) === JSON.stringify(entry.transcript || null);
+        var sameAll = (top.clues || "") === (entry.clues || "") && JSON.stringify(top.verdict || null) === JSON.stringify(entry.verdict || null) && JSON.stringify(top.imageryDates || null) === JSON.stringify(entry.imageryDates || null) && JSON.stringify(top.terrain || null) === JSON.stringify(entry.terrain || null) && JSON.stringify(top.panorama || null) === JSON.stringify(entry.panorama || null) && JSON.stringify(top.transcript || null) === JSON.stringify(entry.transcript || null) && JSON.stringify(top.hlsDate || null) === JSON.stringify(entry.hlsDate || null);
         if(sameAll) return;
         entry.id = top.id; entry.ts = top.ts;
         history[0] = entry;
@@ -6663,7 +7028,7 @@
       var d = document.createElement("div"); d.className = "hist-item";
       var main = document.createElement("div"); main.className = "hist-main";
       var meta = document.createElement("div"); meta.className = "hist-meta";
-      meta.textContent = new Date(e.ts).toLocaleString() + " · " + (e.fileName || "—") + (e.model ? " · " + e.model : "") + " · " + t("histCands", {a:(e.candidates || []).length}) + ((e.compare && e.compare.length) ? " · " + t("histCompare", {a:e.compare.length}) : "") + (e.verdict ? " · ±" + (e.verdict.precisionM >= 1000 ? (e.verdict.precisionM / 1000) + " km" : e.verdict.precisionM + " m") + " " + e.verdict.lat.toFixed(5) + ", " + e.verdict.lon.toFixed(5) : "");
+      meta.textContent = new Date(e.ts).toLocaleString() + " · " + (e.fileName || "—") + (e.model ? " · " + e.model : "") + " · " + t("histCands", {a:(e.candidates || []).length}) + ((e.compare && e.compare.length) ? " · " + t("histCompare", {a:e.compare.length}) : "") + (e.verdict ? " · ±" + (e.verdict.precisionM >= 1000 ? (e.verdict.precisionM / 1000) + " km" : e.verdict.precisionM + " m") + " " + e.verdict.lat.toFixed(5) + ", " + e.verdict.lon.toFixed(5) : "") + (e.hlsDate ? " · HLS " + e.hlsDate : "");
       var pv = document.createElement("div"); pv.className = "hist-pv";
       var txt = stripCandidates(e.analysis || "").replace(/[#*`>_]/g, "").replace(/\s+/g, " ").trim();
       if(!txt) txt = (e.perFrame || []).map(function(x){ return x.summary || ""; }).join(" ").replace(/\s+/g, " ").trim();
@@ -6752,7 +7117,8 @@
           imageryDates: Array.isArray(e.imageryDates) ? e.imageryDates.map(String).slice(0, 8) : null,
           terrain: (e.terrain && typeof e.terrain === "object") ? { bearing:Number(e.terrain.bearing) || 0, maxAngle:Number(e.terrain.maxAngle) || 0, maxAtKm:Number(e.terrain.maxAtKm) || 0, elev0:Number(e.terrain.elev0) || 0 } : null,
           panorama: (e.panorama && typeof e.panorama === "object") ? { maxBearing:Number(e.panorama.maxBearing) || 0, maxAngle:Number(e.panorama.maxAngle) || 0, maxAtKm:Number(e.panorama.maxAtKm) || 0, minBearing:Number(e.panorama.minBearing) || 0, minAngle:Number(e.panorama.minAngle) || 0 } : null,
-          transcript: (e.transcript && typeof e.transcript === "object" && typeof e.transcript.text === "string") ? { text:e.transcript.text.slice(0, 6000), language:String(e.transcript.language || ""), duration:Number(e.transcript.duration) || 0, model:String(e.transcript.model || "") } : null });
+          transcript: (e.transcript && typeof e.transcript === "object" && typeof e.transcript.text === "string") ? { text:e.transcript.text.slice(0, 6000), language:String(e.transcript.language || ""), duration:Number(e.transcript.duration) || 0, model:String(e.transcript.model || "") } : null,
+          hlsDate: (typeof e.hlsDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.hlsDate)) ? e.hlsDate : null });
         added++;
       });
       history.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
@@ -7578,7 +7944,8 @@
       imageryTime: state.imageryTime ? { lat:Number(state.imageryTime.lat.toFixed(6)), lon:Number(state.imageryTime.lon.toFixed(6)), custom:!!state.imageryTime.custom, rels:state.imageryTime.rels || null, shots: state.imageryTime.shots.map(function(s){ return { date:s.date, rel:s.rel, relDate:s.relDate, z:s.z, mpp:s.mpp, resM:s.resM }; }) } : null,
       terrain: state.terrain ? { lat:Number(state.terrain.lat.toFixed(6)), lon:Number(state.terrain.lon.toFixed(6)), bearing:state.terrain.bearing, distKm:state.terrain.distKm, eyeM:state.terrain.eyeM, elev0:Number(state.terrain.elev0.toFixed(1)), minElev:state.terrain.minElev, maxElev:state.terrain.maxElev, maxAngle:Number(state.terrain.maxAngle.toFixed(2)), maxAtKm:Number(state.terrain.maxAtKm.toFixed(2)) } : null,
       panorama: state.panorama ? { lat:Number(state.panorama.lat.toFixed(6)), lon:Number(state.panorama.lon.toFixed(6)), distKm:state.panorama.distKm, eyeM:state.panorama.eyeM, maxBearing:state.panorama.maxBearing, maxAngle:state.panorama.maxAngle, maxAtKm:state.panorama.maxAtKm, minBearing:state.panorama.minBearing, minAngle:state.panorama.minAngle, meanAngle:state.panorama.meanAngle } : null,
-      verdict: state.verdict ? { lat:state.verdict.lat, lon:state.verdict.lon, label:state.verdict.label, precisionM:state.verdict.precisionM, confidence:state.verdict.confidence, whyBest:state.verdict.whyBest, checks:state.verdict.checks, limits:state.verdict.limits, nextSteps:state.verdict.nextSteps, summary:state.verdict.summary, evidence:state.verdict.evidence || null, pano: state.verdict.pano ? { maxBearing:state.verdict.pano.maxBearing, maxAngle:state.verdict.pano.maxAngle, maxAtKm:state.verdict.pano.maxAtKm, minBearing:state.verdict.pano.minBearing, minAngle:state.verdict.pano.minAngle, meanAngle:state.verdict.pano.meanAngle, distKm:state.verdict.pano.distKm, eyeM:state.verdict.pano.eyeM } : null } : null,
+      hls: state.hls ? { lat:Number(state.hls.lat.toFixed(6)), lon:Number(state.hls.lon.toFixed(6)), date:state.hls.date, resM:state.hls.resM, z:state.hls.z, mpp:state.hls.mpp, dates:state.hls.dates || [] } : null,
+      verdict: state.verdict ? { lat:state.verdict.lat, lon:state.verdict.lon, label:state.verdict.label, precisionM:state.verdict.precisionM, confidence:state.verdict.confidence, whyBest:state.verdict.whyBest, checks:state.verdict.checks, limits:state.verdict.limits, nextSteps:state.verdict.nextSteps, summary:state.verdict.summary, evidence:state.verdict.evidence || null, pano: state.verdict.pano ? { maxBearing:state.verdict.pano.maxBearing, maxAngle:state.verdict.pano.maxAngle, maxAtKm:state.verdict.pano.maxAtKm, minBearing:state.verdict.pano.minBearing, minAngle:state.verdict.pano.minAngle, meanAngle:state.verdict.pano.meanAngle, distKm:state.verdict.pano.distKm, eyeM:state.verdict.pano.eyeM } : null, hls: state.verdict.hls ? { date:state.verdict.hls.date, resM:state.verdict.hls.resM } : null } : null,
       checklist: checked,
       notes: $("notes").value.trim(),
       analysis: state.analysis || null

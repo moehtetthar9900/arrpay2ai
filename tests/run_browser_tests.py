@@ -36,6 +36,11 @@ Covers (round 22):
                          date picker (From/To) + swipe compare slider, 360° horizon
                          panorama (+ in verdict card/request), accuracy circle on
                          the live map, history storing clues + verdict and restoring
+  recent_hls             round 29: Esri freshness line, NASA GIBS HLS recent
+                         satellite panel (date probing, blank-tile skipping, date
+                         picker, compose), "Recent satellite (NASA HLS)" map layer
+                         (z12 cap + overzoom, credit, layer switch), HLS in verdict
+                         request/card, reports, JSON export and history
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -748,7 +753,7 @@ SCENARIOS["astra_verification"] = (SEED_RELAY, r"""
         get: function(){ return realSrc; },
         set: function(v){
           realSrc = String(v);
-          var fake = fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com/.test(realSrc);
+          var fake = fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com|gibs\.earthdata\.nasa\.gov/.test(realSrc);
           var d = Object.getOwnPropertyDescriptor(RealImage.prototype, "src");
           d.set.call(im, fake ? fakeData : realSrc);
         }
@@ -798,6 +803,10 @@ window.__mock = function(url, opts){
     if(type === "wiki") return Promise.resolve(window.__json({ items: [] }));
     if(type === "poi") return Promise.resolve(window.__json({ items: [{ name: "Hlwe Seik", nameEn: "", category: "place", distM: 120, lat: 23.21762, lon: 95.78187 }] }));
     return Promise.resolve(window.__json({ items: [] }));
+  }
+  if(url.indexOf("gibs.earthdata.nasa.gov") >= 0){
+    window.__hlsCalls = (window.__hlsCalls || 0) + 1;
+    return Promise.resolve(new Response("<Domains><DimensionDomain><ows:Identifier>time</ows:Identifier><Domain>2026-11-01/2026-12-19/P1D</Domain></DimensionDomain></Domains>", { status: 200, headers: { "Content-Type": "application/xml" } }));
   }
   if(url.indexOf("/chat/completions") >= 0){
     var body = {}; try{ body = JSON.parse(String(opts.body || "{}")); }catch(e){}
@@ -870,6 +879,8 @@ function __sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
     window.__check("verdict request carries field result + clues + terrain + dates", vtxt.indexOf("field check: yes, match 84/100") >= 0 && vtxt.indexOf("Kanbalu") >= 0 && vtxt.indexOf("TERRAIN HORIZON at the best candidate") >= 0 && vtxt.indexOf("2016-03-01") >= 0, vtxt.slice(0, 260));
     window.__check("verdict request attaches satellite + timeline + horizon + frame", vimgs.length >= 4 && vtxt.indexOf("Satellite image around the best candidate") >= 0 && vtxt.indexOf("Imagery over time at the best candidate") >= 0 && vtxt.indexOf("Terrain horizon profile from the best candidate") >= 0, vimgs.length);
     var vcard = document.querySelector("#verdictOut .fc-card");
+    window.__check("verdict request includes recent NASA HLS line + image", vtxt.indexOf("RECENT SATELLITE (NASA HLS") >= 0 && vtxt.indexOf("2026-12-19") >= 0 && vtxt.indexOf("Recent satellite image (NASA HLS") >= 0, vtxt.slice(0, 200));
+    window.__check("verdict card shows recent satellite image", vcard.querySelectorAll("img.vd-hls").length === 1 && /^data:image\/jpeg/.test(vcard.querySelector("img.vd-hls").getAttribute("src")) && vcard.textContent.indexOf("Newest daily true-color available: 2026-12-19") >= 0, vcard.querySelector("img.vd-hls") ? "img" : "none");
     window.__check("verdict card shows coordinates + radius + confidence", vcard.querySelector(".vd-coord").textContent === "23.217540, 95.781720" && vcard.querySelector(".vd-chip.prec").textContent === "±25 m" && vcard.querySelector(".vd-chip.medium") !== null, vcard.querySelector(".vd-head").textContent);
     window.__check("verdict card has snapshot with accuracy circle", /^data:image\/jpeg/.test(document.querySelector("#verdictOut img.vd-snap").getAttribute("src")), (document.querySelector("#verdictOut img.vd-snap").getAttribute("src") || "").slice(0, 30));
     window.__check("verdict card lists why / checks / limits / next", vcard.querySelectorAll(".vd-list:not(.lim):not(.next) li").length === 3 && vcard.querySelectorAll(".vd-checks li").length === 4 && vcard.querySelectorAll(".vd-checks .vd-st.pass").length === 2 && vcard.querySelectorAll(".vd-checks .vd-st.partial").length === 1 && vcard.querySelectorAll(".vd-checks .vd-st.fail").length === 1 && vcard.querySelectorAll(".vd-list.lim li").length === 2 && vcard.querySelectorAll(".vd-list.next li").length === 1, vcard.querySelectorAll(".vd-checks li").length);
@@ -908,7 +919,7 @@ SCENARIOS["astra_extras"] = (SEED_RELAY, r"""
         get: function(){ return realSrc; },
         set: function(v){
           realSrc = String(v);
-          var fake = fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com/.test(realSrc);
+          var fake = fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com|gibs\.earthdata\.nasa\.gov/.test(realSrc);
           var d = Object.getOwnPropertyDescriptor(RealImage.prototype, "src");
           d.set.call(im, fake ? fakeData : realSrc);
         }
@@ -992,6 +1003,9 @@ window.__mock = function(url, opts){
     if(type === "wiki") return Promise.resolve(window.__json({ items: [] }));
     if(type === "poi") return Promise.resolve(window.__json({ items: [{ name: "Hlwe Seik", nameEn: "", category: "place", distM: 120, lat: 23.21762, lon: 95.78187 }] }));
     return Promise.resolve(window.__json({ items: [] }));
+  }
+  if(url.indexOf("gibs.earthdata.nasa.gov") >= 0){
+    return Promise.resolve(new Response("<Domains><DimensionDomain><ows:Identifier>time</ows:Identifier><Domain>2026-11-01/2026-12-19/P1D</Domain></DimensionDomain></Domains>", { status: 200, headers: { "Content-Type": "application/xml" } }));
   }
   if(url.indexOf("/chat/completions") >= 0){
     var body = {}; try{ body = JSON.parse(String(opts.body || "{}")); }catch(e){}
@@ -1097,9 +1111,11 @@ function __mkWav(sec, freq, sr){
     var vuser = (vreq.messages && vreq.messages[1] && vreq.messages[1].content) || [];
     var vtxt = (vuser[0] && vuser[0].text) || "";
     var vimgs = vuser.filter(function(x){ return x.type === "image_url"; });
-    window.__check("verdict request includes 360 panorama + transcribed clue", vtxt.indexOf("360° HORIZON PANORAMA at the best candidate") >= 0 && vtxt.indexOf("highest skyline") >= 0 && vtxt.indexOf("ရွှေဘို") >= 0 && vimgs.length >= 5, vtxt.slice(0, 220));
+    window.__check("verdict request includes 360 panorama + transcribed clue", vtxt.indexOf("360° HORIZON PANORAMA at the best candidate") >= 0 && vtxt.indexOf("highest skyline") >= 0 && vtxt.indexOf("ရွှေဘို") >= 0 && vimgs.length >= 6, vtxt.slice(0, 220));
+    window.__check("verdict request includes recent NASA HLS line + image", vtxt.indexOf("RECENT SATELLITE (NASA HLS") >= 0 && vtxt.indexOf("2026-12-19") >= 0 && vtxt.indexOf("Recent satellite image (NASA HLS") >= 0 && vimgs.length >= 6, vimgs.length);
     var vcard = document.querySelector("#verdictOut .fc-card");
     window.__check("verdict card shows panorama chart", vcard.querySelectorAll("img.vd-pano").length === 1 && /^data:image\/jpeg/.test(vcard.querySelector("img.vd-pano").getAttribute("src")) && vcard.querySelector(".vd-pano-line").textContent.indexOf("18.28°") >= 0, vcard.querySelector(".vd-pano-line") ? vcard.querySelector(".vd-pano-line").textContent : "none");
+    window.__check("verdict card shows recent satellite image", vcard.querySelectorAll("img.vd-hls").length === 1 && vcard.textContent.indexOf("Newest daily true-color available: 2026-12-19") >= 0, vcard.querySelector("img.vd-hls") ? "img" : "none");
     var cbtn = vcard.querySelector(".vd-circle");
     window.__check("verdict card has show-area-on-map button", !!cbtn && cbtn.textContent === "Show ± area on map", cbtn && cbtn.textContent);
     cbtn.click();
@@ -1132,6 +1148,7 @@ function __mkWav(sec, freq, sr){
     try{ jrep = window.__jsonBlob ? JSON.parse(await window.__jsonBlob.text()) : null; }catch(e){}
     URL.createObjectURL = origCU;
     window.__check("JSON export includes transcript, panorama, custom dates, verdict pano", !!jrep && jrep.transcript && jrep.transcript.text.indexOf("ပရောက်စီ") >= 0 && jrep.panorama && jrep.panorama.maxAngle === 18.28 && jrep.imageryTime && jrep.imageryTime.custom === true && jrep.verdict && jrep.verdict.pano && jrep.verdict.pano.maxAngle === 18.28, jrep ? JSON.stringify({ tr: !!(jrep.transcript), pn: jrep.panorama && jrep.panorama.maxAngle, cust: jrep.imageryTime && jrep.imageryTime.custom, vp: jrep.verdict && jrep.verdict.pano && jrep.verdict.pano.maxAngle }) : "none");
+    window.__check("JSON export + report carry the verdict's recent HLS image", !!jrep && jrep.verdict && jrep.verdict.hls && jrep.verdict.hls.date === "2026-12-19" && rh.indexOf("Recent satellite — NASA HLS 30 m") >= 0 && rt.indexOf("Recent satellite — NASA HLS 30 m: Newest daily true-color available: 2026-12-19") >= 0, jrep && jrep.verdict && jrep.verdict.hls ? JSON.stringify(jrep.verdict.hls) : "none");
     // --- 5) history keeps clues + verdict + dates, and restores them ---
     var hist = [];
     try{ hist = JSON.parse(localStorage.getItem("arrpay2.history.v1") || "[]"); }catch(e){}
@@ -1150,6 +1167,179 @@ function __mkWav(sec, freq, sr){
     // --- 6) terrain clear also clears panorama ---
     document.getElementById("btnTerrainClear").click();
     window.__check("terrain clear removes panorama too", document.querySelectorAll("#panoOut img").length === 0 && !document.getElementById("terrainWrap").classList.contains("on"));
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["recent_hls"] = (SEED_RELAY, r"""
+// R29: Esri freshness line, NASA GIBS HLS recent satellite panel, HLS map layer, reports/history
+(function(){
+  var RealImage = window.Image;
+  var fakeData = null, blankData = null;
+  try{
+    var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#5b6b4a"; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#b99a6b"; g.fillRect(60, 50, 90, 70);
+    fakeData = c.toDataURL("image/jpeg", 0.7);
+    var c2 = document.createElement("canvas"); c2.width = 256; c2.height = 256;
+    blankData = c2.toDataURL("image/png");
+  }catch(e){}
+  window.__hlsTileUrls = [];
+  function FakeImage(){
+    var im = new RealImage();
+    var realSrc = "";
+    try{
+      Object.defineProperty(im, "src", {
+        configurable: true,
+        get: function(){ return realSrc; },
+        set: function(v){
+          realSrc = String(v);
+          var d = Object.getOwnPropertyDescriptor(RealImage.prototype, "src");
+          if(/gibs\.earthdata\.nasa\.gov/.test(realSrc)){
+            window.__hlsTileUrls.push(realSrc);
+            d.set.call(im, /\/2026-12-(19|18)\//.test(realSrc) ? blankData : fakeData);
+          } else if(fakeData && /wayback\.maptiles\.arcgis\.com|arcgisonline\.com/.test(realSrc)){
+            d.set.call(im, fakeData);
+          } else {
+            d.set.call(im, realSrc);
+          }
+        }
+      });
+    }catch(e){}
+    return im;
+  }
+  FakeImage.prototype = RealImage.prototype;
+  window.Image = FakeImage;
+})();
+window.__wbCalls = { meta: 0, elev: 0, cfg: 0 };
+var WB_RELS = [
+  ["101", "World Imagery (Wayback 2016-03-01)", "20160301", 0.5],
+  ["202", "World Imagery (Wayback 2019-03-01)", "20190301", 0.5],
+  ["303", "World Imagery (Wayback 2022-03-01)", "20220118", 0.5],
+  ["404", "World Imagery (Wayback 2026-03-01)", "20260123", 0.34]
+];
+window.__mock = function(url, opts){
+  url = String(url);
+  if(url.indexOf("waybackconfig.json") >= 0){
+    window.__wbCalls.cfg++;
+    var cfg = {};
+    WB_RELS.forEach(function(r){
+      cfg[r[0]] = { itemTitle: r[1], itemURL: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/" + r[0] + "/{level}/{row}/{col}", metadataLayerUrl: "https://metadata.test/World_Imagery_Metadata_" + r[0] + "/MapServer" };
+    });
+    return Promise.resolve(window.__json(cfg));
+  }
+  if(url.indexOf("metadata.test/") >= 0){
+    window.__wbCalls.meta++;
+    var rel = (url.match(/Metadata_(\d+)/) || [])[1];
+    var row = WB_RELS.filter(function(r){ return r[0] === rel; })[0];
+    var feats = row ? [{ attributes: { SRC_DATE: Number(row[2]), NICE_NAME: "Vivid", SRC_RES: row[3] } }] : [];
+    return Promise.resolve(window.__json({ features: feats }));
+  }
+  if(url.indexOf("gibs.earthdata.nasa.gov") >= 0){
+    window.__hlsDomain = (window.__hlsDomain || 0) + 1;
+    return Promise.resolve(new Response("<Domains><DimensionDomain><ows:Identifier>time</ows:Identifier><Domain>2026-11-01/2026-12-19/P1D</Domain></DimensionDomain></Domains>", { status: 200, headers: { "Content-Type": "application/xml" } }));
+  }
+  if(url.indexOf("/chat/completions") >= 0){
+    return Promise.resolve(window.__json({ choices: [{ message: { content: "## Summary\nRoadside village.\nCANDIDATES_JSON: [{\"lat\":23.21762,\"lon\":95.78187,\"label\":\"Hlwe Seik\",\"confidence\":\"medium\"}]" } }] }));
+  }
+  return Promise.resolve(window.__json({ error: { message: "unexpected " + url } }, 500));
+};
+function __sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function __baseTiles(){
+  return Array.prototype.slice.call(document.querySelectorAll("#mapCur img.tile:not(.labels)"));
+}
+(async function(){
+  try{
+    await window.__uploadImage();
+    await window.__wait(function(){ var p = document.getElementById("aiPanel"); return p && p.style.display !== "none" && document.querySelectorAll("#framesGrid .frame").length >= 1; }, 8000);
+    document.getElementById("btnAnalyze").click();
+    await window.__wait(function(){ return document.querySelectorAll("#candRow .chip").length === 1; }, 12000);
+    document.getElementById("coordInput").value = "23.21762, 95.78187";
+    document.getElementById("btnGo").click();
+    await window.__wait(function(){ return document.getElementById("centerCoord").textContent.indexOf("23.2176") >= 0; }, 8000);
+    // 1) Esri imagery over time shows the freshness line + shortcut button
+    document.getElementById("btnImageryTime").click();
+    await window.__wait(function(){ return document.querySelectorAll("#timeOut .it-shot").length === 4 && document.getElementById("btnImageryTime").disabled === false; }, 15000);
+    var fresh = document.querySelector("#timeOut .it-fresh");
+    var td = new Date();
+    var todayIso = td.getUTCFullYear() + "-" + ("0" + (td.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + td.getUTCDate()).slice(-2);
+    window.__check("Esri panel states newest release + acquisition + today", !!fresh && fresh.textContent.indexOf("2026-03-01") >= 0 && fresh.textContent.indexOf("2026-01-23") >= 0 && fresh.textContent.indexOf(todayIso) >= 0 && !!fresh.querySelector("#btnHlsGo"), fresh ? fresh.textContent : "none");
+    // 2) recent satellite panel via the shortcut button
+    document.getElementById("btnHlsGo").click();
+    await window.__wait(function(){ var st = document.getElementById("hlsStatus"); return document.querySelectorAll("#hlsOut img.it-img").length === 1 && document.getElementById("btnHlsRun").disabled === false && st.className.indexOf("fc-status") === 0 && st.textContent.indexOf("Recent satellite") >= 0; }, 15000);
+    var hst = document.getElementById("hlsStatus").textContent;
+    var hopts = Array.prototype.slice.call(document.querySelectorAll("#hlsDate option")).map(function(o){ return o.value + "|" + o.textContent; });
+    window.__check("HLS skips blank days and picks the newest date with data", hst.indexOf("2026-12-17") >= 0 && hst.indexOf("4 dates") >= 0, hst);
+    window.__check("HLS date picker lists latest + older dates", hopts.length === 4 && hopts[0] === "2026-12-17|Latest · 2026-12-17" && hopts[1] === "2026-12-16|2026-12-16" && hopts[3] === "2026-12-14|2026-12-14", hopts.join(" / "));
+    var urls = window.__hlsTileUrls;
+    window.__check("HLS probes the blank newest days first", urls.some(function(u){ return u.indexOf("/2026-12-19/") >= 0; }) && urls.some(function(u){ return u.indexOf("/2026-12-18/") >= 0; }) && urls.some(function(u){ return u.indexOf("/2026-12-17/") >= 0; }), urls.length);
+    window.__check("HLS panel renders composed image + note + source", /^data:image\/jpeg/.test(document.querySelector("#hlsOut img.it-img").getAttribute("src")) && document.querySelector("#hlsOut .it-shot").textContent.indexOf("2026-12-17") >= 0 && document.querySelector("#hlsOut .it-shot").textContent.indexOf("30 m native") >= 0 && document.querySelector("#hlsOut").textContent.indexOf("Harmonized Landsat 8/9") >= 0 && !!document.getElementById("btnHlsMap"), document.querySelector("#hlsOut").textContent.slice(0, 140));
+    window.__check("HLS tiles are z12 for the chosen date", urls.filter(function(u){ return u.indexOf("/2026-12-17/") >= 0; }).length >= 4 && urls.filter(function(u){ return u.indexOf("/2026-12-17/") >= 0; }).every(function(u){ return /\/GoogleMapsCompatible_Level12\/12\/\d+\/\d+\.png$/.test(u); }), urls.filter(function(u){ return u.indexOf("/2026-12-17/") >= 0; }).slice(0, 2).join(" "));
+    // 3) pick an older date
+    var hsel = document.getElementById("hlsDate");
+    hsel.value = "2026-12-15"; hsel.dispatchEvent(new Event("change", { bubbles: true }));
+    await window.__wait(function(){ return document.getElementById("hlsOut").textContent.indexOf("2026-12-15") >= 0 && document.getElementById("hlsStatus").textContent.indexOf("2026-12-15") >= 0 && document.getElementById("btnHlsRun").disabled === false; }, 15000);
+    window.__check("choosing another HLS date reloads that date", document.querySelector("#hlsOut .it-shot").textContent.indexOf("2026-12-15") >= 0 && urls.some(function(u){ return u.indexOf("/2026-12-15/") >= 0; }), document.querySelector("#hlsOut .it-shot").textContent);
+    // 4) map layer "Recent satellite (NASA HLS)"
+    var ls = document.getElementById("layerSel");
+    window.__check("layer picker offers Recent satellite (NASA HLS)", ls.querySelector("option[value='hls']") !== null && ls.querySelector("option[value='hls']").textContent.indexOf("NASA HLS") >= 0, ls.querySelector("option[value='hls']") ? ls.querySelector("option[value='hls']").textContent : "none");
+    ls.value = "hls"; ls.dispatchEvent(new Event("change", { bubbles: true }));
+    await window.__wait(function(){
+      var ts = __baseTiles();
+      return ts.length > 0 && ts.every(function(t){ return t.getAttribute("src").indexOf("gibs.earthdata.nasa.gov") >= 0; }) && ts.filter(function(t){ return t.complete && t.naturalWidth > 0; }).length >= 4;
+    }, 15000);
+    await __sleep(200);
+    var mt = __baseTiles().map(function(t){ return t.getAttribute("src"); });
+    var badge = document.getElementById("mapZoomLvl").textContent.trim();
+    var credit = document.getElementById("mapCredit").textContent;
+    window.__check("HLS map layer requests z12 tiles for the newest date", mt.length >= 4 && mt.every(function(u){ return u.indexOf("gibs.earthdata.nasa.gov") >= 0 && u.indexOf("/2026-12-17/") >= 0 && /\/12\/\d+\/\d+\.png$/.test(u); }), mt[0] || "none");
+    window.__check("HLS layer caps at z12 and upscales x4 at zoom 14", badge === "Zoom 14 · ×4" && credit.indexOf("upscaled ×4") >= 0, badge + " | " + credit);
+    window.__check("map credit names NASA HLS + date", credit.indexOf("NASA HLS") >= 0 && credit.indexOf("2026-12-17") >= 0, credit);
+    ls.value = "sat"; ls.dispatchEvent(new Event("change", { bubbles: true }));
+    await window.__wait(function(){
+      var ts = __baseTiles();
+      return ts.length > 0 && ts.every(function(t){ return t.getAttribute("src").indexOf("arcgisonline.com") >= 0; });
+    }, 10000);
+    window.__check("switching back to Esri satellite works", __baseTiles().length > 0 && document.getElementById("mapCredit").textContent.indexOf("Esri") >= 0, document.getElementById("mapCredit").textContent);
+    // 5) "Show on map" in the HLS panel
+    document.getElementById("btnHlsMap").click();
+    await window.__wait(function(){ return document.getElementById("layerSel").value === "hls" && document.getElementById("mapZoomLvl").textContent.indexOf("Zoom 12") >= 0 && __baseTiles().length > 0; }, 10000);
+    await __sleep(150);
+    window.__check("Show on map switches to HLS layer at zoom 12", document.getElementById("mapZoomLvl").textContent.trim() === "Zoom 12" && document.getElementById("layerSel").value === "hls", document.getElementById("mapZoomLvl").textContent);
+    // 6) reports + JSON + history
+    var origOpen = window.open;
+    window.open = function(){ return { document: { open:function(){}, write:function(h){ window.__repHtml = h; }, close:function(){} } }; };
+    document.getElementById("btnPrint").click();
+    await window.__wait(function(){ return !!window.__repHtml; }, 15000);
+    window.open = origOpen;
+    var rh = window.__repHtml || "";
+    window.__check("HTML report has the recent satellite section", rh.indexOf("Recent satellite — NASA HLS") >= 0 && rh.indexOf("2026-12-15") >= 0 && rh.indexOf("Harmonized Landsat 8/9") >= 0, rh.length);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: function(t){ window.__repTxt = t; return Promise.resolve(); } }, configurable: true });
+    document.getElementById("btnCopyReport").click();
+    await window.__wait(function(){ return !!window.__repTxt; }, 8000);
+    var rt = window.__repTxt || "";
+    window.__check("text report lists the recent satellite date", rt.indexOf("Recent satellite (NASA HLS): 2026-12-15") >= 0, rt.slice(0, 120));
+    var origCU = URL.createObjectURL;
+    URL.createObjectURL = function(b){ if(b && b.type === "application/json") window.__jsonBlob = b; return origCU.call(URL, b); };
+    document.getElementById("btnExport").click();
+    await __sleep(80);
+    var jrep = null;
+    try{ jrep = window.__jsonBlob ? JSON.parse(await window.__jsonBlob.text()) : null; }catch(e){}
+    URL.createObjectURL = origCU;
+    window.__check("JSON export includes the HLS block", !!jrep && jrep.hls && jrep.hls.date === "2026-12-15" && jrep.hls.resM === 30 && jrep.hls.z === 12 && Array.isArray(jrep.hls.dates) && jrep.hls.dates.length === 4, jrep && jrep.hls ? JSON.stringify(jrep.hls).slice(0, 160) : "none");
+    var hist = [];
+    try{ hist = JSON.parse(localStorage.getItem("arrpay2.history.v1") || "[]"); }catch(e){}
+    var h0 = hist[0] || {};
+    window.__check("history entry stores the HLS date", hist.length >= 1 && h0.hlsDate === "2026-12-15" && Array.isArray(h0.imageryDates) && h0.imageryDates.length === 4, JSON.stringify({ n: hist.length, hlsDate: h0.hlsDate, dates: h0.imageryDates }).slice(0, 140));
+    // 7) Burmese re-render
+    document.querySelector('.lang-switch button[data-lang="my"]').click();
+    await __sleep(100);
+    window.__check("Burmese UI translates the HLS panel + layer", document.getElementById("hlsBox").querySelector(".qa-title").textContent.indexOf("NASA HLS") >= 0 && document.getElementById("hlsBox").textContent.indexOf("တိမ်ဖုံးမှု") >= 0 && ls.querySelector("option[value='hls']").textContent.indexOf("NASA HLS") >= 0 && document.getElementById("btnHlsRun").textContent.indexOf("ယူရန်") >= 0, document.getElementById("btnHlsRun").textContent);
+    // 8) clear removes the recent panel too
+    document.getElementById("btnTimeClear").click();
+    window.__check("Clear removes the HLS panel as well", document.querySelectorAll("#hlsOut img").length === 0 && !document.getElementById("timeWrap").classList.contains("on") && document.querySelectorAll("#hlsDate option").length <= 1, document.querySelectorAll("#hlsOut img").length);
   }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
   window.__finish();
 })();
