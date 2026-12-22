@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT — Arrpay2 Ai: full project + conversation context
 
 > Written **2026-12-22** for whoever picks this project up next (human or AI). Read this first, then `HANDOFF.md` for the code map.
-> Snapshot: `index.html` = **299,819 bytes / 4,641 lines**, Cloudflare Pages deployment **754f29ef**, live at https://www.moehtetthar.cv.
+> Snapshot: `index.html` = **310,886 bytes / 4,891 lines** (round 22), Cloudflare Pages deployment **e9ee6f27**, live at https://www.moehtetthar.cv.
 
 ---
 
@@ -37,7 +37,7 @@ Everything runs in the browser; the only external traffic is map tiles (Esri / O
 | Public repo | https://github.com/moehtetthar9900/arrpay2ai — `index.html`, `site/`, `backup/`, `README.md`, `HANDOFF.md`, `PROJECT_CONTEXT.md` |
 | Private backup repo | https://github.com/moehtetthar9900/arrpay2ai-backup — `snapshot/` (html + site dir + zip) + restore notes |
 | Local workspace | `/Users/software/WorkBuddy AI/spaces/2026_12_17_17-08-07/` — `geoscope.html` (working source), `site/` (deploy dir), `backup/` (dated html + zip) |
-| Latest deployment | `754f29ef` (2026-12-22), live `index.html` = 299,819 bytes, byte-identical to local |
+| Latest deployment | `e9ee6f27` (2026-12-22, round 22), live `index.html` = 310,886 bytes, sha256 `c51ae2e9…`, byte-identical to local |
 
 > Source file is called `geoscope.html` in the workspace and `index.html` in the repo/site. They are always byte-identical copies of the same file. **Edit one, then copy to the other two.**
 
@@ -58,7 +58,7 @@ Everything runs in the browser; the only external traffic is map tiles (Esri / O
   - `.api-tools`: `#btnPresetOai` (OpenAI), `#btnPresetAnth` (Claude (Anthropic)), `#btnPresetRelay` (**xpiki relay** → `https://api.xpiki.com/v1` + `claude-sonnet-4-6`, then auto-runs Test connection), `#btnTestApi`, `#btnFetchModels`, `<select id="aiModelSel">` (hidden until models are fetched), `#apiTestOut` (status text, `.ok` / `.err`)
   - `#apiProvHint` (`.api-prov`, `.anth` when Anthropic, `.warn` when a non-`sk-ant-` key is aimed at `api.anthropic.com`)
   - `.api-hint` (help text), `#aiProxy` checkbox (default **checked**, persisted as `proxy` in settings; label explains nothing is stored)
-- `#aiStatus`, `#aiOut` (rendered markdown-ish report; `.on` when visible), `#candRow` (candidate chips `.chip.c0…c5`, click to fly to candidate)
+- `#aiStatus`, `#aiOut` (rendered markdown-ish report; `.on` when visible, `.streaming` while tokens are arriving — adds a blinking caret), `#nextSteps` (shown when an analysis or synthesis returns `CANDIDATES_JSON: []`: `#btnNsRetry` ask again, `#btnNsEach` frame-by-frame, `#btnNsMore` add more frames & re-analyze — hidden for images), `#candRow` (candidate chips `.chip.c0…c5`, click to fly to candidate)
 - `#btnSynthRow`: `#btnSynth` (synthesize final report from per-frame results), `#btnRetryFailed` (retry failed frames)
 - `#frameTable` (per-frame results: `.ft-dot.cN`, `.ft-cand`, row per frame, click to show frame), `#consensusBox` (clustered consensus with radius `#clusterKm` default 25 km), `#qaBox` (follow-up Q&A thread `#qaThread`, input `#qaInput`, `#btnQaSend`)
 - **Verify panel** `#verifyPanel`: frame preview (`#verifyImg`, `#verifyFrame`, opacity slider `#ovOpacity`), map (`#map`, `#pinLayer` with `.pin-wrap` markers, `.pin-wrap.plot` per-frame plot markers, tile layers `#tiles` + `#tileLabels`, `#centerCoord`, `#zoomBtns`), place search `#mapSearch` + `#btnSearch`, elevation readout, measure tools (`#btnMeasure`, `#measureInfo`), coordinate jump `#coordInput` + `#btnCoordGo`, sun/shadow (`#sunDate`, `#btnSun`, `#sunElev`, `#sunAz`, `#sunShadow`, `#sunRatio`), Google Maps / OSM open buttons, `#markerPop` popup (`#mpZoom`, `#mpFrame`, `#mpClose`, `.mp-title`, `.mp-sum`, `.mp-img`) with `showMarkPop(mi)` / `showPlotFrame(fi)`.
@@ -79,26 +79,26 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 
 | Lines | Section / key functions |
 |---|---|
-| 782–795 | globals `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `var DICT = { en:{…}, my:{…} }` |
-| 1060–1118 | i18n: `framesLabel(n)`, `t(key, vars)`, `applyLang()`, `setLang(lang)` — `LANG` always boots `"en"` |
-| 1120–1175 | dropzone, checklist, language switch, click-only tooltips (`.info` button with `data-tip` → `.tip` shown on click) |
-| 1176–1322 | **settings**: `LS_KEY="geoscope.ai.v1"`, `loadSettings()`, `healRelayBase(silent)`, `saveSettings()`, `syncProviderFields()`, `updateProviderHint()`, `testApiConnection()`, `fetchModels()` + listeners/presets; `loadSettings(); syncProviderFields();` run here at init |
-| 1323–1523 | `handleFile`, `processImage`, `downscaleImage`, `processVideo`, `sortFrames`, `seekTo`, `captureCanvas`, `extractFrames`, `fmtTime`, `renderFrames`, `updateSelCount` |
-| 1524–1683 | metadata + EXIF GPS (`renderMeta`, `readExif`, `parseExifBuffer`, `parseTiff`, `readDMS`) |
-| 1684–1831 | AI prompt + report rendering: `systemPrompt()`, `buildPromptText()`, `fallbackCopy`, `escapeHtml`, `renderReport(text)` |
-| 1832–1991 | map engine: `TILES` (Esri World Imagery `sat`, Esri Topo, OSM), label overlay, `worldSize/lngToX/latToY/xToLng/yToLat`, `updateVerifyFrame`, `resetMapForFile`, `initMap`, `setMarker`, `positionMarker`, `renderMap` |
-| 1992–2325 | overlay & measure: `applyOverlay`, `resetMeasure`, `addMeasurePointAt`, `haversineKm`, `bearingDeg`, `computeMeasure`, `updateMeasure`, `updateCenterReadout`, `setZoom`, `flyTo`, `parseCoordText`, `fitBounds`, `bindMapEvents`, `doSearch` (Nominatim), `scheduleElevation`, `fetchElevation` (Open-Meteo) |
-| 2326–2403 | sun & shadow: `sunPosition(date, lat, lng)`, `compassDir`, `setSunDefaults`, `parseSunDate`, `computeSun` |
-| 2404–2563 | candidates: `extractCandidates(text)` (parses `CANDIDATES_JSON: [...]`), `renderCandidates(list)` (chips), `renderPins`, `renderPinMarkers`, `hideMarkPop`, `showPlotFrame`, `showMarkPop` |
-| 2564–2681 | map snapshot: `loadTile`, `drawSnapshotOverlays`, `snapshotMap(W,H,cb)` (canvas composed from tiles + pins + labels for reports) |
-| 2682–2977 | reports: `checkedItems`, `buildReportHtml`, `buildReportText`, `printReport`, `copyReportText`, `downloadReportHtml` |
-| 2978–3457 | per-frame & Q&A: `eachSystem`, `parseJsonLoose`, `sanitizeCandidates`, `analyzeOneFrame`, `clusterRadiusKm`, `recomputeConsensus`, `renderConsensus`, `frameOrdinal`, `plotPerFrameOnMap`, `renderFrameTable`, `updateSynthRow`, `updateQaVisibility`, `buildQaContext`, `qaSystem`, `stripCandidates`, `renderQaThread`, `sendQa`, `runPerFrame` |
-| 3458–3626 | **AI transport**: `normBase`, `isAnthropicProvider`, `anthropicEndpoint`, `anthropicModel`, `anthropicBody`, `anthropicToOpenAi`, `apiAuthHeaders`, `proxyUsable`, `proxyFetch`, `aiPost`, `chatComplete` |
-| 3627–3827 | history (`HIST_KEY`, `loadHistory`, `persistHistory`, `saveHistoryEntry`, `deleteHistory`, `restoreHistory`, `renderHistory`, `exportHistory`, `importHistoryText`) |
-| 3828–4064 | multi-model compare (`parseCompareModels`, `compareSpreadText`, `compareClusters`, `renderCompareConsensus`, `useCompareConsensus`, `renderCompare`, `useCompareResult`, `runCompareModel`) |
-| 4065–4384 | batch mode (`addBatchFiles`, `renderBatch`, `batchOpen`, `loadFileForBatch`, `batchProcessOne`, `runBatch`, `csvCell`, `makeThumb`, `batchDoneRows`, `buildBatchReportHtml`, `printBatchReport`) |
-| 4385–4568 | crop tool (`cropSourceFrame`, `clampRect`, `drawCropPreview`, `drawCropBox`, `updateCropStage`, `cropToCanvas`) |
-| 4569–4641 | export + init (listeners, `loadSettings()`, `applyLang()`, `initMap()`, SW registration) |
+| 782–1083 | globals `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `var DICT = { en:{…}, my:{…} }` (349 keys each) |
+| 1085–1139 | i18n: `framesLabel(n)`, `t(key, vars)`, `applyLang()`, `setLang(lang)` — `LANG` always boots `"en"` |
+| 1141–1196 | dropzone, checklist, language switch, click-only tooltips (`.info` button with `data-tip` → `.tip` shown on click) |
+| 1197–1376 | **settings**: `LS_KEY="geoscope.ai.v1"`, `loadSettings()`, `healRelayBase(silent)`, `saveSettings()`, `syncProviderFields()`, `updateProviderHint()`, `testApiConnection()`, `fetchModels()` (R22: 3-try retry on 408/429/529/5xx/network) + listeners/presets; `loadSettings(); syncProviderFields();` run here at init |
+| 1377–1583 | `handleFile`, `processImage`, `downscaleImage`, `processVideo`, `sortFrames`, `seekTo`, `captureCanvas`, `extractFrames`, `addMoreFrames`, `fmtTime`, `renderFrames`, `updateSelCount` |
+| 1624–1743 | metadata + EXIF GPS (`renderMeta`, `readExif`, `parseExifBuffer`, `parseTiff`, `readDMS`) |
+| 1744–1955 | AI prompt + analysis + report rendering: `systemPrompt()`, `buildPromptText()`, `fallbackCopy`, `btnAnalyze` handler (streaming paint), next-step actions (`hideNextSteps`, `showNextSteps`, `selectSpread`, `#btnNs*` listeners), `escapeHtml`, `renderReport(text)` |
+| 1956–2115 | verify frame + map engine: `TILES` (Esri World Imagery `sat`, Esri Topo, OSM), label overlay, `worldSize/lngToX/latToY/xToLng/yToLat`, `updateVerifyFrame`, `resetMapForFile`, `initMap`, `setMarker`, `positionMarker`, `renderMap` |
+| 2116–2449 | overlay & measure: `applyOverlay`, `resetMeasure`, `addMeasurePointAt`, `haversineKm`, `bearingDeg`, `computeMeasure`, `updateMeasure`, `updateCenterReadout`, `setZoom`, `flyTo`, `parseCoordText`, `fitBounds`, `bindMapEvents`, `doSearch` (Nominatim), `scheduleElevation`, `fetchElevation` (Open-Meteo) |
+| 2450–2527 | sun & shadow: `sunPosition(date, lat, lng)`, `compassDir`, `setSunDefaults`, `parseSunDate`, `computeSun` |
+| 2528–2687 | candidates: `extractCandidates(text)` (parses `CANDIDATES_JSON: [...]`), `renderCandidates(list)` (chips), `renderPins`, `renderPinMarkers`, `hideMarkPop`, `showPlotFrame`, `showMarkPop` |
+| 2688–2805 | map snapshot: `loadTile`, `drawSnapshotOverlays`, `snapshotMap(W,H,cb)` (canvas composed from tiles + pins + labels for reports) |
+| 2806–3101 | reports: `checkedItems`, `buildReportHtml`, `buildReportText`, `printReport`, `copyReportText`, `downloadReportHtml` |
+| 3102–3598 | per-frame & Q&A: `eachSystem`, `parseJsonLoose`, `sanitizeCandidates`, `analyzeOneFrame`, `clusterRadiusKm`, `recomputeConsensus`, `renderConsensus`, `frameOrdinal`, `plotPerFrameOnMap`, `renderFrameTable`, `updateSynthRow`, `updateQaVisibility`, `buildQaContext`, `qaSystem`, `stripCandidates`, `renderQaThread`, `sendQa`, `runPerFrame`, `btnAnalyzeEach`, `btnSynth` (streaming + next steps) |
+| 3599–3873 | **AI transport**: `normBase`, `isAnthropicProvider`, `anthropicEndpoint`, `anthropicModel`, `anthropicBody` (adds `stream:true`), `anthropicToOpenAi`, `apiAuthHeaders`, `proxyUsable`, `proxyFetch`, `aiPost` (SSE `readStream`, `buildPayload`, `streamFallback`, `opts.stream`/`opts.onDelta`), `chatComplete` |
+| 3874–4075 | history (`HIST_KEY`, `loadHistory`, `persistHistory`, `saveHistoryEntry`, `deleteHistory`, `restoreHistory`, `renderHistory`, `exportHistory`, `importHistoryText`) |
+| 4076–4313 | multi-model compare (`parseCompareModels`, `compareSpreadText`, `compareClusters`, `renderCompareConsensus`, `useCompareConsensus`, `renderCompare`, `useCompareResult`, `runCompareModel`) |
+| 4314–4634 | batch mode (`addBatchFiles`, `renderBatch`, `batchOpen`, `loadFileForBatch`, `batchProcessOne`, `runBatch`, `csvCell`, `makeThumb`, `batchDoneRows`, `buildBatchReportHtml`, `printBatchReport`) |
+| 4635–4818 | crop tool (`cropSourceFrame`, `clampRect`, `drawCropPreview`, `drawCropBox`, `updateCropStage`, `cropToCanvas`) |
+| 4819–4891 | export + init (listeners, `loadSettings()`, `applyLang()`, `initMap()`, SW registration) |
 
 **State:** one module-level `state` object created in `handleFile()` — `{ file, kind, frames[], meta{}, analysis, duration, width, height, gps, exifDate, activeFrame, candidates[], pins[], perFrame[], consensus[], eachRunning, eachAbort, video, extracting, qa[], qaBusy, compare[], plotMarks[], plotSource }`. `map` object holds center/zoom/markers/tiles. `LANG` holds current language.
 
@@ -118,8 +118,9 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
   2. on a **network error** (browser CORS block appears as `TypeError: Failed to fetch`) and `proxyUsable()` → switch to `proxyFetch()`: `POST /api/proxy` with `x-upstream-url` and `x-upstream-headers` = base64(JSON of headers); sets `lastViaProxy = true` and **stays on the proxy** for retries (`viaProxyAttempt`);
   3. `handleRes()` parses JSON, maps errors to hints (`errNetFetch`, `errKeyHint`, `errAnthHint`, `errRelayHint`), retries 408/429/529/5xx up to 3 tries with backoff (`Retry-After` honoured, `opts.abort`, `opts.onRetry`), converts Anthropic responses via `anthropicToOpenAi`;
   4. `lastViaProxy` drives the "· routed via site proxy" suffix in `#apiTestOut`.
+  5. **Streaming (R22):** with `opts.stream` + `opts.onDelta` the payload gets `stream:true` (top level for OpenAI-compatible; `anthropicBody(..., {stream:true})` for Anthropic). A `text/event-stream` response is read incrementally by `readStream(res)`: OpenAI `choices[0].delta.content` (also `message.content`/`text` fallbacks), Anthropic `content_block_delta`/`content_block_start`/`message` events, `[DONE]` ignored; an `error` event or a dropped connection rejects with `err.partial = text` (and `retry=false` once text arrived). A JSON response (relay ignored `stream:true`) goes through the normal `handleRes` path. A 400/422 or an empty stream sets `err.streamFallback`; `run()` then sets `streamOn=false`, rebuilds the payload and retries once without streaming. `chatComplete`/per-frame/compare/batch stay non-streaming.
 - `proxyUsable()` → `#aiProxy` checked and page protocol is http/https (`file://` never proxies).
-- `fetchModels()` → GET `<base>/models` (Anthropic: strip `/messages` first) direct → proxy fallback; fills `#aiModelSel`, prefers current model → `claude-sonnet-4-6` → `claude-sonnet-4-5`.
+- `fetchModels()` → GET `<base>/models` (Anthropic: strip `/messages` first) direct → proxy fallback; fills `#aiModelSel`, prefers current model → `claude-sonnet-4-6` → `claude-sonnet-4-5`. R22: retries up to 3 attempts on network errors and 408/429/529/5xx (backoff 0.9 s then 2.2 s, honours `Retry-After`, `apiFetchRetry` message in `#apiTestOut`); 401/403/404 fail immediately.
 - `syncProviderFields()` — `sk-ant-` key with default/empty base switches base to `https://api.anthropic.com/v1`; model filled with `claude-sonnet-4-6` where appropriate.
 - **`healRelayBase(silent)` (round 20)** — if the key is non-empty and **not** `sk-ant-…`, yet requests would go to `api.anthropic.com` (e.g. base = `https://api.anthropic.com/v1`, or default OpenAI base + model `claude`), rewrite `#aiBase` to `RELAY_BASE` (`https://api.xpiki.com/v1`), fix model to `claude-sonnet-4-6` if needed, save, refresh hint, and (when not silent) print `↪ BASE URL was api.anthropic.com but this key isn't an Anthropic key — switched to the relay at https://api.xpiki.com/v1. Press Test connection.` in `#apiTestOut`. Called from `loadSettings()` (fixes saved broken state on page open), `testApiConnection()` and `fetchModels()` (silent). A real `sk-ant-` key is never touched.
 - `updateProviderHint()` — `#apiProvHint` shows detected provider + final URL; when a non-`sk-ant-` key would hit `api.anthropic.com` adds `.warn` + `apiProvWarn` (tells the user to press "xpiki relay").
@@ -146,7 +147,7 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 
 ## PART F — i18n rules
 
-- `DICT.en` and `DICT.my` — **342 keys each**, must stay in parity (same keys, same `{placeholders}`).
+- `DICT.en` and `DICT.my` — **349 keys each**, must stay in parity (same keys, same `{placeholders}`).
 - UI text via `data-i18n`, `data-i18n-ph`, `data-tip` attributes or `t("key", {a:…})`. `applyLang()` rewrites the DOM and calls `updateProviderHint()` at the end.
 - `LANG` always starts `"en"`. Toggle: `.lang-switch button[data-lang="my"|"en"]`.
 - **Never declare a local variable named `t`** — it shadows `t()`. (Round 17 bug: `var t = times[idx]` in `extractFrames` and `var t = dur * …` in the `btnMoreFrames` handler silently broke frame extraction — only 1 frame came out.)
@@ -177,15 +178,21 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 - Tests: harness `/tmp/mk_r20_test.py` seeded the exact broken saved state → on load base became `https://api.xpiki.com/v1`, note shown, Test → `✓ Connected · claude-sonnet-4-6 · routed via site proxy — OK`; Anthropic preset + relay key → warn → Test auto-heals; xpiki preset with no key → "Enter an API key", with key → Connected; real `sk-ant-` key + Anthropic base NOT healed (still 401 with hint); Burmese OK; 0 JS errors. Live CDP check on www.moehtetthar.cv with the seeded broken state: healed on load and Test → Connected in 3.7 s via proxy.
 - Deployed **754f29ef** (2026-12-22), live `index.html` 299,819 bytes, byte-identical to local. This document + updated HANDOFF/README/backups pushed to both repos.
 
+**Round 22 — 2026-12-22 — "မင်းလိုတာအကောင်းဆုံးဖြစ်အောင် ပြုပြင်တည်ဆောက်ပေးပါ"** (user asked for the best possible improvements; picked the top backlog items).
+- **Streaming (SSE):** main analysis and synthesis now stream tokens into `#aiOut` live (blinking caret via `#aiOut.streaming`, status `receiving… N chars` = key `streamingLive`). Implemented inside `aiPost` (`opts.stream`/`opts.onDelta`, `buildPayload`, `readStream`) so it works for OpenAI-compatible relays and native Anthropic, direct or through `/api/proxy`. Automatic fallbacks: relay answers plain JSON → normal path; relay answers 400/422 or streams nothing → retried once without `stream:true`; mid-stream drop after partial text → partial report kept, error shown, no duplicate retry. `anthropicBody` sets `stream:true`.
+- **`fetchModels()` retry:** 3 attempts on network/408/429/529/5xx with backoff and `Retry-After`; new key `apiFetchRetry`.
+- **No-coordinates next-step row** `#nextSteps` under the report: shown when an analysis or synthesis returns `CANDIDATES_JSON: []`; buttons `#btnNsRetry` (ask again), `#btnNsEach` (frame-by-frame), `#btnNsMore` (video only: `addMoreFrames()` adds the offset frame set, `selectSpread(MAX_AI)` selects an even spread across the new timeline, then re-runs). Hidden on new file, when a run starts, when candidates are found, and during per-frame.
+- **Tests committed:** `tests/check_static.py` (JS syntax, i18n key/placeholder parity, `data-i18n` keys exist, no `t` shadowing) and `tests/run_browser_tests.py` (9 headless-Chrome scenarios, 54 checks: 5 streaming cases, fetchModels retry, no-coords flow incl. per-frame + synth, Burmese labels, heal regression). Also renamed the last two harmless `t` locals (`renderFrames`, `parseJsonLoose`) so the checker stays strict. i18n now 349 keys each.
+- Results: static PASS; browser 54/54 PASS; deployed **e9ee6f27**; live `www.moehtetthar.cv` = 310,886 bytes, sha256 `c51ae2e9…`, byte-identical to local. Not verified live: streaming against the real relay (no key in this session — the fallback path is covered by mocks) and the video `#btnNsMore` click path (mock suite only covers the image path where the button is hidden).
+
 ---
 
 ## PART H — How to edit, test, deploy
 
 ### Edit loop
 1. Edit `geoscope.html` in the workspace (or `index.html` in the repo). Keep it a single file; no build step.
-2. Syntax check: extract the largest `<script>` block to `/tmp/main.js` and `node --check /tmp/main.js`.
-3. i18n check: extract the `en` / `my` blocks inside `var DICT = { … \n  };`, compare key sets and `{placeholder}` sets, ensure new keys are used via `t("key")` / `data-i18n` / `data-i18n-ph` / `data-tip`.
-4. Run the harness tests (pattern below) — at minimum the round-19/20 proxy + heal tests and a regression of analyze flow.
+2. Static checks: `python3 tests/check_static.py` — JS syntax (`node --check`), i18n key + `{placeholder}` parity, `data-i18n` keys exist, no local `var t =` shadowing.
+3. Browser tests: `python3 tests/run_browser_tests.py` — 9 scenarios / 54 checks in headless Chrome with mocked fetch (streaming, retry, next steps, Burmese, heal regression). Add a scenario to `tests/run_browser_tests.py` when adding a feature.
 5. Copy: `cp geoscope.html site/index.html`.
 6. Deploy (see below), then verify live (`curl` the page, `cmp` with local, grep for new markers, test `/api/proxy` with `Origin: https://www.moehtetthar.cv`).
 
@@ -203,8 +210,9 @@ Use the Cloudflare API token and account id the user provides (ask them — they
 3. Run: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir=/tmp/chrome_test --virtual-time-budget=60000 --dump-dom "http://127.0.0.1:8899/test.html" > dom.html` then regex `<div id="TAG">…</div>`.
 4. Real video / live-site tests: Node 22 CDP script (built-in `WebSocket`, Chrome `--remote-debugging-port=9336`, `Runtime.evaluate` with `awaitPromise:true`, `DOM.setFileInputFiles` to upload a local file, `Page.captureScreenshot` with `clip`). `--virtual-time-budget` cannot complete video seeking.
 5. Worker tests: `npx wrangler@latest pages dev "<...>/site" --port 8788 --ip 127.0.0.1` in background; curl `/api/proxy` with `Origin: https://www.moehtetthar.cv` (models GET, chat POST, vision POST, bad origin 403, bad host 403, http upstream 400, PUT 405).
+6. From R22 the harness scripts live in the repo: `tests/check_static.py` and `tests/run_browser_tests.py` (they build pages, serve them on an in-process http server and run Chrome themselves — no background server needed).
 
-> `/tmp` is wiped between sessions — harness scripts from earlier rounds are gone; recreate from the pattern above (they are short). Keep new test scripts inside the repo if they need to survive.
+> `/tmp` is wiped between sessions — the old `mk_r16…` scripts are gone; use `tests/` instead.
 
 ---
 
@@ -220,19 +228,22 @@ Use the Cloudflare API token and account id the user provides (ask them — they
 - Model output `CANDIDATES_JSON: []` is valid — don't treat "no coordinates" as a failure.
 - The relay has no CORS headers; never call it directly from a browser and expect it to work.
 - `api.aiplus.cyou/claude-gw` backup path is unknown (404) — don't hardcode it as working.
-- Keep `index.html`, `site/index.html`, and `backup/arrpay2ai-YYYY-MM-DD.html` in sync (sha256 `c1838751…` was the 2026-12-19 snapshot; the 2026-12-22 snapshot is the current one — recompute after edits).
+- Keep `index.html`, `site/index.html`, and `backup/arrpay2ai-YYYY-MM-DD.html` in sync (sha256 `c1838751…` = 2026-12-19 snapshot; `b1aa5aaa…` = 2026-12-22 R20/R21 snapshot; `c51ae2e9…` = 2026-12-22 R22 snapshot, current — recompute after edits).
+- Streaming: `readStream` parses SSE by line and must cope with chunk boundaries mid-line (it buffers `buf` and only consumes complete lines, flushing a trailing `data:` line at the end). Never retry after partial text. `streamFallback` is only set while nothing has been received.
 
 ---
 
 ## PART J — Backlog / ideas for the next session
 
-- Retry inside `fetchModels()` on transient network errors (aiPost retries already; fetchModels doesn't).
-- Streaming responses (SSE) for long analyses — Worker already streams `resp.body`.
+Done in round 22: SSE streaming for long analyses, `fetchModels()` retry, "no coordinates" one-click next steps, harness tests committed under `tests/`.
+
+Still open:
+- Live-verify streaming against the real xpiki relay (no key available in this session): open DevTools → Network → the `/api/proxy` or `/chat/completions` response should be `text/event-stream` and the report should fill in progressively. If the relay buffers or rejects `stream:true`, the fallback already covers it (no error, just a non-streamed answer).
+- Real-video CDP test for `#btnNsMore` (add more frames → even-spread selection → re-analyze); the mocked suite covers only the image path where the button is hidden.
 - Let the user manage the proxy host allowlist at runtime (KV/config) instead of editing `_worker.js`.
 - Optional Thai / Chinese UI dictionaries (DICT structure is ready).
-- "No coordinates" UX: when the model returns `[]`, offer a one-click "ask again with more frames / per-frame" suggestion.
 - Replace Esri tiles if licensing requires it.
-- Add the harness test scripts into the repo (`tests/`) so they survive `/tmp` cleanup.
+- Streaming for follow-up Q&A / per-frame / compare (they still use plain JSON requests; `aiPost` already supports it, only the call sites need `opts.stream` + UI handling).
 
 ---
 
@@ -240,4 +251,5 @@ Use the Cloudflare API token and account id the user provides (ask them — they
 
 - **Secrets that were shared in chat and should be rotated:** the Cloudflare API token (`cfut_…`) and the relay API key (`sk-qZOa…`). They are NOT stored in any repo or in the site code — only in the user's browser `localStorage` and in this chat history.
 - The proxy Worker only accepts requests whose `Origin`/`Referer` is this site, only forwards to https upstreams on its allowlist, forwards the key only to that upstream for that request, logs/stores nothing. The key still passes through Cloudflare's Worker in memory during the request — the UI checkbox label says so.
-- After any change: update local backups (`backup/arrpay2ai-YYYY-MM-DD.html` + zip of `site/`), push the public repo (`index.html`, `site/`, `backup/`, docs) and the private backup repo (`snapshot/`), and keep `HANDOFF.md` / `PROJECT_CONTEXT.md` line numbers and round log current.
+- After any change: update local backups (`backup/arrpay2ai-YYYY-MM-DD.html` + zip of `site/`), push the public repo (`index.html`, `site/`, `backup/`, `tests/`, docs) and the private backup repo (`snapshot/`), and keep `HANDOFF.md` / `PROJECT_CONTEXT.md` line numbers and round log current.
+- Wrangler OAuth login (account `80cfd72a9ccdc5239644034dcf22f0ea`, email `moehtetthar30@gmail.com`) is stored on this Mac, so `npx wrangler@latest pages deploy` works without an env token; still never commit tokens.

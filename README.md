@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-22 · deployment `754f29ef` · `index.html` = 299,819 bytes · 342 i18n keys per language
+**Latest snapshot:** 2026-12-22 (round 22) · deployment `e9ee6f27` · `index.html` = 310,886 bytes · 4,891 lines · 349 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -24,7 +24,7 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 |---|---|
 | Input | Drag & drop image or video (mp4/webm/mov…), 12 frames extracted by default, up to 48 with "More frames" |
 | Metadata | File facts + EXIF GPS parser + capture date guess from filename |
-| AI analysis | OpenAI-compatible `/chat/completions`, native Anthropic Messages API (`sk-ant-…`), or third-party relays — model auto-detection, retries, "Test connection", "Fetch models" dropdown |
+| AI analysis | OpenAI-compatible `/chat/completions`, native Anthropic Messages API (`sk-ant-…`), or third-party relays — model auto-detection, retries, "Test connection", "Fetch models" dropdown (with retry on 5xx/429/network), **live streaming** of the report as tokens arrive (auto-falls back to a plain request if the relay ignores or rejects `stream:true`) |
 | CORS proxy | Same-origin `/api/proxy` (Cloudflare Worker in `site/_worker.js`) used automatically when a provider blocks browser requests — host + origin allowlists, nothing stored |
 | Per-frame | "Analyze frame by frame" table, per-frame candidates, consensus clustering, plot frames on the map with a clickable popup |
 | Compare | Multi-model comparison with consensus and "use this result" |
@@ -34,11 +34,12 @@ Everything runs in the browser. The only network traffic is: map tiles, a geocod
 | Tools | Distance & bearing measure (haversine), coordinate parser (lat/lon, Google Maps links, DMS), sun elevation / azimuth / shadow direction & ratio, crop tool, frame overlay opacity |
 | Reports | Printable report (PDF via print), HTML report download, plain-text copy, JSON/CSV export, batch mode with combined batch report |
 | UX | English default + EN/မြန်မာ toggle, click-only "i" tooltips, glassmorphism lavender/periwinkle/peach design, PWA (installable, offline shell), custom 404, OG/Twitter meta |
+| No-coordinates help | When the model answers `CANDIDATES_JSON: []`, a next-step row offers **Ask again**, **Analyze frame by frame**, and (for videos with room) **Add more frames & re-analyze** — which adds an offset set of frames, selects an even spread and re-runs |
 
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~298 KB, ~4,600 lines).
+index.html                     ← THE APP. Single self-contained file (~311 KB, ~4,900 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
   _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + static asset fallback
@@ -46,10 +47,14 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (299,819 bytes)
-  arrpay2ai-2026-12-19.html    ← previous backup (297,860 bytes)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (310,886 bytes)
+  arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
+  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir
 PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
+tests/
+  check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing
+  run_browser_tests.py         ← 9 headless-Chrome scenarios (54 checks): streaming, retries, next steps, Burmese, heal regression
 ```
 
 ## Run locally
@@ -63,6 +68,13 @@ open index.html
 # or serve it (needed if you want the service worker / /api/proxy to behave like production)
 python3 -m http.server 8080
 # → http://127.0.0.1:8080/index.html
+```
+
+Run the checks before deploying (no dependencies beyond Python 3 and Chrome):
+
+```bash
+python3 tests/check_static.py          # syntax + i18n parity + `t` shadowing
+python3 tests/run_browser_tests.py     # headless Chrome scenarios, mocked fetch
 ```
 
 To test the Worker proxy locally:
@@ -101,6 +113,8 @@ Shortcuts:
 - **xpiki relay** button — fills BASE URL `https://api.xpiki.com/v1` + MODEL `claude-sonnet-4-6` and runs Test connection in one click.
 - **Auto-heal** — if a non-`sk-ant-…` key (a relay key) would be sent to `api.anthropic.com` (which always rejects it with `invalid x-api-key`), the app automatically switches BASE URL to the relay `https://api.xpiki.com/v1` on load / on Test connection and shows a note. Real `sk-ant-` keys are never touched.
 - **Warning** — a relay key aimed at `api.anthropic.com` shows an amber warning under the fields explaining what to do.
+- **Streaming** — the main analysis and the synthesis stream the answer live (status line shows `receiving… N chars`). If the relay ignores `stream:true` and answers plain JSON, or rejects it with 400/422, the app transparently retries without streaming — nothing to configure.
+- **No coordinates?** — if the model answers `CANDIDATES_JSON: []`, use the row under the report: **Ask again**, **Analyze frame by frame**, or **Add more frames & re-analyze** (video only).
 
 ## Credits
 
