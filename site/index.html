@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="auth-locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -590,10 +590,121 @@
 
   .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(110,100,190,.2);border-top-color:var(--violet);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- R30: auth gate + member management ---------- */
+  html.auth-locked .wrap{display:none!important}
+  html.auth-locked,html.auth-locked body{overflow:hidden}
+  #authGate{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+  #authGate.hidden{display:none}
+  .ag-card{width:100%;max-width:440px;background:rgba(255,255,255,.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.96);border-radius:26px;padding:30px 28px 22px;box-shadow:0 36px 80px -34px rgba(76,66,150,.55),0 2px 0 rgba(255,255,255,.8) inset;text-align:center}
+  .ag-logo{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;overflow:hidden;box-shadow:0 16px 30px -14px rgba(111,92,245,.75)}
+  .ag-logo svg{display:block;width:100%;height:100%}
+  .ag-over{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--violet);font-weight:700}
+  .ag-card h2{font-family:var(--serif);font-weight:600;font-size:25px;margin:6px 0 6px;letter-spacing:-.01em;color:var(--ink)}
+  .ag-sub{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+  .ag-msg{min-height:18px;font-size:12px;color:var(--red);margin:-6px 0 10px}
+  .ag-google{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;font-size:13.5px}
+  .ag-google svg{flex:none}
+  .ag-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;margin-bottom:12px}
+  .ag-pill.wait{background:var(--amber-soft);color:#a8640f;border:1px solid rgba(224,138,30,.35)}
+  .ag-pill.no{background:#fdecef;color:var(--red);border:1px solid rgba(194,69,90,.3)}
+  .ag-state-title{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+  .ag-state-body{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.55;word-break:break-word}
+  .ag-acct{font-family:var(--mono);font-size:11px;color:var(--muted);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:14px;word-break:break-all}
+  .ag-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ag-foot{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.5}
+  .ag-lang{justify-content:center;margin-top:12px;display:inline-flex}
+  .acct-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 12px}
+  .acct-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:5px 12px 5px 6px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px -16px rgba(76,66,150,.45);max-width:320px}
+  .acct-av,.acct-ini{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover}
+  .acct-ini{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7b6cf6,#6fa8ff);color:#fff;font-size:12px;font-weight:700}
+  .acct-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .acct-txt b{font-size:11.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .acct-txt small{font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .acct-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#1877F2;background:rgba(24,119,242,.1);border:1px solid rgba(24,119,242,.3);border-radius:999px;padding:2px 8px}
+  #memModal{position:fixed;inset:0;z-index:6100;display:flex;align-items:flex-start;justify-content:center;padding:28px 14px 40px;overflow:auto;background:rgba(36,31,71,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #memModal.hidden{display:none}
+  .mem-card{width:100%;max-width:580px;background:#fff;border:1px solid rgba(110,100,190,.18);border-radius:22px;padding:22px;box-shadow:0 40px 90px -40px rgba(36,31,71,.6)}
+  .mem-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .mem-head h3{margin:0 0 3px;font-family:var(--serif);font-weight:600;font-size:22px;color:var(--ink)}
+  .mem-head p{margin:0;color:var(--muted);font-size:12px}
+  .mem-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .mem-stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+  .mem-stat b{display:block;font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink)}
+  .mem-stat span{font-size:11px;color:var(--muted)}
+  .mem-add{display:flex;gap:8px;margin-bottom:8px}
+  .mem-add input{flex:1;min-width:0;border:1px solid rgba(110,100,190,.22);border-radius:12px;padding:10px 13px;font-size:13px;font-family:var(--sans);background:#fff;color:var(--ink);outline:none}
+  .mem-add input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(111,92,245,.14)}
+  .mem-msg{min-height:18px;font-size:12px;margin-bottom:6px;color:#168a63}
+  .mem-msg.err{color:var(--red)}
+  .mem-list{display:flex;flex-direction:column;gap:10px}
+  .mem-row{border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:rgba(255,255,255,.78)}
+  .mem-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+  .mem-who{min-width:0}
+  .mem-nm{font-weight:650;font-size:14px;color:var(--ink);word-break:break-word}
+  .mem-em{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;margin-top:1px}
+  .mem-adm{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#1877F2;background:rgba(24,119,242,.1);border:1px solid rgba(24,119,242,.28);border-radius:999px;padding:1px 7px;vertical-align:1px;margin-left:4px}
+  .mem-pill{flex:none;font-size:11px;font-weight:650;border-radius:999px;padding:4px 11px;white-space:nowrap}
+  .mem-pill.ok{background:#e7f8f0;color:#12805c;border:1px solid rgba(18,128,92,.28)}
+  .mem-pill.no{background:#fdecef;color:var(--red);border:1px solid rgba(194,69,90,.28)}
+  .mem-pill.wait{background:var(--amber-soft);color:#a8640f;border:1px solid rgba(224,138,30,.3)}
+  .mem-acts{display:flex;gap:8px}
+  .mem-ok,.mem-no{border-radius:10px;padding:7px 15px;font-size:12px;font-weight:650;cursor:pointer;font-family:var(--sans);background:#fff;transition:.15s}
+  .mem-ok{border:1px solid rgba(18,128,92,.4);color:#12805c}
+  .mem-ok:hover{background:#e7f8f0}
+  .mem-no{border:1px solid rgba(194,69,90,.4);color:var(--red)}
+  .mem-no:hover{background:#fdecef}
+  .mem-ok.is-on{background:#12805c;border-color:#12805c;color:#fff}
+  .mem-no.is-on{background:var(--red);border-color:var(--red);color:#fff}
+  .mem-ok:disabled,.mem-no:disabled{opacity:.5;cursor:wait}
+  .mem-empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px}
+  .mem-note{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:11px}
 </style>
 </head>
 <body>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle">
+  <div class="ag-card">
+    <div class="ag-logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="agG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b6cf6"/><stop offset="1" stop-color="#6fa8ff"/></linearGradient></defs><rect width="64" height="64" rx="17" fill="url(#agG)"/><circle cx="32" cy="29" r="20" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/><circle cx="32" cy="29" r="13" fill="none" stroke="#fff" stroke-width="2" opacity=".5" stroke-dasharray="3 4"/><path d="M32 16c-6.6 0-12 5.2-12 11.7 0 8.2 12 19.3 12 19.3s12-11.1 12-19.3C44 21.2 38.6 16 32 16z" fill="#fff"/><circle cx="32" cy="27.8" r="4.6" fill="#6b78f8"/></svg>
+    </div>
+    <div class="ag-over">ARRPAY2 AI</div>
+    <h2 id="agTitle" data-i18n="authTitle">Sign in to use Arrpay2 Ai</h2>
+    <p class="ag-sub" data-i18n="authSub">Sign in with a Google account. New accounts need approval from an admin.</p>
+    <div class="ag-msg" id="agMsg"></div>
+    <div id="agLogin">
+      <button type="button" class="btn primary ag-google" id="btnGoogle">
+        <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.3 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v8.9h12.4c-.5 2.8-2.2 5.2-4.6 6.8l7.5 5.8c4.4-4 6.8-10 6.8-16.9z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.3 0 20 0 24s1 7.7 2.6 11.2l7.9-6.5z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-3.7-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        <span data-i18n="authGoogle">Sign in with Google</span>
+      </button>
+    </div>
+    <div id="agState" style="display:none">
+      <div class="ag-pill wait" id="agPill"></div>
+      <div class="ag-state-title" id="agStateTitle"></div>
+      <div class="ag-state-body" id="agStateBody"></div>
+      <div class="ag-acct" id="agAcct"></div>
+      <div class="ag-actions">
+        <button type="button" class="btn small primary" id="btnAuthRetry" data-i18n="authRetry">Retry</button>
+        <button type="button" class="btn small" id="btnAuthOther" data-i18n="authOther">Use another account</button>
+      </div>
+    </div>
+    <div class="ag-foot" data-i18n="authSecureNote">Your Google account is checked against the member list. New accounts wait for admin approval.</div>
+    <div class="lang-switch ag-lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="active">EN</button>
+      <button type="button" data-lang="my">မြန်မာ</button>
+    </div>
+  </div>
+</div>
 <div class="wrap">
+      <div class="acct-row" id="acctRow" style="display:none">
+        <span class="acct-chip" id="acctChip">
+          <img class="acct-av" id="acctAv" alt="" referrerpolicy="no-referrer" style="display:none">
+          <span class="acct-ini" id="acctIni">?</span>
+          <span class="acct-txt"><b id="acctName">—</b><small id="acctMail"></small></span>
+          <span class="acct-badge" id="acctAdmin" style="display:none"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M6.8 12.4l3.3 3.3 7.1-7.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</span>
+        </span>
+        <button type="button" class="btn small" id="btnMembers" style="display:none" data-i18n="memTitle">Member management</button>
+        <button type="button" class="btn small" id="btnSignOut" data-i18n="authSignOut">Sign out</button>
+      </div>
 
   <header>
     <div class="brand">
@@ -1014,6 +1125,26 @@
 
 </div>
 
+<div id="memModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="memTitleEl">
+  <div class="mem-card">
+    <div class="mem-head">
+      <div><h3 id="memTitleEl" data-i18n="memTitle">Member management</h3><p data-i18n="memSub">Approve or block Google accounts that sign in to this site.</p></div>
+      <button type="button" class="btn small" id="btnMemClose" data-i18n="memClose">Close</button>
+    </div>
+    <div class="mem-stats">
+      <div class="mem-stat"><b id="memStWait">0</b><span data-i18n="memPending">Pending</span></div>
+      <div class="mem-stat"><b id="memStOk">0</b><span data-i18n="memApproved">Approved</span></div>
+      <div class="mem-stat"><b id="memStNo">0</b><span data-i18n="memBlocked">Blocked</span></div>
+    </div>
+    <div class="mem-add">
+      <input id="memAddInput" type="email" autocomplete="off" spellcheck="false" data-i18n-ph="memAddPh" placeholder="Enter a Gmail address">
+      <button type="button" class="btn primary" id="btnMemAdd" data-i18n="memAdd">Add</button>
+    </div>
+    <div class="mem-msg" id="memMsg"></div>
+    <div class="mem-list" id="memList"></div>
+    <div class="mem-note" data-i18n="memNote">The member list is shared with the a365 app — approving or blocking here applies to both.</div>
+  </div>
+</div>
 <script>
 (function(){
   "use strict";
@@ -1278,7 +1409,43 @@
       hlsMap:"Show on map", hlsResolving:"Finding the newest NASA HLS date for this area…",
       vdHlsTitle:"Recent satellite — NASA HLS 30 m",
       vdHlsLine:"Newest daily true-color available: {a} (30 m; cloud cover may hide parts).",
-      secHls:"Recent satellite — NASA HLS", txtHls:"Recent satellite (NASA HLS)"
+      secHls:"Recent satellite — NASA HLS", txtHls:"Recent satellite (NASA HLS)",
+      authTitle:"Sign in to use Arrpay2 Ai",
+      authSub:"Sign in with a Google account. New accounts need approval from an admin.",
+      authGoogle:"Sign in with Google",
+      authWorking:"Signing in…",
+      authChecking:"Checking account…",
+      authPendingTitle:"Waiting for approval",
+      authPendingBody:"An admin has to approve this account. This page opens by itself as soon as it is approved.",
+      authBlockedTitle:"Access blocked",
+      authBlockedBody:"An admin has blocked this account. Ask an admin to unblock it.",
+      authPendingPill:"Pending",
+      authBlockedPill:"Blocked",
+      authSignOut:"Sign out",
+      authOther:"Use another account",
+      authRetry:"Retry",
+      authErrTitle:"Could not check your account",
+      authErrBody:"Check your internet connection and try again.",
+      authFailed:"Sign-in failed: {a}",
+      authAccountLine:"Signed in as {a}",
+      authSecureNote:"Your Google account is checked against the member list. New accounts wait for admin approval.",
+      memTitle:"Member management",
+      memSub:"Approve or block Google accounts that sign in to this site.",
+      memPending:"Pending",
+      memApproved:"Approved",
+      memBlocked:"Blocked",
+      memAddPh:"Enter a Gmail address",
+      memAdd:"Add",
+      memApprove:"Approve",
+      memBlock:"Block",
+      memEmpty:"No members yet",
+      memAdded:"{a} approved",
+      memBadMail:"Enter a valid Gmail address.",
+      memFailed:"Failed: {a}",
+      memRefresh:"Refresh",
+      memClose:"Close",
+      memLoading:"Loading…",
+      memNote:"The member list is shared with the a365 app — approving or blocking here applies to both."
     },
     my: {
       brandDesc:"ဗီဒီယို / ဓာတ်ပုံမှ တည်နေရာကို ရှာဖွေဖော်ထုတ်ရန် ကိရိယာ — ဖရိမ်ထုတ်ခြင်း၊ metadata စစ်ဆေးခြင်း၊ အထောက်အထား မှတ်တမ်းတင်ခြင်းနှင့် AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း။",
@@ -1524,7 +1691,43 @@
       hlsMap:"မြေပုံပေါ် ကြည့်ရန်", hlsResolving:"ဤနေရာအတွက် NASA HLS ၏ အသစ်ဆုံးရက်စွဲ ရှာနေသည်…",
       vdHlsTitle:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS 30 m",
       vdHlsLine:"ရရှိနိုင်သော အသစ်ဆုံး နေ့စဉ် true-color: {a} (30 m၊ တိမ်ဖုံးမှု ရှိနိုင်သည်)။",
-      secHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS", txtHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ (NASA HLS)"
+      secHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS", txtHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ (NASA HLS)",
+      authTitle:"Arrpay2 Ai ကို အသုံးပြုရန် အကောင့်ဝင်ပါ",
+      authSub:"Gmail အကောင့်နဲ့ ဝင်ပါ။ အကောင့်အသစ်ကို admin က ခွင့်ပြုပေးရမည်။",
+      authGoogle:"Google (Gmail) ဖြင့် ဝင်ရန်",
+      authWorking:"အကောင့်ဝင်နေသည်…",
+      authChecking:"အကောင့်ကို စစ်ဆေးနေသည်…",
+      authPendingTitle:"ခွင့်ပြုချက် စောင့်နေသည်",
+      authPendingBody:"Admin က ခွင့်ပြုပေးတာနဲ့ ဒီစာမျက်နှာ အလိုအလျောက် ပွင့်သွားမယ်။",
+      authBlockedTitle:"အသုံးပြုခွင့် ပိတ်ထားသည်",
+      authBlockedBody:"Admin က ဒီအကောင့်ကို ပိတ်ထားတယ်။ ပြန်ဖွင့်ပေးဖို့ admin ကို ပြောပါ။",
+      authPendingPill:"စောင့်ဆိုင်းဆဲ",
+      authBlockedPill:"ပိတ်ထား",
+      authSignOut:"ထွက်ရန်",
+      authOther:"တခြားအကောင့်နဲ့ ဝင်ရန်",
+      authRetry:"ထပ်စမ်းရန်",
+      authErrTitle:"အကောင့်ကို စစ်ဆေး၍ မရပါ",
+      authErrBody:"အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။",
+      authFailed:"အကောင့်ဝင်မှု မအောင်မြင်ပါ: {a}",
+      authAccountLine:"အကောင့်ဝင်: {a}",
+      authSecureNote:"Gmail အကောင့်ကို member စာရင်းနှင့် စစ်ဆေးသည်။ အကောင့်အသစ်သည် admin ခွင့်ပြုချက် စောင့်ရမည်။",
+      memTitle:"Member စီမံခန့်ခွဲမှု",
+      memSub:"Gmail နဲ့ ဝင်ထားတဲ့ member တွေကို ခွင့်ပြု / ပိတ် လုပ်နိုင်ပါတယ်။",
+      memPending:"စောင့်ဆိုင်းဆဲ",
+      memApproved:"ခွင့်ပြုပြီး",
+      memBlocked:"ပိတ်ထား",
+      memAddPh:"Gmail လိပ်စာ ရိုက်ထည့်ပါ",
+      memAdd:"အသစ်မည်",
+      memApprove:"ခွင့်ပြုမည်",
+      memBlock:"ပိတ်မည်",
+      memEmpty:"Member မရှိသေးပါ",
+      memAdded:"{a} ကို ခွင့်ပြုပြီးပါပြီ။",
+      memBadMail:"Gmail လိပ်စာ မှန်ကန်အောင် ရိုက်ပါ။",
+      memFailed:"မအောင်မြင်ပါ: {a}",
+      memRefresh:"ပြန်လည်ရယူရန်",
+      memClose:"ပိတ်ရန်",
+      memLoading:"ဖတ်နေသည်…",
+      memNote:"member စာရင်းကို a365 app နှင့် မျှသုံးထားသည် — ဤနေရာတွင် ခွင့်ပြု/ပိတ်လျှင် နှစ်ခုလုံးအတွက် သက်ရောက်သည်။"
     }
   };
 
@@ -1582,6 +1785,7 @@
     renderPanorama();
     renderHls();
     renderVerdict();
+    renderAuth();
   }
 
   function setLang(lang){
@@ -7953,6 +8157,494 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   });
+
+  /* ---------- R30: Firebase (Google) sign-in gate + member management ---------- */
+  var AUTH = {
+    apiKey: "AIzaSyD6JSMiCxt5XuuCGKA6RN1aNxHMU_4XZpE",
+    projectId: "a365-qr",
+    broker: "https://a365qr.pages.dev/broker.html",
+    brokerOrigin: "https://a365qr.pages.dev",
+    admins: ["moehtetthar30@gmail.com", "moehtetthar.tky@gmail.com", "moehtetshineoo179@gmail.com"],
+    key: "arrpay2.auth.v1"
+  };
+  var authState = { status:"boot", screen:"login", err:"", user:null, member:null, poll:null, polling:false, memPoll:null, memBusy:false, members:[], memLoading:false, memMsg:"", memErr:false, panelOpen:false };
+
+  function authIsAdmin(email){ return AUTH.admins.indexOf(String(email || "").toLowerCase()) !== -1; }
+
+  function authDecodeJwt(tok){
+    try{
+      var p = String(tok || "").split(".")[1] || "";
+      p = p.replace(/-/g, "+").replace(/_/g, "/");
+      while(p.length % 4) p += "=";
+      return JSON.parse(atob(p));
+    }catch(e){ return {}; }
+  }
+  function authLoad(){
+    try{
+      var s = JSON.parse(localStorage.getItem(AUTH.key) || "null");
+      return (s && s.idToken && s.email) ? s : null;
+    }catch(e){ return null; }
+  }
+  function authSave(sess){ try{ localStorage.setItem(AUTH.key, JSON.stringify(sess)); }catch(e){} }
+  function authClear(){ try{ localStorage.removeItem(AUTH.key); }catch(e){} }
+
+  function authFsBase(){ return "https://firestore.googleapis.com/v1/projects/" + AUTH.projectId + "/databases/(default)/documents"; }
+  function authDocUrl(id){ return authFsBase() + "/members/" + encodeURIComponent(id) + "?key=" + AUTH.apiKey; }
+  function authErrText(r){
+    var j = r && r.json;
+    if(j && j.error) return String(j.error.message || j.error.status || ("HTTP " + r.status));
+    return "HTTP " + ((r && r.status) || 0);
+  }
+  function authFsDecode(fields){
+    var o = {};
+    if(!fields) return o;
+    Object.keys(fields).forEach(function(k){
+      var v = fields[k] || {};
+      if(v.stringValue !== undefined) o[k] = v.stringValue;
+      else if(v.booleanValue !== undefined) o[k] = v.booleanValue;
+      else if(v.integerValue !== undefined) o[k] = Number(v.integerValue);
+      else if(v.doubleValue !== undefined) o[k] = Number(v.doubleValue);
+      else if(v.timestampValue !== undefined) o[k] = v.timestampValue;
+      else if(v.nullValue !== undefined) o[k] = null;
+      else if(v.mapValue) o[k] = authFsDecode(v.mapValue.fields);
+    });
+    return o;
+  }
+  function authFsEncode(o){
+    var f = {};
+    Object.keys(o).forEach(function(k){
+      var v = o[k];
+      if(v === null || v === undefined) return;
+      if(typeof v === "string"){
+        if(k === "createdAt" || k === "lastLogin") f[k] = { timestampValue: v };
+        else f[k] = { stringValue: v };
+      }
+      else if(typeof v === "boolean") f[k] = { booleanValue: v };
+      else if(typeof v === "number") f[k] = (Math.floor(v) === v) ? { integerValue: String(v) } : { doubleValue: v };
+    });
+    return f;
+  }
+
+  function authEnsureToken(){
+    var s = authLoad();
+    if(!s) return Promise.reject({ code:"no-session" });
+    var now = Math.floor(Date.now() / 1000);
+    var exp = s.exp || (authDecodeJwt(s.idToken).exp || 0);
+    if(exp - now > 120) return Promise.resolve(s.idToken);
+    if(!s.refreshToken) return Promise.reject({ code:"expired" });
+    return fetch("https://securetoken.googleapis.com/v1/token?key=" + AUTH.apiKey, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(s.refreshToken)
+    }).then(function(r){
+      if(!r.ok) throw { code:"expired" };
+      return r.json();
+    }).then(function(j){
+      if(!j || !j.id_token) throw { code:"expired" };
+      s.idToken = j.id_token;
+      if(j.refresh_token) s.refreshToken = j.refresh_token;
+      s.exp = Math.floor(Date.now() / 1000) + (parseInt(j.expires_in, 10) || 3600);
+      authSave(s);
+      return s.idToken;
+    });
+  }
+  function authFs(method, url, body, tok){
+    var h = { "Authorization": "Bearer " + tok };
+    var o = { method: method, headers: h };
+    if(body){ h["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    return fetch(url, o).then(function(r){
+      return r.text().then(function(txt){
+        var j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){}
+        return { status: r.status, ok: r.ok, json: j };
+      });
+    });
+  }
+  function authAuthed(method, url, body){
+    return authEnsureToken().then(function(tok){ return authFs(method, url, body, tok); });
+  }
+  function authGetMember(email){
+    return authAuthed("GET", authDocUrl(email)).then(function(r){
+      if(r.status === 404) return { exists:false, data:null };
+      if(!r.ok) throw new Error(authErrText(r));
+      return { exists:true, data: authFsDecode(r.json && r.json.fields) };
+    });
+  }
+  function authCreateMember(email, profile, admin){
+    var now = new Date().toISOString();
+    var body = { fields: authFsEncode({ email: email, phone: "", name: (profile && profile.name) || "", photo: (profile && profile.photo) || "", status: admin ? "approved" : "pending", role: admin ? "admin" : "member", createdAt: now, lastLogin: now }) };
+    return authAuthed("POST", authFsBase() + "/members?documentId=" + encodeURIComponent(email) + "&key=" + AUTH.apiKey, body);
+  }
+  function authPatchMember(id, fields, mask){
+    var url = authDocUrl(id) + (mask || []).map(function(f){ return "&updateMask.fieldPaths=" + encodeURIComponent(f); }).join("");
+    return authAuthed("PATCH", url, { fields: authFsEncode(fields) });
+  }
+  function authListMembers(){
+    var out = [];
+    function page(tok){
+      var url = authFsBase() + "/members?key=" + AUTH.apiKey + "&pageSize=300" + (tok ? ("&pageToken=" + encodeURIComponent(tok)) : "");
+      return authAuthed("GET", url).then(function(r){
+        if(!r.ok) throw new Error(authErrText(r));
+        var docs = (r.json && r.json.documents) || [];
+        docs.forEach(function(d){
+          var m = authFsDecode(d.fields);
+          m.id = decodeURIComponent(String(d.name || "").split("/").pop());
+          out.push(m);
+        });
+        var nt = r.json && r.json.nextPageToken;
+        if(nt && out.length < 1200) return page(nt);
+        return out;
+      });
+    }
+    return page(null);
+  }
+
+  function authBrokerSignIn(){
+    if(window.__GEO_AUTH_MOCK__ && typeof window.__GEO_AUTH_MOCK__.signIn === "function"){
+      return Promise.resolve(window.__GEO_AUTH_MOCK__.signIn());
+    }
+    return new Promise(function(resolve, reject){
+      if(!/^https?:$/.test(location.protocol)){ reject({ code:"bad-origin", message:"Open the site over https to sign in." }); return; }
+      var url = AUTH.broker + "?origin=" + encodeURIComponent(location.origin);
+      var w = null;
+      try{ w = window.open(url, "arrpay2Auth", "width=520,height=680,menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes"); }catch(e){}
+      if(!w){ location.href = url + "&mode=redirect"; return; }
+      var done = false;
+      function cleanup(){ clearInterval(timer); clearTimeout(to); window.removeEventListener("message", onMsg); }
+      function onMsg(e){
+        if(e.origin !== AUTH.brokerOrigin) return;
+        var d = e.data;
+        if(!d || d.type !== "arrpay2-auth" || !d.idToken) return;
+        done = true; cleanup(); resolve(d);
+      }
+      var timer = setInterval(function(){
+        if(done) return;
+        if(w.closed){ done = true; cleanup(); reject({ code:"popup-closed" }); }
+      }, 600);
+      var to = setTimeout(function(){
+        if(done) return;
+        done = true; cleanup(); try{ w.close(); }catch(e){}
+        reject({ code:"timeout" });
+      }, 300000);
+      window.addEventListener("message", onMsg);
+    });
+  }
+  function authTakeHash(){
+    var h = location.hash || "";
+    var k = "#arrpay2-auth=";
+    if(h.indexOf(k) !== 0) return null;
+    var d = null;
+    try{ d = JSON.parse(decodeURIComponent(h.slice(k.length))); }catch(e){ return null; }
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    return (d && d.idToken) ? d : null;
+  }
+
+  function authAccept(d){
+    var email = String((d && d.email) || "").toLowerCase();
+    if(!email || !d.idToken){ authSetScreen("login", t("authFailed", { a: "no account" })); return; }
+    var jwt = authDecodeJwt(d.idToken);
+    var sess = {
+      idToken: d.idToken, refreshToken: d.refreshToken || "", uid: d.uid || jwt.user_id || "",
+      email: email, name: d.name || jwt.name || "", photo: d.photo || jwt.picture || "",
+      exp: jwt.exp || (Math.floor(Date.now() / 1000) + 3600)
+    };
+    authSave(sess);
+    authState.user = { email: email, name: sess.name, photo: sess.photo };
+    authState.err = "";
+    authVerify();
+  }
+  function authVerify(){
+    var s = authLoad();
+    if(!s){ authSetScreen("login", ""); return; }
+    var email = String(s.email || "").toLowerCase();
+    var admin = authIsAdmin(email);
+    var jwt = authDecodeJwt(s.idToken);
+    authState.user = { email: email, name: s.name || jwt.name || "", photo: s.photo || jwt.picture || "" };
+    authSetScreen("checking", "");
+    authGetMember(email).then(function(res){
+      if(res.exists){
+        if(admin && (res.data.status !== "approved" || res.data.role !== "admin")){
+          return authPatchMember(email, { status: "approved", role: "admin" }, ["status", "role"]).then(function(){
+            res.data.status = "approved"; res.data.role = "admin"; return res.data;
+          }, function(){ return res.data; });
+        }
+        return res.data;
+      }
+      return authCreateMember(email, authState.user, admin).then(function(r){
+        if(r.ok || r.status === 409) return authGetMember(email).then(function(x){
+          return x.exists ? x.data : { email: email, status: admin ? "approved" : "pending", role: admin ? "admin" : "member" };
+        });
+        throw new Error(authErrText(r));
+      });
+    }).then(function(data){
+      authState.member = data || null;
+      if(admin) authPatchMember(email, { lastLogin: new Date().toISOString() }, ["lastLogin"]).catch(function(){});
+      authApplyStatus(admin ? "approved" : ((data && data.status) || "pending"));
+    }).catch(function(e){
+      if(e && (e.code === "expired" || e.code === "no-session")){ authClear(); authState.user = null; authSetScreen("login", ""); return; }
+      authSetScreen("error", (e && e.message) || String(e || "error"));
+    });
+  }
+
+  function authApplyStatus(status){
+    authState.status = status;
+    if(status === "approved"){ authUnlock(); return; }
+    authSetScreen(status === "blocked" ? "blocked" : "pending", "");
+    authStartPoll();
+  }
+  function authStopPoll(){ if(authState.poll){ clearInterval(authState.poll); authState.poll = null; } }
+  function authStartPoll(){
+    authStopPoll();
+    authState.poll = setInterval(function(){
+      if(authState.status === "approved" || authState.status === "boot" || authState.polling) return;
+      var s = authLoad();
+      if(!s){ authStopPoll(); return; }
+      authState.polling = true;
+      authGetMember(s.email).then(function(res){
+        authState.polling = false;
+        var admin = authIsAdmin(s.email);
+        var status = admin ? "approved" : ((res.exists && res.data && res.data.status) || "pending");
+        if(status !== authState.status){
+          authState.member = res.data || null;
+          authApplyStatus(status);
+        }
+      }).catch(function(e){
+        authState.polling = false;
+        if(e && (e.code === "expired" || e.code === "no-session")){ authStopPoll(); authClear(); authState.status = "boot"; authState.user = null; authSetScreen("login", ""); }
+      });
+    }, 6000);
+  }
+
+  function authBypass(){
+    authStopPoll();
+    authState.status = "approved"; authState.screen = "approved";
+    document.documentElement.classList.remove("auth-locked");
+    $("authGate").classList.add("hidden");
+    $("acctRow").style.display = "none";
+  }
+  function authUnlock(){
+    authStopPoll();
+    authState.status = "approved"; authState.screen = "approved";
+    document.documentElement.classList.remove("auth-locked");
+    $("authGate").classList.add("hidden");
+    var u = authState.user || {};
+    var email = String(u.email || "").toLowerCase();
+    if(!email){ authBypass(); return; }
+    $("acctRow").style.display = "";
+    $("acctName").textContent = u.name || email.split("@")[0];
+    $("acctMail").textContent = email;
+    if(u.photo){
+      $("acctAv").src = u.photo; $("acctAv").style.display = ""; $("acctIni").style.display = "none";
+    } else {
+      $("acctAv").style.display = "none"; $("acctIni").style.display = "";
+      $("acctIni").textContent = (u.name || email || "?").trim().charAt(0).toUpperCase() || "?";
+    }
+    var admin = authIsAdmin(email);
+    $("acctAdmin").style.display = admin ? "" : "none";
+    $("btnMembers").style.display = admin ? "" : "none";
+    if(!admin) authCloseMembers();
+    if(map && map.ready) renderMap();
+    updateVerifyFrame();
+  }
+  function authSetScreen(st, err){
+    authState.screen = st;
+    authState.err = err || "";
+    authRenderGate();
+  }
+  function authRenderGate(){
+    if(authState.status === "approved"){ $("authGate").classList.add("hidden"); return; }
+    $("authGate").classList.remove("hidden");
+    document.documentElement.classList.add("auth-locked");
+    $("acctRow").style.display = "none";
+    var st = authState.screen || "login";
+    var login = $("agLogin"), stateEl = $("agState"), msg = $("agMsg");
+    var head = $("agTitle"), sub = document.querySelector("#authGate .ag-sub");
+    if(st === "login" || st === "checking"){
+      login.style.display = ""; stateEl.style.display = "none";
+      if(head) head.style.display = ""; if(sub) sub.style.display = "";
+      var b = $("btnGoogle");
+      b.disabled = (st === "checking");
+      var lbl = b.querySelector("span");
+      if(lbl) lbl.textContent = (st === "checking") ? t("authChecking") : t("authGoogle");
+      msg.textContent = authState.err || "";
+    } else {
+      login.style.display = "none"; stateEl.style.display = "";
+      if(head) head.style.display = "none"; if(sub) sub.style.display = "none";
+      var pill = $("agPill"), title = $("agStateTitle"), body = $("agStateBody");
+      if(st === "pending"){
+        pill.className = "ag-pill wait"; pill.textContent = t("authPendingPill");
+        title.textContent = t("authPendingTitle"); body.textContent = t("authPendingBody");
+      } else if(st === "blocked"){
+        pill.className = "ag-pill no"; pill.textContent = t("authBlockedPill");
+        title.textContent = t("authBlockedTitle"); body.textContent = t("authBlockedBody");
+      } else {
+        pill.className = "ag-pill no"; pill.textContent = t("authErrTitle");
+        title.textContent = t("authErrTitle");
+        body.textContent = t("authErrBody") + (authState.err ? (" — " + authState.err) : "");
+      }
+      $("agAcct").textContent = t("authAccountLine", { a: ((authState.user || {}).email || "") });
+      $("btnAuthRetry").style.display = (st === "pending" || st === "blocked") ? "none" : "";
+    }
+  }
+  function renderAuth(){
+    if(authState.status === "approved"){
+      $("authGate").classList.add("hidden");
+      if(authState.panelOpen) renderMembers();
+      return;
+    }
+    authRenderGate();
+  }
+
+  function authStopMemPoll(){ if(authState.memPoll){ clearInterval(authState.memPoll); authState.memPoll = null; } }
+  function authOpenMembers(){
+    if(!authIsAdmin((authState.user || {}).email)) return;
+    authState.panelOpen = true;
+    authState.members = []; authState.memLoading = true; authState.memMsg = ""; authState.memErr = false; authState.memBusy = false;
+    $("memModal").classList.remove("hidden");
+    renderMembers();
+    authRefreshMembers(false);
+    authStopMemPoll();
+    authState.memPoll = setInterval(function(){
+      if(authState.panelOpen && !authState.memBusy && !authState.memLoading) authRefreshMembers(true);
+    }, 6000);
+  }
+  function authCloseMembers(){
+    authState.panelOpen = false;
+    var m = $("memModal"); if(m) m.classList.add("hidden");
+    authStopMemPoll();
+  }
+  function authRefreshMembers(silent){
+    if(authState.memBusy) return Promise.resolve();
+    authState.memBusy = true;
+    return authListMembers().then(function(list){
+      authState.members = list || [];
+      authState.memLoading = false; authState.memBusy = false;
+      renderMembers();
+    }).catch(function(e){
+      authState.memLoading = false; authState.memBusy = false;
+      if(e && (e.code === "expired" || e.code === "no-session")){ authClear(); location.reload(); return; }
+      if(!silent){ authState.memMsg = t("memFailed", { a: (e && e.message) || e }); authState.memErr = true; renderMembers(); }
+    });
+  }
+  function authSetMemberStatus(id, status){
+    authState.memMsg = ""; authState.memErr = false;
+    authPatchMember(id, { status: status }, ["status"]).then(function(r){
+      if(!r.ok) throw new Error(authErrText(r));
+      return authRefreshMembers(true);
+    }).catch(function(e){
+      authState.memMsg = t("memFailed", { a: (e && e.message) || e }); authState.memErr = true; renderMembers();
+    });
+  }
+  function authAddMember(){
+    var raw = String($("memAddInput").value || "").trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw)){ authState.memMsg = t("memBadMail"); authState.memErr = true; renderMembers(); return; }
+    var existing = null;
+    (authState.members || []).forEach(function(m){ if(String(m.id || m.email || "").toLowerCase() === raw) existing = m; });
+    var adminEmail = (authState.user || {}).email || "";
+    var p;
+    if(existing){
+      p = authPatchMember(raw, { status: "approved", email: raw }, ["status", "email"]);
+    } else {
+      p = authPatchMember(raw, { email: raw, name: "", photo: "", status: "approved", role: "member", createdAt: new Date().toISOString(), addedBy: adminEmail }, ["email", "name", "photo", "status", "role", "createdAt", "addedBy"]);
+    }
+    authState.memMsg = ""; authState.memErr = false;
+    p.then(function(r){
+      if(!r.ok) throw new Error(authErrText(r));
+      $("memAddInput").value = "";
+      authState.memMsg = t("memAdded", { a: raw }); authState.memErr = false;
+      renderMembers();
+      return authRefreshMembers(true);
+    }).catch(function(e){
+      authState.memMsg = t("memFailed", { a: (e && e.message) || e }); authState.memErr = true; renderMembers();
+    });
+  }
+  function memPillHtml(status){
+    var cls = status === "approved" ? "ok" : (status === "blocked" ? "no" : "wait");
+    var txt = status === "approved" ? t("memApproved") : (status === "blocked" ? t("memBlocked") : t("memPending"));
+    return '<span class="mem-pill ' + cls + '">' + escapeHtml(txt) + '</span>';
+  }
+  function renderMembers(){
+    var list = authState.members || [];
+    var wait = 0, ok = 0, no = 0;
+    list.forEach(function(m){
+      var s = authIsAdmin(m.email) ? "approved" : (m.status || "pending");
+      if(s === "approved") ok++; else if(s === "blocked") no++; else wait++;
+    });
+    $("memStWait").textContent = wait; $("memStOk").textContent = ok; $("memStNo").textContent = no;
+    var msg = $("memMsg");
+    msg.textContent = authState.memMsg || "";
+    msg.className = "mem-msg" + (authState.memErr ? " err" : "");
+    var host = $("memList");
+    if(authState.memLoading && !list.length){ host.innerHTML = '<div class="mem-empty">' + escapeHtml(t("memLoading")) + '</div>'; return; }
+    if(!list.length){ host.innerHTML = '<div class="mem-empty">' + escapeHtml(t("memEmpty")) + '</div>'; return; }
+    var sorted = list.slice().sort(function(a, b){
+      var ta = Date.parse(a.createdAt || "") || 0, tb = Date.parse(b.createdAt || "") || 0;
+      if(tb !== ta) return tb - ta;
+      return String(a.email || a.id || "").localeCompare(String(b.email || b.id || ""));
+    });
+    host.innerHTML = sorted.map(function(m){
+      var email = String(m.email || m.id || "").toLowerCase();
+      var admin = authIsAdmin(email);
+      var st = admin ? "approved" : (m.status || "pending");
+      var nm = m.name || email || "—";
+      var id = escapeHtml(String(m.id || email));
+      return '<div class="mem-row">' +
+        '<div class="mem-top"><div class="mem-who"><div class="mem-nm">' + escapeHtml(nm) +
+          (admin ? ' <span class="mem-adm"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M6.8 12.4l3.3 3.3 7.1-7.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</span>' : '') +
+        '</div><div class="mem-em">' + escapeHtml(email) + '</div></div>' + memPillHtml(st) + '</div>' +
+        '<div class="mem-acts">' +
+          '<button type="button" class="mem-ok' + (st === "approved" ? " is-on" : "") + '" data-act="approve" data-id="' + id + '">' + escapeHtml(t("memApprove")) + '</button>' +
+          '<button type="button" class="mem-no' + (st === "blocked" ? " is-on" : "") + '" data-act="block" data-id="' + id + '">' + escapeHtml(t("memBlock")) + '</button>' +
+        '</div></div>';
+    }).join("");
+  }
+
+  function authSignOut(){
+    authStopPoll(); authStopMemPoll(); authCloseMembers(); authClear();
+    authState.user = null; authState.member = null; authState.status = "boot";
+    try{ sessionStorage.setItem("arrpay2.so", "1"); }catch(e){}
+    location.reload();
+  }
+  function authInit(){
+    if(window.__GEO_AUTH_OFF__){ authBypass(); return; }
+    $("btnGoogle").addEventListener("click", function(){
+      if(authState.screen === "checking") return;
+      authSetScreen("checking", "");
+      authBrokerSignIn().then(function(d){ authAccept(d); }).catch(function(e){
+        var code = e && e.code;
+        if(code === "popup-closed"){ authSetScreen("login", ""); return; }
+        authSetScreen("login", t("authFailed", { a: (e && e.message) || code || "error" }));
+      });
+    });
+    $("btnAuthRetry").addEventListener("click", function(){
+      if(authLoad()) authVerify(); else authSetScreen("login", "");
+    });
+    $("btnAuthOther").addEventListener("click", function(){
+      authStopPoll(); authClear(); authState.user = null; authState.member = null; authState.status = "boot";
+      authSetScreen("login", "");
+    });
+    $("btnSignOut").addEventListener("click", authSignOut);
+    $("btnMembers").addEventListener("click", authOpenMembers);
+    $("btnMemClose").addEventListener("click", authCloseMembers);
+    $("memModal").addEventListener("click", function(e){ if(e.target === $("memModal")) authCloseMembers(); });
+    $("btnMemAdd").addEventListener("click", authAddMember);
+    $("memAddInput").addEventListener("keydown", function(e){ if(e.key === "Enter" || e.keyCode === 13){ e.preventDefault(); authAddMember(); } });
+    $("memList").addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest("button[data-act]") : null;
+      if(!b || b.disabled) return;
+      b.disabled = true;
+      authSetMemberStatus(b.getAttribute("data-id"), b.getAttribute("data-act") === "approve" ? "approved" : "blocked");
+    });
+    document.addEventListener("keydown", function(e){ if((e.key === "Escape" || e.keyCode === 27) && authState.panelOpen) authCloseMembers(); });
+    if(authLoad()) authState.screen = "checking";
+    setTimeout(authBoot, 0);
+  }
+  function authBoot(){
+    var hs = authTakeHash();
+    if(hs){ authAccept(hs); return; }
+    if(authLoad()){ authVerify(); return; }
+    authSetScreen("login", "");
+  }
+  authInit();
 
   if("serviceWorker" in navigator && location.protocol === "https:"){
     window.addEventListener("load", function(){

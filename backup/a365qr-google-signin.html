@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Arrpay2 Ai — Google sign-in</title>
+<link rel="icon" href="favicon-32.png" type="image/png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Myanmar","Padauk",sans-serif;color:#241f47;
+    background:radial-gradient(700px 480px at 8% -10%,rgba(184,174,255,.55),transparent 62%),radial-gradient(700px 480px at 96% 10%,rgba(255,203,226,.5),transparent 62%),#f5f4fd;
+    display:flex;align-items:center;justify-content:center;padding:22px}
+  .box{width:100%;max-width:390px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 30px 70px -34px rgba(76,66,150,.5)}
+  .logo{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:linear-gradient(135deg,#7b6cf6,#6fa8ff);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px -14px rgba(111,92,245,.75)}
+  .over{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.2em;color:#6f5cf5;font-weight:700}
+  h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:21px;margin:6px 0 6px}
+  p{margin:0;color:#6e6a8e;font-size:12.5px;line-height:1.55}
+  .err{color:#c2455a;margin-top:10px;word-break:break-word}
+  .spin{width:22px;height:22px;border:2.5px solid rgba(111,92,245,.2);border-top-color:#6f5cf5;border-radius:50%;animation:sp .8s linear infinite;margin:14px auto 0}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  button{margin-top:14px;border:1px solid rgba(110,100,190,.25);background:#fff;color:#241f47;border-radius:999px;padding:8px 18px;font-size:12.5px;font-weight:650;cursor:pointer;font-family:inherit}
+  button:hover{background:#f3f2fb}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 16c-6.6 0-12 5.2-12 11.7 0 8.2 12 19.3 12 19.3s12-11.1 12-19.3C44 21.2 38.6 16 32 16z" fill="#fff"/><circle cx="32" cy="27.8" r="4.6" fill="#6b78f8"/></svg>
+  </div>
+  <div class="over">ARRPAY2 AI</div>
+  <h1 id="h">Signing in…</h1>
+  <p id="p">Choose your Google account in the window that opens. This window closes by itself.</p>
+  <div class="spin" id="sp"></div>
+  <p class="err hidden" id="err"></p>
+  <button type="button" id="retry" class="hidden">Try again</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var q;
+  try{ q = new URLSearchParams(location.search); }catch(e){ q = { get: function(){ return ""; } }; }
+  var origin = String(q.get("origin") || "").replace(/\/+$/, "");
+  var allowed = origin === "https://www.moehtetthar.cv" ||
+    /^https:\/\/([a-z0-9-]+\.)?arrpay2ai\.pages\.dev$/i.test(origin) ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if(!allowed) origin = "";
+
+  function view(title, text, opts){
+    opts = opts || {};
+    $("h").textContent = title;
+    $("p").textContent = text || "";
+    $("p").classList.toggle("hidden", !text);
+    $("sp").classList.toggle("hidden", !opts.busy);
+    $("err").classList.toggle("hidden", !opts.err);
+    $("err").textContent = opts.err || "";
+    $("retry").classList.toggle("hidden", !opts.retry);
+  }
+
+  if(!origin){ view("Open this from the app", "This sign-in helper only works when it is opened by the Arrpay2 Ai site.", { err: "origin not allowed", retry: false }); return; }
+  if(!window.firebase || !window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.apiKey){
+    view("Sign-in is not configured", "", { err: "firebase config missing", retry: false });
+    return;
+  }
+
+  var app = firebase.initializeApp(window.FIREBASE_CONFIG, "geoBroker");
+  var auth = app.auth();
+
+  function fail(e){
+    var msg = (e && (e.message || e.code)) || String(e || "error");
+    view("Sign-in failed", "Close this window and try again from the app.", { err: msg, retry: true });
+  }
+
+  function finish(user){
+    view("Signed in", "You can close this window.", { busy: true });
+    user.getIdToken(true).then(function(tok){
+      var payload = {
+        type: "arrpay2-auth",
+        idToken: tok,
+        refreshToken: user.refreshToken || "",
+        uid: user.uid || "",
+        email: user.email || "",
+        name: user.displayName || "",
+        photo: user.photoURL || ""
+      };
+      if(window.opener && !window.opener.closed){
+        try{ window.opener.postMessage(payload, origin); }catch(e){}
+        view("Signed in", "This window closes by itself.", {});
+        setTimeout(function(){ try{ window.close(); }catch(e){} }, 420);
+      } else {
+        location.replace(origin + "/#arrpay2-auth=" + encodeURIComponent(JSON.stringify(payload)));
+      }
+    }).catch(fail);
+  }
+
+  function start(){
+    view("Signing in…", "Choose your Google account in the window that opens. This window closes by itself.", { busy: true });
+    var provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try{ sessionStorage.setItem("geoBrokerPending", "1"); }catch(e){}
+    auth.signInWithRedirect(provider).catch(fail);
+  }
+
+  $("retry").addEventListener("click", start);
+
+  auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function(){}).then(function(){
+    return auth.getRedirectResult().catch(function(e){
+      if(e && /cancel/i.test(String(e.code || ""))) return { user: null };
+      throw e;
+    });
+  }).then(function(res){
+    if(res && res.user){ finish(res.user); return; }
+    var pending = false;
+    try{ pending = sessionStorage.getItem("geoBrokerPending") === "1"; sessionStorage.removeItem("geoBrokerPending"); }catch(e){}
+    if(pending){
+      view("Sign-in cancelled", "You closed or cancelled the Google window.", { err: "cancelled", retry: true });
+    } else {
+      start();
+    }
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>

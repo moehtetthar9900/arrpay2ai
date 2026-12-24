@@ -41,6 +41,15 @@ Covers (round 22):
                          picker, compose), "Recent satellite (NASA HLS)" map layer
                          (z12 cap + overzoom, credit, layer switch), HLS in verdict
                          request/card, reports, JSON export and history
+  auth_gate              round 30: Firebase (Google) sign-in gate — app locked on
+                         load, new account -> pending member doc, polling picks up
+                         blocked/approved, auto-unlock, account chip, Bearer token
+  auth_admin             round 30: admin email unlocks at once, expired ID token
+                         refreshed via securetoken, member panel (counts, rows,
+                         Admin badge, approve/block PATCH, add Gmail, invalid
+                         input, existing member, Burmese strings, Esc/Close)
+  auth_signout           round 30: Sign out clears the session, reloads and
+                         locks the app again
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -1344,6 +1353,243 @@ function __baseTiles(){
   window.__finish();
 })();
 """)
+# ---------------------------------------------------------------- R30 auth
+AUTH_MOCK_JS = r"""
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+var M = window.__AUTH_M = window.__AUTH_M || { docs: {} };
+window.__AUTH_LOG__ = [];
+function jres(o, s){ return new Response(JSON.stringify(o), { status: s || 200, headers: { "Content-Type": "application/json" } }); }
+function enc(o){
+  var f = {};
+  Object.keys(o).forEach(function(k){
+    var v = o[k];
+    if(v === null || v === undefined) return;
+    if(typeof v === "string") f[k] = (k === "createdAt" || k === "lastLogin") ? { timestampValue: v } : { stringValue: v };
+    else if(typeof v === "boolean") f[k] = { booleanValue: v };
+    else if(typeof v === "number") f[k] = { integerValue: String(v) };
+  });
+  return f;
+}
+function dec(f){
+  var o = {};
+  Object.keys(f || {}).forEach(function(k){
+    var v = f[k] || {};
+    if(v.stringValue !== undefined) o[k] = v.stringValue;
+    else if(v.timestampValue !== undefined) o[k] = v.timestampValue;
+    else if(v.booleanValue !== undefined) o[k] = v.booleanValue;
+    else if(v.integerValue !== undefined) o[k] = Number(v.integerValue);
+  });
+  return o;
+}
+function docRes(id){
+  return { name: "projects/a365-qr/databases/(default)/documents/members/" + id, fields: enc(M.docs[id]) };
+}
+window.__mockFn = function(url, opts){
+  opts = opts || {};
+  url = String(url);
+  if(opts.headers && opts.headers.Authorization) M.lastAuth = opts.headers.Authorization;
+  if(url.indexOf("securetoken.googleapis.com/v1/token") >= 0){
+    var who = "x@x";
+    try{ who = JSON.parse(localStorage.getItem("arrpay2.auth.v1") || "{}").email || "x@x"; }catch(e){}
+    return Promise.resolve(jres({ id_token: window.__authJwt(who), refresh_token: "rt-new", expires_in: "3600", user_id: "u-1" }, 200));
+  }
+  if(url.indexOf("firestore.googleapis.com") >= 0){
+    var method = (opts.method || "GET").toUpperCase();
+    var m = url.match(/\/documents\/members\/([^?]+)\?/);
+    if(method === "GET" && m){
+      var id = decodeURIComponent(m[1]);
+      if(M.docs[id]) return Promise.resolve(jres(docRes(id), 200));
+      return Promise.resolve(jres({ error: { code: 404, message: "NOT_FOUND" } }, 404));
+    }
+    if(method === "GET" && url.indexOf("/documents/members?") >= 0){
+      var docs = Object.keys(M.docs).map(function(k){ return docRes(k); });
+      return Promise.resolve(jres({ documents: docs }, 200));
+    }
+    if(method === "POST" && url.indexOf("/documents/members?documentId=") >= 0){
+      var did = decodeURIComponent(url.split("documentId=")[1].split("&")[0]);
+      if(M.docs[did]) return Promise.resolve(jres({ error: { code: 409, message: "ALREADY_EXISTS" } }, 409));
+      M.docs[did] = dec(JSON.parse(opts.body || "{}").fields);
+      return Promise.resolve(jres(docRes(did), 200));
+    }
+    if(method === "PATCH" && m){
+      var pid = decodeURIComponent(m[1]);
+      var mask = [];
+      url.replace(/updateMask\.fieldPaths=([^&]+)/g, function(_, f){ mask.push(decodeURIComponent(f)); });
+      var incoming = dec(JSON.parse(opts.body || "{}").fields);
+      if(!M.docs[pid]) M.docs[pid] = { email: pid };
+      Object.keys(incoming).forEach(function(k){ if(!mask.length || mask.indexOf(k) >= 0) M.docs[pid][k] = incoming[k]; });
+      return Promise.resolve(jres(docRes(pid), 200));
+    }
+  }
+  return Promise.resolve(jres({ error: { message: "unexpected " + url } }, 500));
+};
+(function(){
+  var real = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(url, opts){
+    url = String(url); opts = opts || {};
+    window.__AUTH_LOG__.push({ url: url, method: (opts.method || "GET").toUpperCase(), body: opts.body ? String(opts.body) : "" });
+    if(window.__mockFn) return window.__mockFn(url, opts);
+    return real ? real(url, opts) : Promise.reject(new Error("no fetch"));
+  };
+})();
+"""
+
+AUTH_SEED_COMMON = AUTH_MOCK_JS + r"""
+function __authJwt(email, exp){
+  function b64(o){ return btoa(JSON.stringify(o)).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); }
+  return b64({alg:"none",typ:"JWT"}) + "." + b64({exp: exp || (Math.floor(Date.now()/1000)+3600), email: email, user_id: "u-" + String(email).split("@")[0]}) + ".sig";
+}
+window.__authJwt = __authJwt;
+window.__AUTH_NEXT = null;
+window.__GEO_AUTH_MOCK__ = { signIn: function(){ return Promise.resolve(window.__AUTH_NEXT); } };
+"""
+
+SEED_AUTH_GATE = AUTH_SEED_COMMON
+
+SEED_AUTH_ADMIN = AUTH_SEED_COMMON + r"""
+M.docs = {
+  "moehtetthar.tky@gmail.com": { email:"moehtetthar.tky@gmail.com", name:"Mg Moe Htet Thar", photo:"", phone:"", status:"approved", role:"admin", createdAt:"2026-12-10T10:00:00Z", lastLogin:"2026-12-20T10:00:00Z" },
+  "moehtetthar30@gmail.com": { email:"moehtetthar30@gmail.com", name:"Admin Two", photo:"", phone:"", status:"approved", role:"admin", createdAt:"2026-12-10T09:00:00Z" },
+  "mama78785612@gmail.com": { email:"mama78785612@gmail.com", name:"Ma Ma", photo:"", phone:"", status:"approved", role:"member", createdAt:"2026-12-12T09:00:00Z" },
+  "newbie@gmail.com": { email:"newbie@gmail.com", name:"", photo:"", phone:"", status:"pending", role:"member", createdAt:"2026-12-23T09:00:00Z" },
+  "bad@gmail.com": { email:"bad@gmail.com", name:"Bad Guy", photo:"", phone:"", status:"blocked", role:"member", createdAt:"2026-12-22T09:00:00Z" }
+};
+try{
+  localStorage.clear();
+  localStorage.setItem("arrpay2.auth.v1", JSON.stringify({ idToken: __authJwt("moehtetthar.tky@gmail.com"), refreshToken: "rt-admin", uid: "u-admin", email: "moehtetthar.tky@gmail.com", name: "Mg Moe Htet Thar", photo: "", exp: Math.floor(Date.now()/1000)+3600 }));
+}catch(e){}
+"""
+
+SEED_AUTH_SIGNOUT = AUTH_SEED_COMMON + r"""
+M.docs = { "moehtetthar.tky@gmail.com": { email:"moehtetthar.tky@gmail.com", name:"Mg Moe Htet Thar", status:"approved", role:"admin", createdAt:"2026-12-10T10:00:00Z" } };
+try{
+  localStorage.clear();
+  if(!sessionStorage.getItem("__auth_so")){
+    localStorage.setItem("arrpay2.auth.v1", JSON.stringify({ idToken: __authJwt("moehtetthar.tky@gmail.com"), refreshToken: "rt", uid: "u-admin", email: "moehtetthar.tky@gmail.com", name: "Mg Moe Htet Thar", photo: "", exp: Math.floor(Date.now()/1000)+3600 }));
+  }
+}catch(e){}
+"""
+
+SCENARIOS["auth_gate"] = (SEED_AUTH_GATE, r"""
+(async function(){
+  try{
+    await __wait(function(){ return document.getElementById("btnGoogle") && !document.getElementById("btnGoogle").disabled && document.getElementById("authGate").style.display !== "none"; }, 8000);
+    var locked = document.documentElement.classList.contains("auth-locked");
+    window.__check("locked on load: app hidden, login gate shown", locked && getComputedStyle(document.querySelector(".wrap")).display === "none" && !document.getElementById("authGate").classList.contains("hidden") && document.getElementById("agTitle").textContent.indexOf("Sign in") >= 0 && document.getElementById("btnGoogle").textContent.indexOf("Sign in with Google") >= 0, document.getElementById("agTitle").textContent);
+    window.__check("account chip hidden before sign-in", document.getElementById("acctRow").style.display === "none");
+    window.__AUTH_NEXT = { idToken: __authJwt("newbie@gmail.com"), refreshToken: "rt-1", uid: "u-newbie", email: "newbie@gmail.com", name: "New Bie", photo: "" };
+    document.getElementById("btnGoogle").click();
+    await __wait(function(){ return document.getElementById("agStateTitle").textContent.indexOf("Waiting for approval") >= 0; }, 8000);
+    window.__check("new account lands on the pending screen", document.documentElement.classList.contains("auth-locked") && document.getElementById("agPill").textContent.indexOf("Pending") >= 0 && document.getElementById("agAcct").textContent.indexOf("newbie@gmail.com") >= 0 && document.getElementById("agStateTitle").textContent.indexOf("Waiting for approval") >= 0, document.getElementById("agStateTitle").textContent);
+    var post = window.__AUTH_LOG__.filter(function(x){ return x.method === "POST" && x.url.indexOf("/documents/members?documentId=newbie%40gmail.com") >= 0; });
+    var pbody = post[0] ? JSON.parse(post[0].body) : {};
+    window.__check("pending member doc is created (status pending, role member)", post.length === 1 && pbody.fields && pbody.fields.status.stringValue === "pending" && pbody.fields.role.stringValue === "member" && pbody.fields.email.stringValue === "newbie@gmail.com", post.length ? post[0].body.slice(0, 140) : "no POST");
+    window.__check("Firestore calls used the Bearer ID token", M.lastAuth === "Bearer " + window.__AUTH_NEXT.idToken, M.lastAuth ? M.lastAuth.slice(0, 24) : "none");
+    M.docs["newbie@gmail.com"].status = "blocked";
+    await __wait(function(){ return document.getElementById("agStateTitle").textContent.indexOf("Access blocked") >= 0; }, 14000);
+    window.__check("polling picks up the blocked state", document.documentElement.classList.contains("auth-locked") && document.getElementById("agPill").textContent.indexOf("Blocked") >= 0 && document.getElementById("agStateTitle").textContent.indexOf("Access blocked") >= 0);
+    M.docs["newbie@gmail.com"].status = "approved";
+    await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 14000);
+    window.__check("approved member unlocks automatically (no reload)", document.getElementById("authGate").classList.contains("hidden") && getComputedStyle(document.querySelector(".wrap")).display !== "none");
+    window.__check("header shows account name, email, initial", document.getElementById("acctRow").style.display !== "none" && document.getElementById("acctName").textContent === "New Bie" && document.getElementById("acctMail").textContent === "newbie@gmail.com" && document.getElementById("acctIni").textContent === "N");
+    window.__check("non-admin sees no Members button or Admin badge", document.getElementById("btnMembers").style.display === "none" && document.getElementById("acctAdmin").style.display === "none");
+    window.__check("session persisted in localStorage", (function(){ try{ var s = JSON.parse(localStorage.getItem("arrpay2.auth.v1") || "null"); return !!s && s.email === "newbie@gmail.com" && s.refreshToken === "rt-1" && s.exp > Math.floor(Date.now()/1000); }catch(e){ return false; } })());
+    document.querySelector('#authGate .lang-switch button[data-lang="my"]').click();
+    await sleep(80);
+    window.__check("Burmese UI on the unlocked header", document.getElementById("btnSignOut").textContent === "ထွက်ရန်", document.getElementById("btnSignOut").textContent);
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["auth_admin"] = (SEED_AUTH_ADMIN, r"""
+(async function(){
+  try{
+    await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 8000);
+    window.__check("admin email unlocks immediately", document.getElementById("acctRow").style.display !== "none" && document.getElementById("acctName").textContent === "Mg Moe Htet Thar" && document.getElementById("acctMail").textContent === "moehtetthar.tky@gmail.com");
+    window.__check("admin badge + Members button shown", document.getElementById("acctAdmin").style.display !== "none" && document.getElementById("btnMembers").style.display !== "none");
+    var patchLogin = window.__AUTH_LOG__.filter(function(x){ return x.method === "PATCH" && x.url.indexOf("moehtetthar.tky%40gmail.com") >= 0 && x.url.indexOf("lastLogin") >= 0; });
+    window.__check("admin lastLogin is patched", patchLogin.length >= 1);
+    var s = JSON.parse(localStorage.getItem("arrpay2.auth.v1")); s.exp = 1; localStorage.setItem("arrpay2.auth.v1", JSON.stringify(s));
+    document.getElementById("btnMembers").click();
+    await __wait(function(){ return document.querySelectorAll("#memList .mem-row").length >= 5; }, 8000);
+    var ref = window.__AUTH_LOG__.filter(function(x){ return x.url.indexOf("securetoken.googleapis.com/v1/token") >= 0; });
+    var s2 = JSON.parse(localStorage.getItem("arrpay2.auth.v1"));
+    window.__check("expired ID token is refreshed via securetoken", ref.length >= 1 && s2.exp > Math.floor(Date.now()/1000) + 1000 && s2.refreshToken === "rt-new", "calls=" + ref.length + " exp=" + (s2.exp || 0));
+    window.__check("members modal opens with title + subtitle", !document.getElementById("memModal").classList.contains("hidden") && document.getElementById("memTitleEl").textContent === "Member management" && document.getElementById("btnMemAdd").textContent === "Add");
+    window.__check("stat counts: 1 pending / 3 approved / 1 blocked", document.getElementById("memStWait").textContent === "1" && document.getElementById("memStOk").textContent === "3" && document.getElementById("memStNo").textContent === "1", [document.getElementById("memStWait").textContent, document.getElementById("memStOk").textContent, document.getElementById("memStNo").textContent].join("/"));
+    var rows = Array.prototype.slice.call(document.querySelectorAll("#memList .mem-row"));
+    var rowTxt = rows.map(function(r){ return r.textContent; }).join(" | ");
+    window.__check("rows list every member with name + email", rows.length === 5 && rowTxt.indexOf("Ma Ma") >= 0 && rowTxt.indexOf("mama78785612@gmail.com") >= 0 && rowTxt.indexOf("newbie@gmail.com") >= 0 && rowTxt.indexOf("Bad Guy") >= 0);
+    var adminRows = rows.filter(function(r){ return r.querySelector(".mem-adm"); });
+    window.__check("admin rows carry the Admin badge", adminRows.length === 2 && adminRows[0].textContent.indexOf("Admin") >= 0);
+    var pills = rows.map(function(r){ return (r.querySelector(".mem-pill") || {}).textContent || ""; });
+    window.__check("pills show approved / pending / blocked", pills.filter(function(x){ return x === "Approved"; }).length === 3 && pills.filter(function(x){ return x === "Pending"; }).length === 1 && pills.filter(function(x){ return x === "Blocked"; }).length === 1, pills.join(","));
+    var maRow = rows.filter(function(r){ return r.textContent.indexOf("mama78785612@gmail.com") >= 0; })[0];
+    maRow.querySelector('button[data-act="block"]').click();
+    await __wait(function(){ return document.getElementById("memStNo").textContent === "2"; }, 6000);
+    var pb = window.__AUTH_LOG__.filter(function(x){ return x.method === "PATCH" && x.url.indexOf("mama78785612%40gmail.com") >= 0 && x.url.indexOf("updateMask.fieldPaths=status") >= 0; });
+    window.__check("block sends PATCH updateMask=status blocked", pb.length >= 1 && JSON.parse(pb[0].body).fields.status.stringValue === "blocked" && M.docs["mama78785612@gmail.com"].status === "blocked", pb.length ? pb[0].body : "no patch");
+    window.__check("counts update after blocking (2 approved / 2 blocked)", document.getElementById("memStOk").textContent === "2" && document.getElementById("memStNo").textContent === "2");
+    var badRow = Array.prototype.slice.call(document.querySelectorAll("#memList .mem-row")).filter(function(r){ return r.textContent.indexOf("bad@gmail.com") >= 0; })[0];
+    badRow.querySelector('button[data-act="approve"]').click();
+    await __wait(function(){ return document.getElementById("memStOk").textContent === "3"; }, 6000);
+    window.__check("approve sets status approved", M.docs["bad@gmail.com"].status === "approved" && document.getElementById("memStNo").textContent === "1");
+    var beforePatch = window.__AUTH_LOG__.filter(function(x){ return x.method === "PATCH"; }).length;
+    document.getElementById("memAddInput").value = "not-an-email";
+    document.getElementById("btnMemAdd").click();
+    await sleep(60);
+    var afterPatch = window.__AUTH_LOG__.filter(function(x){ return x.method === "PATCH"; }).length;
+    window.__check("invalid Gmail is rejected locally", document.getElementById("memMsg").textContent.indexOf("Enter a valid Gmail address") >= 0 && document.getElementById("memMsg").className.indexOf("err") >= 0 && afterPatch === beforePatch);
+    document.getElementById("memAddInput").value = "Friend@Gmail.com";
+    document.getElementById("btnMemAdd").click();
+    await __wait(function(){ return document.getElementById("memMsg").textContent.indexOf("friend@gmail.com") >= 0 && document.querySelectorAll("#memList .mem-row").length === 6; }, 6000);
+    var pa = window.__AUTH_LOG__.filter(function(x){ return x.method === "PATCH" && x.url.indexOf("friend%40gmail.com") >= 0; })[0];
+    var paBody = pa ? JSON.parse(pa.body) : {};
+    window.__check("add member creates an approved member doc", !!pa && pa.url.indexOf("updateMask.fieldPaths=status") >= 0 && pa.url.indexOf("updateMask.fieldPaths=role") >= 0 && pa.url.indexOf("updateMask.fieldPaths=createdAt") >= 0 && pa.url.indexOf("updateMask.fieldPaths=addedBy") >= 0 && paBody.fields.status.stringValue === "approved" && paBody.fields.role.stringValue === "member" && paBody.fields.email.stringValue === "friend@gmail.com" && paBody.fields.addedBy.stringValue === "moehtetthar.tky@gmail.com" && M.docs["friend@gmail.com"].status === "approved");
+    window.__check("add clears the input and shows a confirmation", document.getElementById("memAddInput").value === "" && document.getElementById("memMsg").className.indexOf("err") < 0);
+    document.getElementById("memAddInput").value = "newbie@gmail.com";
+    document.getElementById("btnMemAdd").click();
+    await __wait(function(){ return M.docs["newbie@gmail.com"].status === "approved" && document.getElementById("memStWait").textContent === "0"; }, 6000);
+    var pe = window.__AUTH_LOG__.filter(function(x){ return x.method === "PATCH" && x.url.indexOf("newbie%40gmail.com") >= 0 && x.url.indexOf("updateMask.fieldPaths=status") >= 0; });
+    window.__check("existing member is approved without resetting their fields", pe.length >= 1 && pe[pe.length-1].url.indexOf("updateMask.fieldPaths=name") < 0 && M.docs["newbie@gmail.com"].role === "member");
+    document.querySelector('.wrap .lang-switch button[data-lang="my"]').click();
+    await sleep(100);
+    window.__check("Burmese panel strings", document.getElementById("memTitleEl").textContent === "Member စီမံခန့်ခွဲမှု" && document.querySelector('#memList button[data-act="approve"]').textContent === "ခွင့်ပြုမည်" && document.querySelector('#memList button[data-act="block"]').textContent === "ပိတ်မည်" && document.getElementById("btnMembers").textContent === "Member စီမံခန့်ခွဲမှု" && document.getElementById("btnSignOut").textContent === "ထွက်ရန်", document.getElementById("memTitleEl").textContent);
+    window.__check("Burmese stat + pill labels", document.getElementById("memStOk").parentNode.textContent.indexOf("ခွင့်ပြုပြီး") >= 0 && document.getElementById("memList").textContent.indexOf("ခွင့်ပြုပြီး") >= 0);
+    document.getElementById("btnMemClose").click();
+    window.__check("Close hides the members modal", document.getElementById("memModal").classList.contains("hidden"));
+    document.getElementById("btnMembers").click();
+    await __wait(function(){ return !document.getElementById("memModal").classList.contains("hidden") && document.querySelectorAll("#memList .mem-row").length >= 6; }, 6000);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    window.__check("Esc closes the modal", document.getElementById("memModal").classList.contains("hidden"));
+  }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+  window.__finish();
+})();
+""")
+
+SCENARIOS["auth_signout"] = (SEED_AUTH_SIGNOUT, r"""
+if(sessionStorage.getItem("__auth_so") === "1"){
+  (async function(){
+    try{
+      await __wait(function(){ return !document.getElementById("btnGoogle").disabled && document.getElementById("authGate").style.display !== "none"; }, 8000);
+      window.__check("after sign out: app locked again, login gate shown", document.documentElement.classList.contains("auth-locked") && !document.getElementById("authGate").classList.contains("hidden") && getComputedStyle(document.querySelector(".wrap")).display === "none");
+      window.__check("session removed from localStorage", localStorage.getItem("arrpay2.auth.v1") === null);
+      window.__check("account chip hidden", document.getElementById("acctRow").style.display === "none");
+      sessionStorage.removeItem("__auth_so");
+    }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+    window.__finish();
+  })();
+} else {
+  (async function(){
+    try{
+      await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 8000);
+      sessionStorage.setItem("__auth_so", "1");
+      document.getElementById("btnSignOut").click();
+    }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); window.__finish(); }
+  })();
+}
+""")
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -1367,6 +1613,9 @@ def build_page(app_html, seed, scenario_js):
 
 def run_scenario(name, html_path, workdir):
     seed, js = SCENARIOS[name]
+    # R30: every legacy scenario bypasses the Firebase sign-in gate; auth_* scenarios exercise it.
+    if not name.startswith("auth_"):
+        seed = "window.__GEO_AUTH_OFF__=true;\n" + seed
     app_html = open(html_path, encoding="utf-8").read()
     page = build_page(app_html, seed, js)
     out_file = os.path.join(workdir, name + ".html")
