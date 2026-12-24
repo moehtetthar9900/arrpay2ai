@@ -1,6 +1,6 @@
 # HANDOFF — Arrpay2 Ai (technical notes for the next editor / AI assistant)
 
-Snapshot: **2026-12-22 (round 29)**, `index.html` = 538,962 bytes, 7,971 lines, Cloudflare Pages deployment `211639af` (sha256 `9ad8257a…`).
+Snapshot: **2026-12-24 (round 29 + footer removal)**, `index.html` = 537,893 bytes, 7,968 lines, Cloudflare Pages deployment `584d1f64` (sha256 `71eaed94…`).
 Live: https://www.moehtetthar.cv · Source of truth in this repo: `index.html` (the deploy copy is `site/index.html`, byte-identical).
 
 > **Golden rule:** the app is ONE file. Edit `index.html`, run the checks below, copy to `site/index.html`, deploy. `site/_worker.js` is the only other hand-written code.
@@ -22,7 +22,7 @@ Live: https://www.moehtetthar.cv · Source of truth in this repo: `index.html` (
 
 | Lines | Section |
 |---|---|
-| 1019–1551 | globals: `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `state` (R29: `hls`, `hlsBusy`; R28: `clues`, `imageryTime`, `terrain`, `verdict`, `verdictBusy`, `panorama`, `panoramaBusy`, `showCircle`, `transcript`, `transBusy`), `var DICT = { en:{…}, my:{…} }` (**531 keys each**) |
+| 1019–1551 | globals: `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `state` (R29: `hls`, `hlsBusy`; R28: `clues`, `imageryTime`, `terrain`, `verdict`, `verdictBusy`, `panorama`, `panoramaBusy`, `showCircle`, `transcript`, `transBusy`), `var DICT = { en:{…}, my:{…} }` (**530 keys each**) |
 | 1552–1596 | i18n: `LANG`, `framesLabel`, `t(key, vars)`, `applyLang()` (R28: also re-renders panorama; R29: also `renderHls()`), `setLang()` — `LANG` always boots as `"en"` |
 | 1597–1652 | dropzone, checklist, lang switch, click-only tooltips |
 | 1653–1834 | settings: `LS_KEY="geoscope.ai.v1"`, `loadSettings`, `healRelayBase`, `saveSettings` (R28: `trans` = `#aiTransModel`), `syncProviderFields`, `updateProviderHint`, `testApiConnection`, `fetchModels` (retries 408/429/5xx + network, 3 tries), presets/listeners |
@@ -93,7 +93,7 @@ Settings object in `localStorage["geoscope.ai.v1"]`: `{ base, model, key, compar
 
 ## 3. i18n rules
 
-- Two dictionaries inside `DICT`: `en` and `my`, **531 keys each**, must stay in parity (same keys, same `{placeholders}`).
+- Two dictionaries inside `DICT`: `en` and `my`, **530 keys each**, must stay in parity (same keys, same `{placeholders}`).
 - UI text uses `data-i18n`, `data-i18n-ph`, `data-tip` attributes or `t("key", {a:…})` in JS. `applyLang()` rewrites everything and calls `updateProviderHint()` at the end.
 - `LANG` always starts as `"en"`; user toggles with `.lang-switch button[data-lang="my"|"en"]`.
 - **Never name a local variable `t`** inside the script — it shadows `t()`. (Round 17 bug: `var t = times[idx]` in `extractFrames` broke frame extraction silently. R22 renamed the last two harmless locals in `renderFrames` and `parseJsonLoose`; `tests/check_static.py` now fails on any `var/let/const t =`.)
@@ -103,7 +103,7 @@ Settings object in `localStorage["geoscope.ai.v1"]`: `{ base, model, key, compar
 Two scripts live in `tests/` (added R22, no dependencies beyond Python 3, Node and Chrome):
 
 ```bash
-python3 tests/check_static.py geoscope.html   # JS syntax (node --check), i18n parity (531 keys), data-i18n keys, no `t` shadowing, worker syntax + /api/geo contract
+python3 tests/check_static.py geoscope.html   # JS syntax (node --check), i18n parity (530 keys), data-i18n keys, no `t` shadowing, worker syntax + /api/geo contract
 python3 tests/run_browser_tests.py --app geoscope.html   # 17 headless-Chrome scenarios, 190 checks, mocked fetch — see list at top of the file
 python3 tests/run_browser_tests.py --app geoscope.html --only astra_verification   # one scenario
 ```
@@ -201,7 +201,8 @@ Worker tests: `wrangler pages dev ./site --port 8788` then curl `/api/proxy` (mo
   - **Freshness line** in Imagery over time: `Esri newest release here: {r} · newest acquisition: {a} · today: {t}. For newer dates use Recent satellite (NASA HLS) below.` + `Load recent satellite` button (`#btnHlsGo`).
   - **New map layer** `Recent satellite (NASA HLS)` (`#layerSel` value `hls`, `TILE_LAYERS.hls`): z12 tiles (35.12 m/px), `Zoom 14 · ×4` overzoom, credit `Recent imagery © NASA HLS (Landsat 8/9 + Sentinel-2, 30 m, daily) · <date>`; resolves the newest date for the current z12 tile key automatically, reverts the layer if none is found; `#layerSel` options now carry `data-i18n` (`layerSat`, `layerHls`, `layerTopo`, `layerOsm`).
   - **Verdict**: `runVerdict()` adds a `RECENT SATELLITE (NASA HLS …)` prompt line + image; `renderVerdict()` shows the `.vd-hls` section; HTML report adds the image + `secHls`; text report `txtHls`; JSON export `hls{lat,lon,date,resM,z,mpp,dates}` + `verdict.hls{date,resM}`; history stores/compares/sanitises `hlsDate` and shows `· HLS <date>`.
-  - i18n **531 keys each** (22 new). Tests: static PASS; new scenario `recent_hls` (19 checks) → **17 scenarios / 190 checks PASS** (`astra_verification` 24, `astra_extras` 31). Live-network run (`/tmp/live29.py`, real Wayback/Open-Meteo/Esri/GIBS, AI mocked): freshness line `Esri newest release here: 2026-12-17 · newest acquisition: 2026-01-23 · today: 2026-12-22`; HLS panel `2026-12-17 · 4 dates with data in the last month`; options `2026-12-17 (Latest) / 2026-12-15 / 2026-12-10 / 2026-12-05`; map layer 12 tiles all `…/2026-12-17/…/12/1776/3137.png`, badge `Zoom 14 · ×4`; verdict with HLS image. Screenshots visually inspected (panel, composed image, HLS map layer with marker, verdict `.vd-hls` + 360° panorama). Deployed `211639af`; live `www.moehtetthar.cv` + `arrpay2ai.pages.dev` + preview 538,962 bytes sha256 `9ad8257a…` = local. Backup rotated: R28 → `arrpay2ai-2026-12-22-r28.html`.
+  - i18n **530 keys each** (22 new in R29; follow-up 2026-12-24 removed the footer line + `footer` key, 531 → 530). Tests: static PASS; new scenario `recent_hls` (19 checks) → **17 scenarios / 190 checks PASS** (`astra_verification` 24, `astra_extras` 31). Live-network run (`/tmp/live29.py`, real Wayback/Open-Meteo/Esri/GIBS, AI mocked): freshness line `Esri newest release here: 2026-12-17 · newest acquisition: 2026-01-23 · today: 2026-12-22`; HLS panel `2026-12-17 · 4 dates with data in the last month`; options `2026-12-17 (Latest) / 2026-12-15 / 2026-12-10 / 2026-12-05`; map layer 12 tiles all `…/2026-12-17/…/12/1776/3137.png`, badge `Zoom 14 · ×4`; verdict with HLS image. Screenshots visually inspected (panel, composed image, HLS map layer with marker, verdict `.vd-hls` + 360° panorama). Deployed `211639af`; live `www.moehtetthar.cv` + `arrpay2ai.pages.dev` + preview 538,962 bytes sha256 `9ad8257a…` = local. Backup rotated: R28 → `arrpay2ai-2026-12-22-r28.html`.
+  - **Follow-up 2026-12-24:** removed the page footer line ("files stay on your device — only map tiles and the AI endpoint…") at the user's request — `<div class="footer" data-i18n="footer">` element, `.footer` CSS and the `footer` i18n key (en + my) are gone; i18n **530 keys each**; static PASS, 17 scenarios / 190 checks PASS; deployed `584d1f64`, live sha256 `71eaed94…` = local (537,893 B, 7,968 lines).
 
 ## 7. Ideas / possible next steps
 

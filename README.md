@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-22 (round 29) · deployment `211639af` · `index.html` = 538,962 bytes · 7,971 lines · 531 i18n keys per language
+**Latest snapshot:** 2026-12-24 (round 29 + footer removal) · deployment `584d1f64` · `index.html` = 537,893 bytes · 7,968 lines · 530 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -40,7 +40,7 @@ Everything runs in the browser. The only network traffic is: map tiles (includin
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~539 KB, ~7,971 lines).
+index.html                     ← THE APP. Single self-contained file (~538 KB, ~7,968 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
   _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + /api/geo (reverse, search, wiki, poi) + static asset fallback
@@ -48,7 +48,7 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (538,962 bytes, round 29, sha256 9ad8257a…)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (537,893 bytes, round 29 + footer removal, sha256 71eaed94…)
   arrpay2ai-2026-12-22-r28.html ← round 28 backup (514,399 bytes, transcription / swipe / panorama / accuracy circle, sha256 45d7be37…)
   arrpay2ai-2026-12-22-r27.html ← round 27 backup (462,665 bytes, Astra verification pipeline, sha256 1055b310…)
   arrpay2ai-2026-12-22-r26.html ← round 26 backup (386,098 bytes, map tile engine rewrite, sha256 e1b0b26d…)
@@ -56,7 +56,7 @@ backup/
   arrpay2ai-2026-12-22-r23.html ← round 23 backup (315,872 bytes, sha256 e2f726ff…)
   arrpay2ai-2026-12-22-r22.html ← round 22 backup (310,886 bytes)
   arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
-  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir (604,140 bytes, round 29)
+  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir (603,884 bytes, round 29 + footer removal)
 PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 tests/

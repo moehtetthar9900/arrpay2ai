@@ -588,7 +588,6 @@
   .sun-stats span{font-size:11px;color:var(--muted)}
   .sun-stats b{font-family:var(--mono);font-size:14px}
 
-  .footer{margin-top:28px;text-align:center;font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.02em}
   .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(110,100,190,.2);border-top-color:var(--violet);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -1012,7 +1011,6 @@
     </div>
   </div>
 
-  <div class="footer" data-i18n="footer">Arrpay2 Ai · files are never uploaded to a server · everything runs in your browser · only map tiles are fetched from external tile servers</div>
 
 </div>
 
@@ -1058,7 +1056,6 @@
       pickFrame:"Pick a frame", elev:"Elevation:", center:"Center:", measure:"Measure", pin:"Save this spot",
       overlay:"Overlay frame on map", sunTitle:"Sun & shadow", date:"Date", timeUtc:"Time (UTC)", now:"Now",
       sunElev:"Sun elevation", sunAz:"Azimuth", sunShadow:"Shadow direction", sunRatio:"Shadow length (× object height)",
-      footer:"Arrpay2 Ai · files stay on your device — only map tiles and the AI endpoint you configure receive data (via this site's proxy when a provider blocks browser CORS) · everything else runs in your browser",
       tipAI:"AI reads visual clues in the frames — signage, text, plates, buildings, terrain, shadow direction — and estimates a possible location. “Analyze frame by frame” checks each frame separately and builds a comparison table plus a consensus. Results are estimates only: verify against satellite imagery, maps and other evidence. “Field check” then pulls satellite imagery around each candidate plus reverse-geocoding, nearby Wikipedia articles and nearby OpenStreetMap features, and asks the model to cross-check them against the frames; “Read details” sends 2× enlarged sharpened crops to read small text, plates and signs. After an analysis you can ask follow-up questions, and after frame-by-frame analysis you can synthesize one final report.",
       tipSettings:"The key is stored only in your browser's localStorage and is sent only to the endpoint you choose. No key yet? Click “Copy prompt” and paste the prompt with the frames into ChatGPT / Claude / Gemini. Claude / Anthropic keys are supported natively (Messages API — keys starting with sk-ant- are routed automatically). Keys from third-party relays work with the relay's BASE URL (usually ends with /v1). If a provider blocks direct browser requests (CORS), the app retries through this site's own proxy (/api/proxy) — nothing is logged or stored there.",
       tipOverlay:"Blend the selected frame over the satellite image with the slider to compare shapes.",
@@ -1305,7 +1302,6 @@
       pickFrame:"ဖရိမ်တစ်ခု ရွေးပါ", elev:"မြေမြင့်:", center:"ဗဟို:", measure:"တိုင်းတာရန်", pin:"ဒီနေရာကို မှတ်မည်",
       overlay:"ဖရိမ်ကို မြေပုံပေါ် ထပ်ကြည့်ရန်", sunTitle:"နေနှင့် အရိပ်ဦးတည်ချက်", date:"ရက်စွဲ", timeUtc:"အချိန် (UTC)", now:"အခုအချိန်",
       sunElev:"နေထောင့်အမြင့် (Elevation)", sunAz:"ဦးတည်ချက် (Azimuth)", sunShadow:"အရိပ်ကျရာ ဦးတည်ချက်", sunRatio:"အရိပ်အရှည် (အရာဝတ္ထုအမြင့် × )",
-      footer:"Arrpay2 Ai · ဖိုင်များသည် သင့်စက်ပေါ်တွင်သာ ရှိသည် — မြေပုံ tiles နှင့် သင်ရွေးထားသော AI endpoint သို့သာ အချက်အလက် ရောက်သည် (provider က browser CORS ကို ပိတ်ထားလျှင် ဤ site ၏ proxy မှတဆင့်) · ကျန်အားလုံး browser အတွင်း၌သာ လုပ်ဆောင်သည်",
       tipAI:"AI သည် ဖရိမ်များထဲက ဆိုင်းဘုတ်၊ စာတန်း၊ ယာဉ်နံပါတ်၊ အဆောက်အအုံ၊ မြေမျက်နှာသွင်ပြင်၊ အရိပ်ဦးတည်ချက် စသည့် visual clue များကို ခွဲခြမ်းစိတ်ဖြာပြီး ဖြစ်နိုင်သော တည်နေရာကို ခန့်မှန်းပေးမည်။ “ဖရိမ်တစ်ခုချင်း စစ်မည်” ဖြင့် ဖရိမ်တိုင်းကို သီးခြားစစ်ပြီး နှိုင်းယှဉ်ဇယားနှင့် Consensus ကို ရနိုင်သည်။ ရလဒ်သည် ခန့်မှန်းချက်သာဖြစ်ပြီး ဂြိုဟ်တုပုံ၊ မြေပုံနှင့် နောက်ထပ် အထောက်အထားများဖြင့် ထပ်မံအတည်ပြုရန် လိုအပ်သည်။ “မြေပြင် အတည်ပြုစစ်ဆေးမှု” က candidate တစ်ခုချင်းစီအတွက် ဂြိုဟ်တုပုံ၊ နေရာအမည် (reverse geocode)၊ အနီးဝန်းကျင် Wikipedia ဆောင်းပါးများနှင့် OpenStreetMap နေရာအမျိုးအစားများကို ဆွဲယူပြီး ဖရိမ်များနှင့် တိုက်ရိုက် နှိုင်းယှဉ်စစ်ဆေးစေသည်။ “အသေးစိတ်ချဲ့ဖတ်မှု” က 2× ချဲ့ပြီး စူးရှအောင် ပြုပြင်ထားသော crop များဖြင့် စာတန်း၊ နံပါတ်နှင့် ဆိုင်းဘုတ် အသေးစိတ်ကို ဖတ်စေသည်။ ခွဲခြမ်းစိတ်ဖြာပြီးနောက် ဆက်မေးမြန်းနိုင်ပြီး ဖရိမ်တစ်ခုချင်းစီ စစ်ပြီးပါက အပြီးသတ် အစီရင်ခံစာတစ်ခုတည်း ပေါင်းစည်းနိုင်သည်။",
       tipSettings:"Key သည် သင့် browser ရဲ့ localStorage မှာသာ သိမ်းထားပြီး သင်ရွေးထားတဲ့ endpoint ကိုသာ ပို့ပါသည်။ Key မရှိသေးပါက “Prompt ကို ကူးယူမည်” ကိုနှိပ်ပြီး ဖရိမ်ပုံများနှင့်အတူ ChatGPT / Claude / Gemini တွင် တိုက်ရိုက်ထည့်စစ်နိုင်သည်။ Claude / Anthropic key များကို တိုက်ရိုက် ပံ့ပိုးထားသည် (Messages API — sk-ant- နဲ့စတဲ့ key ကို အလိုအလျောက် ရွှေ့ပေးသည်)။ တတိယပါတီ relay key များကို relay ရဲ့ BASE URL (များသောအားဖြင့် /v1 နဲ့ဆုံး) ထည့်ပြီး သုံးနိုင်သည်။ Provider က browser တိုက်ရိုက်ခေါ်ဆိုမှု (CORS) ကို ပိတ်ထားလျှင် ခေါ်ဆိုမှုများကို ဤ site ၏ proxy (/api/proxy) မှတဆင့် ထပ်ကြိုးစားမည် — ဘာမှ မသိမ်းဆည်းပါ။",
       tipOverlay:"ရွေးထားတဲ့ ဖရိမ်ကို ဂြိုဟ်တုပုံပေါ် slider နဲ့ ထပ်ပြပြီး ပုံသဏ္ဍာန် တူ/မတူ နှိုင်းယှဉ်ရန်။",

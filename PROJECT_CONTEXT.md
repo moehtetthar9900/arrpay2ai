@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT — Arrpay2 Ai: full project + conversation context
 
 > Written **2026-12-22** for whoever picks this project up next (human or AI). Read this first, then `HANDOFF.md` for the code map.
-> Snapshot: `index.html` = **538,962 bytes / 7,971 lines** (round 29), Cloudflare Pages deployment **211639af**, live at https://www.moehtetthar.cv.
+> Snapshot: `index.html` = **537,893 bytes / 7,968 lines** (round 29 + footer removal, 2026-12-24), Cloudflare Pages deployment **584d1f64**, live at https://www.moehtetthar.cv.
 
 ---
 
@@ -37,7 +37,7 @@ Everything runs in the browser; the only external traffic is map tiles (Esri / O
 | Public repo | https://github.com/moehtetthar9900/arrpay2ai — `index.html`, `site/`, `backup/`, `README.md`, `HANDOFF.md`, `PROJECT_CONTEXT.md` |
 | Private backup repo | https://github.com/moehtetthar9900/arrpay2ai-backup — `snapshot/` (html + site dir + zip) + restore notes |
 | Local workspace | `/Users/software/WorkBuddy AI/spaces/2026_12_17_17-08-07/` — `geoscope.html` (working source), `site/` (deploy dir), `backup/` (dated html + zip) |
-| Latest deployment | `211639af` (2026-12-22, round 29), live `index.html` = 538,962 bytes, sha256 `9ad8257a…`, byte-identical to local |
+| Latest deployment | `584d1f64` (2026-12-24, round 29 + footer removal), live `index.html` = 537,893 bytes, sha256 `71eaed94…`, byte-identical to local |
 
 > Source file is called `geoscope.html` in the workspace and `index.html` in the repo/site. They are always byte-identical copies of the same file. **Edit one, then copy to the other two.**
 
@@ -81,7 +81,7 @@ Everything runs in the browser; the only external traffic is map tiles (Esri / O
   - **Engine** (`hls*` functions, 5258–5570): `hlsDomainsEnd()` → newest available date (Domains XML `…/all/{start}.xml`, cached 3 h in `HLS_MEM`), `hlsProbeDates()` walks back up to 24 days in batches of 4 skipping days whose z12 tile is blank/transparent (`hlsImgHasData` alpha sampling) until 4 dates with data (`HLS_KEEP=4`), cached per z12 tile key 30 min (`HLS_CACHE`); `hlsShotAt`/`hlsCompose` render the image; `hlsAt(lat, lon, cb, opts)` returns a single dated image (cache `HLS_AT`), `hlsEnsureDate(lat, lng, cb)` resolves the newest date for the map centre (dedupes concurrent callers via `hlsState.resolving`/`pending`).
   - **Map layer** `Recent satellite (NASA HLS)`: `#layerSel` value `hls` (options now `sat` / `hls` / `topo` / `osm` with `data-i18n` `layerSat`, `layerHls`, `layerTopo`, `layerOsm`), `TILE_LAYERS.hls = { url: hlsTileUrl(hlsState.date, z, x, y), credit: "Recent imagery © NASA HLS (Landsat 8/9 + Sentinel-2, 30 m, daily)" }`, `MAX_TILE_ZOOM.hls = ASSUMED_TILE_ZOOM.hls = 12` → `Zoom 14 · ×4`, credit appends `· <date>`; `renderMap()` shows `#mapLoad` `hlsResolving` and resolves the date for the current z12 key (`hlsKeyFor(center)`), the `#layerSel` handler reverts to the previous layer + `notifyMapMsg(hlsNone)` if none is found.
   - **Verdict / reports / history**: `runVerdict()` fetches `hlsAt(best)` → prompt line `RECENT SATELLITE (NASA HLS, 30 m, daily true-color; Harmonized Landsat 8/9 + Sentinel-2) at the best candidate: <date> — newest daily image available for this spot (today is <today>); cloud cover may hide parts.` + image + caption → `rec.hls = {url, date, resM:30, z}`; `renderVerdict()` shows `.vd-sec` `vdHlsTitle` + `img.vd-hls` + `.vd-pano-line` `vdHlsLine {a:date}`; HTML report adds the verdict HLS image + `secHls` section, text report `txtHls: <date> (…)`; JSON export adds top-level `hls{lat,lon,date,resM,z,mpp,dates}` and `verdict.hls{date,resM}`; history entries store `hlsDate` (compared in `sameAll`, sanitised on import, shown as `· HLS <date>`).
-  - i18n **531 keys each** (22 new: `layerSat`, `layerHls`, `layerTopo`, `layerOsm`, `itFresh`, `itFreshBtn`, `hlsTitle`, `tipHls`, `hlsDate`, `hlsRun`, `hlsLatest`, `hlsRunning`, `hlsDone`, `hlsNone`, `hlsNote`, `hlsSrc`, `hlsMap`, `hlsResolving`, `vdHlsTitle`, `vdHlsLine`, `secHls`, `txtHls`).
+  - i18n **530 keys each** (22 new: `layerSat`, `layerHls`, `layerTopo`, `layerOsm`, `itFresh`, `itFreshBtn`, `hlsTitle`, `tipHls`, `hlsDate`, `hlsRun`, `hlsLatest`, `hlsRunning`, `hlsDone`, `hlsNone`, `hlsNote`, `hlsSrc`, `hlsMap`, `hlsResolving`, `vdHlsTitle`, `vdHlsLine`, `secHls`, `txtHls`).
 - **R24 map extras**: `#mapCross` centre crosshair, `#mapZoomLvl` badge (`Zoom 19 · ×2`), `#centerDms` DMS readout, `#mapView` focusable (arrow keys pan, `+`/`-` zoom), wheel/double-click anchored zoom; `state` has `tileZoom`, `overzoom`, `probeCache`, `probing`, `retries`; `map` object also carries `gpsSrc` on `state`.
 - `#btnSynthRow`: `#btnSynth` (synthesize final report from per-frame results), `#btnRetryFailed` (retry failed frames)
 - `#frameTable` (per-frame results: `.ft-dot.cN`, `.ft-cand`, row per frame, click to show frame), `#consensusBox` (clustered consensus with radius `#clusterKm` default 25 km), `#qaBox` (follow-up Q&A thread `#qaThread`, input `#qaInput`, `#btnQaSend`)
@@ -103,7 +103,7 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 
 | Lines | Section / key functions |
 |---|---|
-| 1019–1551 | globals: `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `state` (R29: `hls`, `hlsBusy`; R28: `clues`, `imageryTime`, `terrain`, `verdict`, `verdictBusy`, `panorama`, `panoramaBusy`, `showCircle`, `transcript`, `transBusy`), `var DICT = { en:{…}, my:{…} }` (**531 keys each**) |
+| 1019–1551 | globals: `MAX_AI=12`, `MAX_FRAMES=48`, `DEFAULT_BASE`, `ANTHROPIC_BASE`, `ANTHROPIC_VER`, `RELAY_BASE="https://api.xpiki.com/v1"`, `state` (R29: `hls`, `hlsBusy`; R28: `clues`, `imageryTime`, `terrain`, `verdict`, `verdictBusy`, `panorama`, `panoramaBusy`, `showCircle`, `transcript`, `transBusy`), `var DICT = { en:{…}, my:{…} }` (**530 keys each**) |
 | 1552–1596 | i18n: `LANG`, `framesLabel`, `t(key, vars)`, `applyLang()` (R28: also re-renders panorama; R29: also `renderHls()`), `setLang()` — `LANG` always boots as `"en"` |
 | 1597–1652 | dropzone, checklist, lang switch, click-only tooltips |
 | 1653–1834 | settings: `LS_KEY="geoscope.ai.v1"`, `loadSettings`, `healRelayBase`, `saveSettings` (R28: `trans`), `syncProviderFields`, `updateProviderHint`, `testApiConnection`, `fetchModels` (retries 408/429/5xx + network, 3 tries), presets/listeners |
@@ -180,7 +180,7 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 
 ## PART F — i18n rules
 
-- `DICT.en` and `DICT.my` — **531 keys each**, must stay in parity (same keys, same `{placeholders}`).
+- `DICT.en` and `DICT.my` — **530 keys each**, must stay in parity (same keys, same `{placeholders}`).
 - UI text via `data-i18n`, `data-i18n-ph`, `data-tip` attributes or `t("key", {a:…})`. `applyLang()` rewrites the DOM and calls `updateProviderHint()` at the end.
 - `LANG` always starts `"en"`. Toggle: `.lang-switch button[data-lang="my"|"en"]`.
 - **Never declare a local variable named `t`** — it shadows `t()`. (Round 17 bug: `var t = times[idx]` in `extractFrames` and `var t = dur * …` in the `btnMoreFrames` handler silently broke frame extraction — only 1 frame came out.)
@@ -255,7 +255,7 @@ Single `<script>` IIFE, `"use strict"`. Section index (line numbers for the 2026
 - The recording file was already gone from the temp folder, so the problem was diagnosed live: Esri World Imagery tiles at 23.21762, 95.78187 are byte-identical to Wayback releases 2026-09-24 … 2026-12-17, and the newest release's `SRC_DATE` there is **2026-01-23** — Esri has no newer imagery for that spot, which is why "Imagery over time" and the map stop at 2026-01-23. NASA GIBS HLS (daily 30 m true-color Landsat 8/9 + Sentinel-2) had tiles with data up to **2026-12-17** (2026-12-19/18 were fully transparent 334-byte PNGs), so HLS was added as the "recent" source.
 - Built: **Recent satellite — NASA HLS** panel in Imagery over time (probe last 24 days, skip blank days, list up to 4 dates, date picker, composed 512 px z12 image with label bar + crosshair, "Show on map"), the **freshness line** under the Esri timeline (`Esri newest release here: … · newest acquisition: … · today: …` + "Load recent satellite"), a new **map layer** `Recent satellite (NASA HLS)` (z12 tiles, 35.12 m/px, `Zoom 14 · ×4`, credit with date, auto date resolution for the map centre, reverts if none), **verdict** integration (prompt line + image + `.vd-hls` section + `evidence.hlsDate`), reports (`secHls`, `txtHls`), JSON export (`hls`, `verdict.hls`), history (`hlsDate`), and `data-i18n` on the layer options.
 - Honest limits (also in the UI note): HLS is 30 m (Esri z18 is ~0.55 m/px) so it is for *when*, not for reading roofs; clouds may hide parts — pick another date from the list; GIBS lags ~3–5 days behind today.
-- Verification: static PASS (531 keys each); new `recent_hls` scenario (19 checks) → **17 scenarios / 190 checks PASS** (`astra_verification` 24, `astra_extras` 31). Live run (`/tmp/live29.py`, real Wayback/Open-Meteo/Esri/GIBS, AI mocked): freshness line, panel (`2026-12-17 · 4 dates`, options 12-17 / 12-15 / 12-10 / 12-05), map layer (12 tiles `…/2026-12-17/…/12/1776/3137.png`, badge `Zoom 14 · ×4`), verdict with HLS image — all PASS. Screenshots inspected: panel, composed image (label bar + crosshair), HLS map layer with marker, verdict card `.vd-hls` + 360° panorama. Deployed `211639af`; live 538,962 bytes sha256 `9ad8257a…` on www + pages.dev + preview. Backup rotated: R28 → `arrpay2ai-2026-12-22-r28.html`.
+- Verification: static PASS (530 keys each); new `recent_hls` scenario (19 checks) → **17 scenarios / 190 checks PASS** (`astra_verification` 24, `astra_extras` 31). Live run (`/tmp/live29.py`, real Wayback/Open-Meteo/Esri/GIBS, AI mocked): freshness line, panel (`2026-12-17 · 4 dates`, options 12-17 / 12-15 / 12-10 / 12-05), map layer (12 tiles `…/2026-12-17/…/12/1776/3137.png`, badge `Zoom 14 · ×4`), verdict with HLS image — all PASS. Screenshots inspected: panel, composed image (label bar + crosshair), HLS map layer with marker, verdict card `.vd-hls` + 360° panorama. Deployed `211639af`; live 538,962 bytes sha256 `9ad8257a…` on www + pages.dev + preview. Backup rotated: R28 → `arrpay2ai-2026-12-22-r28.html`.
 
 ---
 
@@ -300,7 +300,7 @@ Use the Cloudflare API token and account id the user provides (ask them — they
 - Model output `CANDIDATES_JSON: []` is valid — don't treat "no coordinates" as a failure.
 - The relay has no CORS headers; never call it directly from a browser and expect it to work.
 - `api.aiplus.cyou/claude-gw` backup path is unknown (404) — don't hardcode it as working.
-- Keep `index.html`, `site/index.html`, and `backup/arrpay2ai-YYYY-MM-DD.html` in sync (sha256 `c1838751…` = 2026-12-19 snapshot; `b1aa5aaa…` = R20/R21; `c51ae2e9…` = R22 `-r22.html`; `e2f726ff…` = R23 `-r23.html`; `ceea5ccd…` = R25 `-r25.html`; `e1b0b26d…` = R26 `-r26.html`; `1055b310…` = R27 `-r27.html`; `45d7be37…` = R28 `-r28.html`; `9ad8257a…` = R29, current — recompute after edits).
+- Keep `index.html`, `site/index.html`, and `backup/arrpay2ai-YYYY-MM-DD.html` in sync (sha256 `c1838751…` = 2026-12-19 snapshot; `b1aa5aaa…` = R20/R21; `c51ae2e9…` = R22 `-r22.html`; `e2f726ff…` = R23 `-r23.html`; `ceea5ccd…` = R25 `-r25.html`; `e1b0b26d…` = R26 `-r26.html`; `1055b310…` = R27 `-r27.html`; `45d7be37…` = R28 `-r28.html`; `9ad8257a…` = R29 `-r29.html`; `71eaed94…` = R29 + footer removal, current — recompute after edits).
 - Streaming: `readStream` parses SSE by line and must cope with chunk boundaries mid-line (it buffers `buf` and only consumes complete lines, flushing a trailing `data:` line at the end). Never retry after partial text. `streamFallback` is only set while nothing has been received.
 - Map: never write absolute world pixels into DOM `style.left/top` — browsers clamp layout coordinates at ~33.5M px and the map goes blank past zoom ~17 (see Round 23). Keep everything view-relative via `viewOffsetX()` / `− centre`. Esri's gray placeholder tile appears above each area's native zoom; the probe (`checkNativeZoom`) handles it — don't remove it or z19 in Mandalay shows “Map data not yet available”.
 - **R24 overzoom**: `renderMap()` uses `tz = max(nativeTileZoom(z), z−2)` and `sc = 2^(z−tz)`; tile keys include `tz` (`layer:tz/x/y`) so upscaled tiles never collide; at zoom 19 Mandalay shows `Zoom 19 · ×2` from z18 tiles, zoom 20 → `×4`.
@@ -320,6 +320,7 @@ Done in round 23: high-zoom blank map fixed (view-relative map coordinates), nat
 Done in round 27: clue box, imagery over time (Esri Wayback + acquisition metadata), terrain horizon (Copernicus DEM), Field check upgraded, Location verdict with accuracy circle, reports/JSON.
 Done in round 28: audio transcription (Whisper-compatible endpoint, multipart via `/api/proxy`), imagery date picker + swipe compare, 360° horizon panorama (+ in verdict), live-map accuracy circle toggle, history persists clues/verdict/imagery dates/terrain/panorama/transcript, reports/JSON updated, `astra_extras` test (28 checks).
 Done in round 29: recent satellite imagery — NASA GIBS HLS daily 30 m (panel + date picker + composed image, `Recent satellite (NASA HLS)` map layer with z12 cap, Esri freshness line, verdict prompt/image/section, reports/JSON/history), `recent_hls` test (19 checks).
+Follow-up 2026-12-24: removed the page footer privacy line + `footer` i18n key (530 keys each), deployed `584d1f64`.
 
 Still open:
 - Live-verify streaming against the real xpiki relay (no key available in this session): open DevTools → Network → the `/api/proxy` or `/chat/completions` response should be `text/event-stream` and the report should fill in progressively. If the relay buffers or rejects `stream:true`, the fallback already covers it (no error, just a non-streamed answer).
