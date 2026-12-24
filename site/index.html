@@ -600,19 +600,19 @@
   .ag-logo{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;overflow:hidden;box-shadow:0 16px 30px -14px rgba(111,92,245,.75)}
   .ag-logo svg{display:block;width:100%;height:100%}
   .ag-over{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--violet);font-weight:700}
-  .ag-card h2{font-family:var(--serif);font-weight:600;font-size:25px;margin:6px 0 6px;letter-spacing:-.01em;color:var(--ink)}
-  .ag-sub{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
-  .ag-msg{min-height:18px;font-size:12px;color:var(--red);margin:-6px 0 10px}
+  .ag-card h2{font-family:var(--serif);font-weight:600;font-size:25px;margin:6px 0 6px;letter-spacing:-.01em;color:var(--ink);white-space:pre-line}
+  .ag-sub{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55;white-space:pre-line}
+  .ag-msg{min-height:18px;font-size:12px;color:var(--red);margin:-6px 0 10px;white-space:pre-line}
   .ag-google{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;font-size:13.5px}
   .ag-google svg{flex:none}
   .ag-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;margin-bottom:12px}
   .ag-pill.wait{background:var(--amber-soft);color:#a8640f;border:1px solid rgba(224,138,30,.35)}
   .ag-pill.no{background:#fdecef;color:var(--red);border:1px solid rgba(194,69,90,.3)}
   .ag-state-title{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:6px;color:var(--ink)}
-  .ag-state-body{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.55;word-break:break-word}
+  .ag-state-body{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.55;word-break:break-word;white-space:pre-line}
   .ag-acct{font-family:var(--mono);font-size:11px;color:var(--muted);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:14px;word-break:break-all}
   .ag-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .ag-foot{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.5}
+  .ag-foot{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.5;white-space:pre-line}
   .ag-lang{justify-content:center;margin-top:12px;display:inline-flex}
   .acct-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 12px}
   .acct-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:5px 12px 5px 6px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px -16px rgba(76,66,150,.45);max-width:320px}
@@ -627,7 +627,7 @@
   .mem-card{width:100%;max-width:580px;background:#fff;border:1px solid rgba(110,100,190,.18);border-radius:22px;padding:22px;box-shadow:0 40px 90px -40px rgba(36,31,71,.6)}
   .mem-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
   .mem-head h3{margin:0 0 3px;font-family:var(--serif);font-weight:600;font-size:22px;color:var(--ink)}
-  .mem-head p{margin:0;color:var(--muted);font-size:12px}
+  .mem-head p{margin:0;color:var(--muted);font-size:12px;white-space:pre-line}
   .mem-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
   .mem-stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
   .mem-stat b{display:block;font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink)}
@@ -635,7 +635,7 @@
   .mem-add{display:flex;gap:8px;margin-bottom:8px}
   .mem-add input{flex:1;min-width:0;border:1px solid rgba(110,100,190,.22);border-radius:12px;padding:10px 13px;font-size:13px;font-family:var(--sans);background:#fff;color:var(--ink);outline:none}
   .mem-add input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(111,92,245,.14)}
-  .mem-msg{min-height:18px;font-size:12px;margin-bottom:6px;color:#168a63}
+  .mem-msg{min-height:18px;font-size:12px;margin-bottom:6px;color:#168a63;white-space:pre-line}
   .mem-msg.err{color:var(--red)}
   .mem-list{display:flex;flex-direction:column;gap:10px}
   .mem-row{border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:rgba(255,255,255,.78)}
@@ -658,7 +658,23 @@
   .mem-no.is-on{background:var(--red);border-color:var(--red);color:#fff}
   .mem-ok:disabled,.mem-no:disabled{opacity:.5;cursor:wait}
   .mem-empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px}
-  .mem-note{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:11px}
+  .mem-note{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:11px;white-space:pre-line}
+  @media (max-width:460px){
+    .ag-card{padding:26px 20px 18px}
+    .ag-card h2{font-size:21px}
+    .ag-sub{font-size:12px}
+    .ag-state-title{font-size:20px}
+    .ag-state-body{font-size:12px}
+    .ag-foot{font-size:10.5px}
+    .mem-head p{font-size:11.5px}
+  }
+  @media (max-width:400px){
+    .ag-card{padding:24px 16px 16px}
+    .ag-foot{font-size:10px}
+    .mem-card{padding:18px 14px}
+    .mem-head p{font-size:11px}
+    .mem-note{font-size:10px}
+  }
 </style>
 </head>
 <body>
@@ -1411,14 +1427,14 @@
       vdHlsLine:"Newest daily true-color available: {a} (30 m; cloud cover may hide parts).",
       secHls:"Recent satellite — NASA HLS", txtHls:"Recent satellite (NASA HLS)",
       authTitle:"Sign in to use Arrpay2 Ai",
-      authSub:"Sign in with a Google account. New accounts need approval from an admin.",
+      authSub:"Sign in with a Google account.\nNew accounts need approval from an admin.",
       authGoogle:"Sign in with Google",
       authWorking:"Signing in…",
       authChecking:"Checking account…",
       authPendingTitle:"Waiting for approval",
-      authPendingBody:"An admin has to approve this account. This page opens by itself as soon as it is approved.",
+      authPendingBody:"An admin has to approve this account.\nThis page opens by itself once it is approved.",
       authBlockedTitle:"Access blocked",
-      authBlockedBody:"An admin has blocked this account. Ask an admin to unblock it.",
+      authBlockedBody:"An admin has blocked this account.\nAsk an admin to unblock it.",
       authPendingPill:"Pending",
       authBlockedPill:"Blocked",
       authSignOut:"Sign out",
@@ -1428,9 +1444,9 @@
       authErrBody:"Check your internet connection and try again.",
       authFailed:"Sign-in failed: {a}",
       authAccountLine:"Signed in as {a}",
-      authSecureNote:"Your Google account is checked against the member list. New accounts wait for admin approval.",
+      authSecureNote:"Your Google account is checked against the member list.\nNew accounts wait for admin approval.",
       memTitle:"Member management",
-      memSub:"Approve or block Google accounts that sign in to this site.",
+      memSub:"Approve or block Google accounts\nthat sign in to this site.",
       memPending:"Pending",
       memApproved:"Approved",
       memBlocked:"Blocked",
@@ -1445,7 +1461,7 @@
       memRefresh:"Refresh",
       memClose:"Close",
       memLoading:"Loading…",
-      memNote:"The member list is shared with the a365 app — approving or blocking here applies to both."
+      memNote:"The member list is shared with the a365 app.\nApproving or blocking here applies to both."
     },
     my: {
       brandDesc:"ဗီဒီယို / ဓာတ်ပုံမှ တည်နေရာကို ရှာဖွေဖော်ထုတ်ရန် ကိရိယာ — ဖရိမ်ထုတ်ခြင်း၊ metadata စစ်ဆေးခြင်း၊ အထောက်အထား မှတ်တမ်းတင်ခြင်းနှင့် AI ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း။",
@@ -1692,15 +1708,15 @@
       vdHlsTitle:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS 30 m",
       vdHlsLine:"ရရှိနိုင်သော အသစ်ဆုံး နေ့စဉ် true-color: {a} (30 m၊ တိမ်ဖုံးမှု ရှိနိုင်သည်)။",
       secHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ — NASA HLS", txtHls:"မကြာသေးမီ ဂြိုဟ်တုပုံ (NASA HLS)",
-      authTitle:"Arrpay2 Ai ကို အသုံးပြုရန် အကောင့်ဝင်ပါ",
-      authSub:"Gmail အကောင့်နဲ့ ဝင်ပါ။ အကောင့်အသစ်ကို admin က ခွင့်ပြုပေးရမည်။",
+      authTitle:"Arrpay2 Ai ကို အသုံးပြုရန်\nအကောင့်ဝင်ပါ",
+      authSub:"Gmail အကောင့်နဲ့ ဝင်ပါ။\nအကောင့်အသစ်ကို admin က ခွင့်ပြုပေးရမည်။",
       authGoogle:"Google (Gmail) ဖြင့် ဝင်ရန်",
       authWorking:"အကောင့်ဝင်နေသည်…",
       authChecking:"အကောင့်ကို စစ်ဆေးနေသည်…",
       authPendingTitle:"ခွင့်ပြုချက် စောင့်နေသည်",
-      authPendingBody:"Admin က ခွင့်ပြုပေးတာနဲ့ ဒီစာမျက်နှာ အလိုအလျောက် ပွင့်သွားမယ်။",
+      authPendingBody:"Admin က ခွင့်ပြုပေးတာနဲ့\nဒီစာမျက်နှာ အလိုအလျောက် ပွင့်သွားမယ်။",
       authBlockedTitle:"အသုံးပြုခွင့် ပိတ်ထားသည်",
-      authBlockedBody:"Admin က ဒီအကောင့်ကို ပိတ်ထားတယ်။ ပြန်ဖွင့်ပေးဖို့ admin ကို ပြောပါ။",
+      authBlockedBody:"Admin က ဒီအကောင့်ကို ပိတ်ထားတယ်။\nပြန်ဖွင့်ပေးဖို့ admin ကို ပြောပါ။",
       authPendingPill:"စောင့်ဆိုင်းဆဲ",
       authBlockedPill:"ပိတ်ထား",
       authSignOut:"ထွက်ရန်",
@@ -1710,9 +1726,9 @@
       authErrBody:"အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။",
       authFailed:"အကောင့်ဝင်မှု မအောင်မြင်ပါ: {a}",
       authAccountLine:"အကောင့်ဝင်: {a}",
-      authSecureNote:"Gmail အကောင့်ကို member စာရင်းနှင့် စစ်ဆေးသည်။ အကောင့်အသစ်သည် admin ခွင့်ပြုချက် စောင့်ရမည်။",
+      authSecureNote:"Gmail အကောင့်ကို member စာရင်းနှင့် စစ်ဆေးသည်။\nအကောင့်အသစ်သည် admin ခွင့်ပြုချက် စောင့်ရမည်။",
       memTitle:"Member စီမံခန့်ခွဲမှု",
-      memSub:"Gmail နဲ့ ဝင်ထားတဲ့ member တွေကို ခွင့်ပြု / ပိတ် လုပ်နိုင်ပါတယ်။",
+      memSub:"Gmail နဲ့ ဝင်ထားတဲ့ member တွေကို\nခွင့်ပြု / ပိတ် လုပ်နိုင်ပါတယ်။",
       memPending:"စောင့်ဆိုင်းဆဲ",
       memApproved:"ခွင့်ပြုပြီး",
       memBlocked:"ပိတ်ထား",
@@ -1727,7 +1743,7 @@
       memRefresh:"ပြန်လည်ရယူရန်",
       memClose:"ပိတ်ရန်",
       memLoading:"ဖတ်နေသည်…",
-      memNote:"member စာရင်းကို a365 app နှင့် မျှသုံးထားသည် — ဤနေရာတွင် ခွင့်ပြု/ပိတ်လျှင် နှစ်ခုလုံးအတွက် သက်ရောက်သည်။"
+      memNote:"member စာရင်းကို a365 app နှင့် မျှသုံးထားသည်။\nဤနေရာတွင် ခွင့်ပြု/ပိတ်လျှင် နှစ်ခုလုံးအတွက် သက်ရောက်သည်။"
     }
   };
 

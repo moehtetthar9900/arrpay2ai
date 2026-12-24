@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-24 (round 30 + direct sign-in follow-up) · deployment `c71e8ae8` · `index.html` = 581,927 bytes · 8,719 lines · 566 i18n keys per language
+**Latest snapshot:** 2026-12-24 (round 30 + direct sign-in + line-by-line gate text) · deployment `e4653c08` · `index.html` = 582,556 bytes · 8,735 lines · 566 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -36,7 +36,7 @@ Everything runs in the browser. The only network traffic is: **Google sign-in + 
 | Verification pipeline (R25–R29) | **Field check** (satellite context + detail, reverse geocode, Wikipedia, nearby OSM features, same-area imagery over time, terrain horizon, clues → `FIELD_JSON` verdict card with evidence/mismatches and refined spot) · **Read details** (4 × 2× sharpened crops → signs, plates, landmarks) · **Imagery over time** (up to 4 Esri Wayback dates with real acquisition dates from Esri metadata; **round 28:** pick From/To releases + drag a before/after **swipe** between two dates; **round 29:** a freshness line shows the Esri newest release vs newest acquisition vs today, and a **Recent satellite — NASA HLS** panel loads daily 30 m true-color images up to the newest date with data — pick from up to 4 recent dates, see it on the map) · **Terrain horizon** (Copernicus DEM 90 m skyline profile along a bearing; **round 28:** 360° horizon panorama — 12 bearings, highest/lowest/mean skyline) · **Clue box** (caption, speech, background sounds, on-screen text; **round 28:** transcribe the video/audio file to text with a Whisper-compatible endpoint) · **Location verdict** (best coordinates, ± accuracy radius with circle snapshot, confidence, why-best, pass/partial/fail checks, limits on accuracy, next steps; **round 28:** 360° panorama for the best candidate + "Show ± area on map" live-map accuracy circle; **round 29:** recent NASA HLS image of the best candidate + prompt line — added to HTML/PDF/text/JSON reports) |
 | Tools | Distance & bearing measure (haversine), coordinate parser (lat/lon, Google Maps links, DMS), sun elevation / azimuth / shadow direction & ratio, crop tool, frame overlay opacity |
 | Reports | Printable report (PDF via print), HTML report download, plain-text copy, JSON/CSV export, batch mode with combined batch report |
-| Access (R30) | **Sign in with Google (Gmail)** gate before the app unlocks (Firebase project `a365-qr`): admin Gmail addresses approved at once, new Gmail addresses wait on a pending screen (auto-unlocks within 6 s of approval), blocked accounts see a blocked screen, offline/error shows a Retry screen (fail-closed), EN/မြန်မာ on the gate; session kept in `localStorage` with automatic ID-token refresh; **Sign out** returns to the gate |
+| Access (R30) | **Sign in with Google (Gmail)** gate before the app unlocks (Firebase project `a365-qr`), every gate/panel sentence on its own line (no mid-phrase wrapping, EN + မြန်မာ, down to 360px phones): admin Gmail addresses approved at once, new Gmail addresses wait on a pending screen (auto-unlocks within 6 s of approval), blocked accounts see a blocked screen, offline/error shows a Retry screen (fail-closed), EN/မြန်မာ on the gate; session kept in `localStorage` with automatic ID-token refresh; **Sign out** returns to the gate |
 | Member management (R30, admins) | Top-right account bar (avatar/initial, name, email, **Admin** badge) → **Member management**: 3 stat cards (pending / approved / blocked), add a Gmail address (creates an approved member; an existing email is just approved without resetting its name/photo), member cards with Admin badge, status pill and **Approve** / **Block** buttons, live refresh every 6 s; the list is shared with the a365 app |
 | UX | English default + EN/မြန်မာ toggle, click-only "i" tooltips, glassmorphism lavender/periwinkle/peach design, PWA (installable, offline shell), custom 404, OG/Twitter meta |
 | No-coordinates help | When the model answers `CANDIDATES_JSON: []`, a next-step row offers **Ask again**, **Analyze frame by frame**, and (for videos with room) **Add more frames & re-analyze** — which adds an offset set of frames, selects an even spread and re-runs |
@@ -44,7 +44,7 @@ Everything runs in the browser. The only network traffic is: **Google sign-in + 
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~582 KB, ~8,719 lines).
+index.html                     ← THE APP. Single self-contained file (~583 KB, ~8,735 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
   _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + /api/geo (reverse, search, wiki, poi) + static asset fallback
@@ -52,7 +52,8 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (581,927 bytes, round 30 + direct SDK sign-in follow-up, sha256 64742ec9…)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (582,556 bytes, round 30 + direct SDK sign-in + line-by-line gate text, sha256 bd953584…)
+  arrpay2ai-2026-12-22-r30b.html ← round 30 + direct SDK sign-in backup (581,927 bytes, sha256 64742ec9…)
   arrpay2ai-2026-12-22-r30.html ← round 30 backup (578,642 bytes, Firebase Google sign-in gate + member management, sha256 c2e85bfe…)
   arrpay2ai-2026-12-22-r29b.html ← round 29 + footer removal backup (537,893 bytes, sha256 71eaed94…)
   arrpay2ai-2026-12-22-r29.html ← round 29 backup (538,962 bytes, NASA HLS recent satellite, sha256 9ad8257a…)
@@ -63,13 +64,13 @@ backup/
   arrpay2ai-2026-12-22-r23.html ← round 23 backup (315,872 bytes, sha256 e2f726ff…)
   arrpay2ai-2026-12-22-r22.html ← round 22 backup (310,886 bytes)
   arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
-  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir (614,457 bytes, round 30 + direct sign-in follow-up)
+  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir (614,570 bytes, round 30 + direct sign-in + line-by-line gate text)
   a365qr-google-signin.html    ← copy of the R30 sign-in broker page deployed at https://a365qr.pages.dev/broker.html (sha256 432ba0f9…; the a365qr Pages project, separate from this site)
 PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 tests/
   check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing + worker syntax & /api/geo contract
-  run_browser_tests.py         ← 21 headless-Chrome scenarios (230 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS, wheel/ghost/caps, Astra-style verification (imagery over time + terrain horizon + verdict), round-28 extras (audio transcription, imagery date picker + swipe, 360° panorama, live accuracy circle, history clues/verdict), round-29 recent satellite (NASA HLS freshness line, panel + date picker, HLS map layer, verdict/reports/JSON/history), round-30 auth (sign-in gate pending → blocked → approved, admin unlock + token refresh + member panel approve/block/add, sign out, direct SDK sign-in + broker fallback)
+  run_browser_tests.py         ← 22 headless-Chrome scenarios (239 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS, wheel/ghost/caps, Astra-style verification (imagery over time + terrain horizon + verdict), round-28 extras (audio transcription, imagery date picker + swipe, 360° panorama, live accuracy circle, history clues/verdict), round-29 recent satellite (NASA HLS freshness line, panel + date picker, HLS map layer, verdict/reports/JSON/history), round-30 auth (sign-in gate pending → blocked → approved, admin unlock + token refresh + member panel approve/block/add, sign out, direct SDK sign-in + broker fallback, line-by-line gate/panel text)
 ```
 
 ## Run locally
@@ -89,7 +90,7 @@ Run the checks before deploying (no dependencies beyond Python 3 and Chrome):
 
 ```bash
 python3 tests/check_static.py          # syntax + i18n parity + `t` shadowing
-python3 tests/run_browser_tests.py --app geoscope.html   # headless Chrome scenarios, mocked fetch (21 scenarios / 230 checks)
+python3 tests/run_browser_tests.py --app geoscope.html   # headless Chrome scenarios, mocked fetch (22 scenarios / 239 checks)
 ```
 
 To test the Worker proxy locally:

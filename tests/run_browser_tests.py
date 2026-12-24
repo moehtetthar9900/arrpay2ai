@@ -55,6 +55,11 @@ Covers (round 22):
                          out after reading tokens; popup closed by the user ->
                          no broker fallback; unauthorized-domain -> broker
                          popup fallback and token accepted
+  auth_lines             round 30 follow-up: every gate / member-panel text is
+                         one sentence per line (white-space: pre-line) — my/en
+                         title, subtitle, footnote, pending/blocked bodies,
+                         panel subtitle + note each render exactly as many visual
+                         lines as explicit lines (no soft wrap, no overflow)
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -1516,6 +1521,17 @@ window.__GEO_AUTH_MOCK__ = null;
 })();
 """
 
+SEED_AUTH_LINES = AUTH_SEED_COMMON + r"""
+M.docs = {
+  "moehtetthar.tky@gmail.com": { email:"moehtetthar.tky@gmail.com", name:"Mg Moe Htet Thar", photo:"", phone:"", status:"approved", role:"admin", createdAt:"2026-12-10T10:00:00Z" },
+  "mama78785612@gmail.com": { email:"mama78785612@gmail.com", name:"Ma Ma", photo:"", phone:"", status:"approved", role:"member", createdAt:"2026-12-12T09:00:00Z" }
+};
+try{ localStorage.clear(); }catch(e){}
+if(sessionStorage.getItem("__auth_lines") === "1"){
+  try{ localStorage.setItem("arrpay2.auth.v1", JSON.stringify({ idToken: __authJwt("moehtetthar.tky@gmail.com"), refreshToken: "rt-admin", uid: "u-admin", email: "moehtetthar.tky@gmail.com", name: "Mg Moe Htet Thar", photo: "", exp: Math.floor(Date.now()/1000) + 3600 })); }catch(e){}
+}
+"""
+
 SCENARIOS["auth_gate"] = (SEED_AUTH_GATE, r"""
 (async function(){
   try{
@@ -1674,6 +1690,83 @@ if(sessionStorage.getItem("__auth_dir") === "1"){
       window.__check("direct sign-in unlocks + stores tokens (no broker popup)", s.refreshToken === "rt-direct" && s.email === "moehtetthar.tky@gmail.com" && window.__OPEN_LOG__.length === 0 && document.getElementById("acctMail").textContent === "moehtetthar.tky@gmail.com" && document.getElementById("acctAdmin").style.display !== "none");
       sessionStorage.setItem("__auth_dir", "1");
       sessionStorage.setItem("__auth_dir_res", JSON.stringify(window.__results));
+      localStorage.removeItem("arrpay2.auth.v1");
+      location.reload();
+    }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); window.__finish(); }
+  })();
+}
+""")
+
+SCENARIOS["auth_lines"] = (SEED_AUTH_LINES, r"""
+window.__ln = function(el){
+  if(!el) return null;
+  var r = document.createRange(); r.selectNodeContents(el);
+  var list = Array.prototype.slice.call(r.getClientRects()).filter(function(x){ return x.width > 1 && x.height > 1; });
+  var lines = [];
+  list.forEach(function(x){
+    var last = lines[lines.length-1];
+    if(last && Math.abs((last.top + last.bottom)/2 - (x.top + x.bottom)/2) <= 3){
+      last.left = Math.min(last.left, x.left); last.right = Math.max(last.right, x.right); last.top = Math.min(last.top, x.top); last.bottom = Math.max(last.bottom, x.bottom);
+    } else lines.push({ top:x.top, bottom:x.bottom, left:x.left, right:x.right });
+  });
+  var cs = getComputedStyle(el);
+  return { text: el.textContent, explicit: el.textContent.split("\n").length, visual: lines.length, overflow: el.scrollWidth > el.clientWidth + 1, ws: cs.whiteSpace, maxW: Math.round(Math.max.apply(null, lines.map(function(l){ return l.right - l.left; }))), boxW: el.clientWidth };
+};
+window.__lnOk = function(el, n){
+  var m = window.__ln(el);
+  return { ok: !!m && m.explicit === n && m.visual === n && !m.overflow && m.ws === "pre-line", detail: JSON.stringify(m) };
+};
+if(sessionStorage.getItem("__auth_lines") === "1"){
+  (async function(){
+    try{
+      try{ window.__results = JSON.parse(sessionStorage.getItem("__auth_lines_res") || "[]"); }catch(e){}
+      await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 8000);
+      document.getElementById("btnMembers").click();
+      await __wait(function(){ return document.querySelectorAll("#memList .mem-row").length >= 2; }, 8000);
+      document.querySelector('.wrap .lang-switch button[data-lang="my"]').click();
+      await sleep(150);
+      var g = window.__lnOk(document.querySelector(".mem-head p"), 2);
+      window.__check("my member panel subtitle: 2 explicit lines = 2 visual lines, pre-line, no wrap", g.ok, g.detail);
+      var h = window.__lnOk(document.querySelector(".mem-note"), 2);
+      window.__check("my member panel note: 2 explicit lines = 2 visual lines, pre-line, no wrap", h.ok, h.detail);
+      document.querySelector('.wrap .lang-switch button[data-lang="en"]').click();
+      await sleep(150);
+      var i1 = window.__lnOk(document.querySelector(".mem-head p"), 2), i2 = window.__lnOk(document.querySelector(".mem-note"), 2);
+      window.__check("en member panel subtitle + note: 2 lines each, no wrap", i1.ok && i2.ok, i1.detail + " | " + i2.detail);
+      document.getElementById("btnMemClose").click();
+      sessionStorage.removeItem("__auth_lines"); sessionStorage.removeItem("__auth_lines_res");
+    }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+    window.__finish();
+  })();
+} else {
+  (async function(){
+    try{
+      await __wait(function(){ return document.getElementById("btnGoogle") && !document.getElementById("btnGoogle").disabled && document.getElementById("authGate").style.display !== "none"; }, 8000);
+      document.querySelector('#authGate .lang-switch button[data-lang="my"]').click();
+      await sleep(120);
+      var a = window.__lnOk(document.getElementById("agTitle"), 2);
+      window.__check("my gate title: 2 explicit lines = 2 visual lines, pre-line, no wrap", a.ok, a.detail);
+      var b = window.__lnOk(document.querySelector(".ag-sub"), 2);
+      window.__check("my gate subtitle: 2 lines, no wrap", b.ok, b.detail);
+      var c = window.__lnOk(document.querySelector(".ag-foot"), 2);
+      window.__check("my gate footnote: 2 lines, no wrap", c.ok, c.detail);
+      document.querySelector('#authGate .lang-switch button[data-lang="en"]').click();
+      await sleep(120);
+      var d1 = window.__lnOk(document.querySelector(".ag-sub"), 2), d2 = window.__lnOk(document.querySelector(".ag-foot"), 2);
+      window.__check("en gate subtitle + footnote: 2 lines each, no wrap", d1.ok && d2.ok, d1.detail + " | " + d2.detail);
+      window.__AUTH_NEXT = { idToken: __authJwt("waiting@gmail.com"), refreshToken: "rt-w", uid: "u-w", email: "waiting@gmail.com", name: "Wait Ing", photo: "" };
+      document.getElementById("btnGoogle").click();
+      await __wait(function(){ return document.getElementById("agStateTitle").textContent.indexOf("Waiting for approval") >= 0; }, 8000);
+      document.querySelector('#authGate .lang-switch button[data-lang="my"]').click();
+      await sleep(120);
+      var e = window.__lnOk(document.getElementById("agStateBody"), 2);
+      window.__check("my pending screen body: 2 lines, no wrap", e.ok, e.detail);
+      M.docs["waiting@gmail.com"].status = "blocked";
+      await __wait(function(){ return document.getElementById("agPill").textContent.indexOf("ပိတ်ထား") >= 0; }, 14000);
+      var f = window.__lnOk(document.getElementById("agStateBody"), 2);
+      window.__check("my blocked screen body: 2 lines, no wrap", f.ok, f.detail);
+      sessionStorage.setItem("__auth_lines", "1");
+      sessionStorage.setItem("__auth_lines_res", JSON.stringify(window.__results));
       localStorage.removeItem("arrpay2.auth.v1");
       location.reload();
     }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); window.__finish(); }
