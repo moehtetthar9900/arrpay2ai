@@ -4,7 +4,7 @@
 
 **Live site:** https://www.moehtetthar.cv (Cloudflare Pages project `arrpay2ai`, custom domain `www.moehtetthar.cv` → CNAME `arrpay2ai.pages.dev`)
 
-**Latest snapshot:** 2026-12-24 (round 30) · deployment `43786ada` · `index.html` = 578,642 bytes · 8,660 lines · 566 i18n keys per language
+**Latest snapshot:** 2026-12-24 (round 30 + direct sign-in follow-up) · deployment `c71e8ae8` · `index.html` = 581,927 bytes · 8,719 lines · 566 i18n keys per language
 
 **For the next AI / next developer:** read **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** first (full project + conversation context, user preferences, provider/proxy details, round-by-round history, test playbook), then **[`HANDOFF.md`](HANDOFF.md)** (code map with line numbers, gotchas).
 
@@ -44,7 +44,7 @@ Everything runs in the browser. The only network traffic is: **Google sign-in + 
 ## Repo layout
 
 ```
-index.html                     ← THE APP. Single self-contained file (~579 KB, ~8,660 lines).
+index.html                     ← THE APP. Single self-contained file (~582 KB, ~8,719 lines).
 site/                          ← deploy directory (exactly what gets uploaded to Cloudflare Pages)
   index.html                   ← identical copy of the root index.html
   _worker.js                   ← Cloudflare Pages advanced-mode Worker: /api/proxy + /api/geo (reverse, search, wiki, poi) + static asset fallback
@@ -52,7 +52,8 @@ site/                          ← deploy directory (exactly what gets uploaded 
   _headers                     ← security + cache headers
   404.html  site.webmanifest  favicon.svg  favicon-32.png  apple-touch-icon.png  icon-512.png  og-image.png
 backup/
-  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (578,642 bytes, round 30: Firebase Google sign-in gate + member management, sha256 c2e85bfe…)
+  arrpay2ai-2026-12-22.html    ← current backup of the single-file app (581,927 bytes, round 30 + direct SDK sign-in follow-up, sha256 64742ec9…)
+  arrpay2ai-2026-12-22-r30.html ← round 30 backup (578,642 bytes, Firebase Google sign-in gate + member management, sha256 c2e85bfe…)
   arrpay2ai-2026-12-22-r29b.html ← round 29 + footer removal backup (537,893 bytes, sha256 71eaed94…)
   arrpay2ai-2026-12-22-r29.html ← round 29 backup (538,962 bytes, NASA HLS recent satellite, sha256 9ad8257a…)
   arrpay2ai-2026-12-22-r28.html ← round 28 backup (514,399 bytes, transcription / swipe / panorama / accuracy circle, sha256 45d7be37…)
@@ -62,13 +63,13 @@ backup/
   arrpay2ai-2026-12-22-r23.html ← round 23 backup (315,872 bytes, sha256 e2f726ff…)
   arrpay2ai-2026-12-22-r22.html ← round 22 backup (310,886 bytes)
   arrpay2ai-2026-12-19.html    ← older backup (297,860 bytes)
-  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir (613,515 bytes, round 30)
+  arrpay2ai-site-2026-12-22.zip ← zip of the deploy dir (614,457 bytes, round 30 + direct sign-in follow-up)
   a365qr-google-signin.html    ← copy of the R30 sign-in broker page deployed at https://a365qr.pages.dev/broker.html (sha256 432ba0f9…; the a365qr Pages project, separate from this site)
 PROJECT_CONTEXT.md             ← full project + conversation context for the next AI (start here)
 HANDOFF.md                     ← technical code map, provider/proxy logic, test playbook, gotchas
 tests/
   check_static.py              ← JS syntax + i18n parity/placeholders + data-i18n usage + no `t` shadowing + worker syntax & /api/geo contract
-  run_browser_tests.py         ← 20 headless-Chrome scenarios (224 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS, wheel/ghost/caps, Astra-style verification (imagery over time + terrain horizon + verdict), round-28 extras (audio transcription, imagery date picker + swipe, 360° panorama, live accuracy circle, history clues/verdict), round-29 recent satellite (NASA HLS freshness line, panel + date picker, HLS map layer, verdict/reports/JSON/history), round-30 auth (sign-in gate pending → blocked → approved, admin unlock + token refresh + member panel approve/block/add, sign out)
+  run_browser_tests.py         ← 21 headless-Chrome scenarios (230 checks): streaming, retries, next steps, Burmese, heal regression, high-zoom map layout, zoom precision/overzoom, field check + detail pass, XMP GPS, wheel/ghost/caps, Astra-style verification (imagery over time + terrain horizon + verdict), round-28 extras (audio transcription, imagery date picker + swipe, 360° panorama, live accuracy circle, history clues/verdict), round-29 recent satellite (NASA HLS freshness line, panel + date picker, HLS map layer, verdict/reports/JSON/history), round-30 auth (sign-in gate pending → blocked → approved, admin unlock + token refresh + member panel approve/block/add, sign out, direct SDK sign-in + broker fallback)
 ```
 
 ## Run locally
@@ -88,7 +89,7 @@ Run the checks before deploying (no dependencies beyond Python 3 and Chrome):
 
 ```bash
 python3 tests/check_static.py          # syntax + i18n parity + `t` shadowing
-python3 tests/run_browser_tests.py --app geoscope.html   # headless Chrome scenarios, mocked fetch (20 scenarios / 224 checks)
+python3 tests/run_browser_tests.py --app geoscope.html   # headless Chrome scenarios, mocked fetch (21 scenarios / 230 checks)
 ```
 
 To test the Worker proxy locally:
@@ -117,7 +118,7 @@ CI=true CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account-id> \
 ## Signing in & member management (round 30)
 
 1. Open the site → you see **Sign in to use Arrpay2 Ai** (the app is hidden until you are approved).
-2. Press **Sign in with Google** and pick a Gmail account (a small helper page on `a365qr.pages.dev` handles the Google step because the Firebase project's authorized domains don't include `www.moehtetthar.cv`; popups blocked? it falls back to a full-page redirect).
+2. Press **Sign in with Google** and pick a Gmail account. The app loads the Firebase Auth SDK (10.12.2, same as the a365 app) and opens the Google popup directly; if this origin isn't in the Firebase project's authorized domains (or the SDK/popup can't be used) it automatically falls back to a small helper page on `a365qr.pages.dev` (popup blocked → full-page redirect).
 3. The three admin Gmail addresses (`moehtetthar30@gmail.com`, `moehtetthar.tky@gmail.com`, `moehtetshineoo179@gmail.com`) are approved at once. Any other Gmail gets a **pending** member record and sees **Waiting for approval** — the page checks every 6 seconds and opens by itself as soon as an admin approves. Blocked accounts see **Access blocked**.
 4. Once inside, the top-right account bar shows your name, email and (for admins) an **Admin** badge + **Member management** + **Sign out**.
 5. **Member management** (admins): stat cards (pending / approved / blocked), type a Gmail address and press **အသစ်မည် / Add** to approve someone in advance, and use **ခွင့်ပြုမည် / Approve** or **ပိတ်မည် / Block** on each member card. The member list is stored in Firestore (`a365-qr/members/{email}`) and shared with the a365 app, so approving/blocking applies to both.

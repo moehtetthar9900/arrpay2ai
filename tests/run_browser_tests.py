@@ -50,6 +50,11 @@ Covers (round 22):
                          input, existing member, Burmese strings, Esc/Close)
   auth_signout           round 30: Sign out clears the session, reloads and
                          locks the app again
+  auth_direct            round 30: direct Firebase Auth SDK sign-in (popup) —
+                         secondary app geoDirect, Persistence.NONE, SDK signed
+                         out after reading tokens; popup closed by the user ->
+                         no broker fallback; unauthorized-domain -> broker
+                         popup fallback and token accepted
 
 Usage: python3 tests/run_browser_tests.py [--app PATH] [--only NAME]
 Exit code 0 only when every scenario passes.
@@ -1470,6 +1475,47 @@ try{
 }catch(e){}
 """
 
+SEED_AUTH_DIRECT = AUTH_SEED_COMMON + r"""
+window.__FB_CALLS__ = { popup: 0, signOut: 0, persistence: null, providerParams: null, apps: [] };
+window.__FB_NEXT_ERR__ = null;
+window.__FB_NEXT_USER__ = null;
+window.__OPEN_LOG__ = [];
+window.open = function(url){
+  window.__OPEN_LOG__.push(String(url));
+  return { closed: false, close: function(){}, focus: function(){} };
+};
+try{ localStorage.clear(); }catch(e){}
+window.__GEO_AUTH_MOCK__ = null;
+(function(){
+  function App(name, opts){ this.name = name; this.options = opts; }
+  var fb = {
+    apps: [],
+    initializeApp: function(cfg, name){
+      var a = new App(name || "[DEFAULT]", cfg);
+      fb.apps.push(a);
+      window.__FB_CALLS__.apps.push({ name: a.name, authDomain: cfg && cfg.authDomain, projectId: cfg && cfg.projectId });
+      return a;
+    },
+    auth: function(app){
+      return {
+        app: app,
+        setPersistence: function(p){ window.__FB_CALLS__.persistence = p; return Promise.resolve(); },
+        signInWithPopup: function(provider){
+          window.__FB_CALLS__.popup++;
+          window.__FB_CALLS__.providerParams = provider && provider.params ? provider.params : null;
+          if(window.__FB_NEXT_ERR__){ var er = window.__FB_NEXT_ERR__; window.__FB_NEXT_ERR__ = null; return Promise.reject(er); }
+          return Promise.resolve({ user: window.__FB_NEXT_USER__ });
+        },
+        signOut: function(){ window.__FB_CALLS__.signOut++; return Promise.resolve(); }
+      };
+    }
+  };
+  fb.auth.GoogleAuthProvider = function(){ this.params = null; this.setCustomParameters = function(p){ this.params = p; return this; }; };
+  fb.auth.Auth = { Persistence: { NONE: "none", LOCAL: "local", SESSION: "session" } };
+  window.firebase = fb;
+})();
+"""
+
 SCENARIOS["auth_gate"] = (SEED_AUTH_GATE, r"""
 (async function(){
   try{
@@ -1586,6 +1632,50 @@ if(sessionStorage.getItem("__auth_so") === "1"){
       await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 8000);
       sessionStorage.setItem("__auth_so", "1");
       document.getElementById("btnSignOut").click();
+    }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); window.__finish(); }
+  })();
+}
+""")
+
+SCENARIOS["auth_direct"] = (SEED_AUTH_DIRECT, r"""
+if(sessionStorage.getItem("__auth_dir") === "1"){
+  (async function(){
+    try{
+      try{ window.__results = JSON.parse(sessionStorage.getItem("__auth_dir_res") || "[]"); }catch(e){}
+      await __wait(function(){ return document.getElementById("btnGoogle") && !document.getElementById("btnGoogle").disabled && document.getElementById("authGate").style.display !== "none"; }, 8000);
+      window.__FB_NEXT_ERR__ = { code: "auth/popup-closed-by-user", message: "Popup closed" };
+      document.getElementById("btnGoogle").click();
+      await __wait(function(){ return window.__FB_CALLS__.popup === 1 && !document.getElementById("btnGoogle").disabled && document.getElementById("authGate").style.display !== "none"; }, 6000);
+      await sleep(120);
+      window.__check("popup closed by user: no broker fallback, login screen, no error text", window.__OPEN_LOG__.length === 0 && document.getElementById("agMsg").textContent === "" && document.getElementById("btnGoogle").querySelector("span").textContent === "Sign in with Google", "open=" + window.__OPEN_LOG__.length + " msg=" + document.getElementById("agMsg").textContent);
+      window.__FB_NEXT_ERR__ = { code: "auth/unauthorized-domain", message: "This domain is not authorized" };
+      document.getElementById("btnGoogle").click();
+      await __wait(function(){ return window.__OPEN_LOG__.length === 1; }, 6000);
+      window.__check("unauthorized-domain falls back to the broker popup", window.__FB_CALLS__.popup === 2 && window.__OPEN_LOG__[0].indexOf("https://a365qr.pages.dev/broker.html?origin=") === 0 && window.__OPEN_LOG__[0].indexOf(encodeURIComponent(location.origin)) > 0, window.__OPEN_LOG__[0] || "none");
+      window.dispatchEvent(new MessageEvent("message", { origin: "https://a365qr.pages.dev", data: { type: "arrpay2-auth", idToken: __authJwt("moehtetthar30@gmail.com"), refreshToken: "rt-broker", uid: "u-admin2", email: "moehtetthar30@gmail.com", name: "Admin Two", photo: "" } }));
+      await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 8000);
+      var s = JSON.parse(localStorage.getItem("arrpay2.auth.v1") || "{}");
+      window.__check("broker token unlocks and is stored", s.refreshToken === "rt-broker" && s.email === "moehtetthar30@gmail.com" && document.getElementById("acctMail").textContent === "moehtetthar30@gmail.com" && document.getElementById("acctAdmin").style.display !== "none");
+      sessionStorage.removeItem("__auth_dir");
+    }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); }
+    window.__finish();
+  })();
+} else {
+  (async function(){
+    try{
+      await __wait(function(){ return document.getElementById("btnGoogle") && !document.getElementById("btnGoogle").disabled && document.getElementById("authGate").style.display !== "none"; }, 8000);
+      window.__FB_NEXT_USER__ = { uid: "u-tky", email: "moehtetthar.tky@gmail.com", displayName: "Mg Moe Htet Thar", photoURL: "", refreshToken: "rt-direct", getIdToken: function(){ return Promise.resolve(__authJwt("moehtetthar.tky@gmail.com")); } };
+      document.getElementById("btnGoogle").click();
+      await __wait(function(){ return !document.documentElement.classList.contains("auth-locked"); }, 8000);
+      var c = window.__FB_CALLS__;
+      window.__check("direct SDK sign-in: secondary app geoDirect + Google popup provider", c.apps.length >= 1 && c.apps[0].name === "geoDirect" && c.apps[0].authDomain === "a365-qr.firebaseapp.com" && c.apps[0].projectId === "a365-qr" && c.popup === 1 && c.providerParams && c.providerParams.prompt === "select_account", JSON.stringify(c.apps));
+      window.__check("SDK persistence NONE + SDK signed out after reading tokens", c.persistence === "none" && c.signOut === 1);
+      var s = JSON.parse(localStorage.getItem("arrpay2.auth.v1") || "{}");
+      window.__check("direct sign-in unlocks + stores tokens (no broker popup)", s.refreshToken === "rt-direct" && s.email === "moehtetthar.tky@gmail.com" && window.__OPEN_LOG__.length === 0 && document.getElementById("acctMail").textContent === "moehtetthar.tky@gmail.com" && document.getElementById("acctAdmin").style.display !== "none");
+      sessionStorage.setItem("__auth_dir", "1");
+      sessionStorage.setItem("__auth_dir_res", JSON.stringify(window.__results));
+      localStorage.removeItem("arrpay2.auth.v1");
+      location.reload();
     }catch(e){ window.__check("scenario exception", false, (e && e.stack) || e); window.__finish(); }
   })();
 }

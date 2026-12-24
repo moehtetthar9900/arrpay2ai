@@ -8162,6 +8162,8 @@
   var AUTH = {
     apiKey: "AIzaSyD6JSMiCxt5XuuCGKA6RN1aNxHMU_4XZpE",
     projectId: "a365-qr",
+    authDomain: "a365-qr.firebaseapp.com",
+    sdkBase: "https://www.gstatic.com/firebasejs/10.12.2/",
     broker: "https://a365qr.pages.dev/broker.html",
     brokerOrigin: "https://a365qr.pages.dev",
     admins: ["moehtetthar30@gmail.com", "moehtetthar.tky@gmail.com", "moehtetshineoo179@gmail.com"],
@@ -8298,10 +8300,66 @@
     return page(null);
   }
 
-  function authBrokerSignIn(){
+  var AUTH_SDK = { loading: null, auth: null };
+  function authLoadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject({ code: "sdk-load" }); };
+      document.head.appendChild(s);
+    });
+  }
+  function authEnsureSdk(){
+    if(AUTH_SDK.auth) return Promise.resolve(AUTH_SDK.auth);
+    if(AUTH_SDK.loading) return AUTH_SDK.loading;
+    var fb = window.firebase;
+    var have = !!(fb && typeof fb.initializeApp === "function" && typeof fb.auth === "function");
+    var ready = have ? Promise.resolve() : authLoadScript(AUTH.sdkBase + "firebase-app-compat.js").then(function(){
+      return authLoadScript(AUTH.sdkBase + "firebase-auth-compat.js");
+    });
+    AUTH_SDK.loading = ready.then(function(){
+      fb = window.firebase;
+      if(!fb || typeof fb.initializeApp !== "function" || typeof fb.auth !== "function") throw { code: "sdk-load" };
+      var app = null;
+      try{ app = (fb.apps || []).filter(function(a){ return a && a.name === "geoDirect"; })[0] || null; }catch(e){}
+      if(!app) app = fb.initializeApp({ apiKey: AUTH.apiKey, authDomain: AUTH.authDomain, projectId: AUTH.projectId }, "geoDirect");
+      var auth = fb.auth(app);
+      var none = fb.auth && fb.auth.Auth && fb.auth.Auth.Persistence ? fb.auth.Auth.Persistence.NONE : null;
+      var pr = (none && auth && typeof auth.setPersistence === "function") ? auth.setPersistence(none) : null;
+      return Promise.resolve(pr).catch(function(){}).then(function(){ AUTH_SDK.auth = auth; return auth; });
+    }).catch(function(e){ AUTH_SDK.loading = null; throw e; });
+    return AUTH_SDK.loading;
+  }
+  function authDirectSignIn(){
+    var sdkAuth = null;
+    return authEnsureSdk().then(function(auth){
+      sdkAuth = auth;
+      var provider = new window.firebase.auth.GoogleAuthProvider();
+      try{ provider.setCustomParameters({ prompt: "select_account" }); }catch(e){}
+      return auth.signInWithPopup(provider);
+    }).then(function(res){
+      var user = res && res.user;
+      if(!user || typeof user.getIdToken !== "function") throw { code: "auth/no-user" };
+      return user.getIdToken().then(function(idToken){
+        var out = { idToken: idToken, refreshToken: user.refreshToken || "", uid: user.uid || "", email: String(user.email || "").toLowerCase(), name: user.displayName || "", photo: user.photoURL || "" };
+        try{ if(sdkAuth && typeof sdkAuth.signOut === "function") sdkAuth.signOut(); }catch(e){}
+        return out;
+      });
+    });
+  }
+  function authSignIn(){
     if(window.__GEO_AUTH_MOCK__ && typeof window.__GEO_AUTH_MOCK__.signIn === "function"){
       return Promise.resolve(window.__GEO_AUTH_MOCK__.signIn());
     }
+    return authDirectSignIn().catch(function(e){
+      var code = (e && e.code) || "";
+      if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") throw { code: "popup-closed" };
+      try{ if(window.console && console.info) console.info("[auth] direct sign-in unavailable (" + code + "), falling back to broker"); }catch(e2){}
+      return authBrokerSignIn();
+    });
+  }
+  function authBrokerSignIn(){
     return new Promise(function(resolve, reject){
       if(!/^https?:$/.test(location.protocol)){ reject({ code:"bad-origin", message:"Open the site over https to sign in." }); return; }
       var url = AUTH.broker + "?origin=" + encodeURIComponent(location.origin);
@@ -8609,7 +8667,7 @@
     $("btnGoogle").addEventListener("click", function(){
       if(authState.screen === "checking") return;
       authSetScreen("checking", "");
-      authBrokerSignIn().then(function(d){ authAccept(d); }).catch(function(e){
+      authSignIn().then(function(d){ authAccept(d); }).catch(function(e){
         var code = e && e.code;
         if(code === "popup-closed"){ authSetScreen("login", ""); return; }
         authSetScreen("login", t("authFailed", { a: (e && e.message) || code || "error" }));
@@ -8643,6 +8701,7 @@
     if(hs){ authAccept(hs); return; }
     if(authLoad()){ authVerify(); return; }
     authSetScreen("login", "");
+    if(!(window.__GEO_AUTH_MOCK__ && window.__GEO_AUTH_MOCK__.signIn)) authEnsureSdk().catch(function(){});
   }
   authInit();
 
